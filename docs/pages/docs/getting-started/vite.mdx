@@ -82,11 +82,9 @@ Vite-related settings you can optionally customize in your Cosmos config:
 
 ## Renderer URL
 
-The Cosmos renderer is served by the Cosmos dev server at `/renderer.html`, next to the Cosmos UI. Vite runs as part of the Cosmos server, including its hot reloading connection, so a single port is all you need. Any number of Cosmos instances can run side by side without sharing anything.
+The Cosmos renderer is served by the Cosmos dev server at `/renderer.html`, next to the Cosmos UI. Vite runs as part of the Cosmos server, including its hot reloading connection, so a single port is all you need.
 
-The renderer's HTML is your project's `index.html`, same as in a static export. Vite's `server.proxy`, `server.allowedHosts`, `server.cors`, `server.fs` and `publicDir` options apply to the renderer as usual, while Vite's `server.port`, `server.strictPort`, `server.host`, `server.https` and `server.open` options don't, because the Cosmos server is the one listening. Use the `port`, `host` and `https` options from your Cosmos config instead.
-
-Behind a proxy or a container only the Cosmos port needs to be exposed. Hot reloading connects to the address the renderer was loaded from, so Vite's `server.hmr` options (`server.ws` since Vite 8.1) can usually be left out. If the hostname isn't `localhost`, add it to Vite's `server.allowedHosts`.
+The renderer's HTML is your project's `index.html`, same as in a static export. Vite's `server.port`, `server.host` and `server.https` options don't apply to the renderer. Use the `port`, `host` and `https` options from your Cosmos config instead.
 
 ### Separate renderer port
 
@@ -100,4 +98,4 @@ Because they share an origin, the renderer and the Cosmos UI also share cookies 
 }
 ```
 
-The renderer port is exact. Cosmos fails to start if the port is taken, because the Cosmos UI can't follow the renderer to another port.
+Cosmos fails to start if this port is taken.
