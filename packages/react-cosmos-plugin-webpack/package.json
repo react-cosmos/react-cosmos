@@ -1,6 +1,6 @@
 {
   "name": "react-cosmos-plugin-webpack",
-  "version": "7.5.0",
+  "version": "7.5.1",
   "description": "Webpack plugin for React Cosmos",
   "repository": "https://github.com/react-cosmos/react-cosmos/tree/main/packages/react-cosmos-plugin-webpack",
   "license": "MIT",
@@ -10,7 +10,7 @@
     "react-cosmos-core": "7.5.0",
     "react-cosmos-dom": "7.5.0",
     "react-error-overlay": "6.0.9",
-    "webpack-dev-middleware": "8.1.1",
+    "webpack-dev-middleware": "8.6.3",
     "webpack-hot-middleware": "2.26.1"
   },
   "peerDependencies": {
