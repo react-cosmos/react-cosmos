@@ -77,7 +77,8 @@ const builders: Partial<Record<Package, Builder>> & { default: Builder } = {
 
     const label = watch ? 'Build-watching' : 'Building';
     stdout.write(`${label} ${chalk.bold(pkgName)}...\n`);
-    await tryBuildPackage(pkg);
+    const success = await tryBuildPackage(pkg);
+    if (!success) process.exit(1);
   } else {
     if (watch) {
       stderr.write(
