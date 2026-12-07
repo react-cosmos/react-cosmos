@@ -277,7 +277,8 @@ describe('renderer served by the Cosmos server', () => {
     });
 
     expect((await fetchText(`${url}/_other-plugin`)).text).toBe('Other plugin');
-    // The Cosmos UI lives at the server root, not the user's index.html
+    // Nothing in this test serves these paths, so a 404 means Vite passed
+    // them on instead of answering with the user's index.html
     expect((await fetchText(url)).status).toBe(404);
     expect((await fetchText(`${url}/index.html`)).status).toBe(404);
   });
@@ -294,8 +295,9 @@ describe('renderer served by the Cosmos server', () => {
   });
 
   it('keeps hot reloading client port from the Vite config', async () => {
-    // The port a proxy exposes the Cosmos server on (eg. a container port
-    // published under a different number)
+    // The port the browser reaches the Cosmos server on when a proxy or a
+    // container exposes it under a different number. Nothing listens on it in
+    // this test, and the socket itself stays on the Cosmos server.
     const clientPort = await findFreePort();
     const rootDir = await createProject(
       'one',
