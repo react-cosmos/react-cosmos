@@ -21,3 +21,14 @@ Once `main` moves on to a new minor or major, a fix for the previous version can
 ## NPM optionalDependencies
 
 When [migrating from Yarn 1.x to NPM latest](https://github.com/react-cosmos/react-cosmos/pull/1622) some platform-specific optional dependencies had to be added [here](https://github.com/react-cosmos/react-cosmos/blob/0703606691ec4d8c620e72bb25153a951c45a561/examples/vite/package.json#L26-L29) and [here](https://github.com/react-cosmos/react-cosmos/blob/0703606691ec4d8c620e72bb25153a951c45a561/docs/package.json#L23-L25) in order for GitHub Actions to work across Linux & Windows with the versioned `package-lock.json`. This doesn't affect users as those optional dependencies aren't added to any of the published packages. It's just a minor nuisance. The NPM issue is tracked [here](https://github.com/npm/cli/issues/4828). Vite discussion [here](https://github.com/vitejs/vite/discussions/15532#discussioncomment-8141236).
+
+## Proxied sockets after a Vite restart
+
+When the Vite renderer is served by the Cosmos server (the default), WebSockets proxied by the Vite config (`server.proxy` with `ws: true`) break after Vite restarts, which it does when its config file changes. The proxied socket opens and then fails with `Invalid WebSocket frame`, until Cosmos is restarted. Hot reloading and HTTP proxying aren't affected, and neither is a renderer with [its own port](/docs/getting-started/vite.md#separate-renderer-port).
+
+<details>
+  <summary>Cause and possible fixes</summary>
+
+Vite adds an `upgrade` listener for proxied sockets to the server it's attached to (`middlewareMode.server`) and never removes it, so every restart leaves one more listener answering the same sockets. Vite's own server is replaced on restart, which is why this only shows up when Vite is attached to another server. It could be fixed in Vite, or worked around by giving Vite a server that tracks the listeners added to it and removing them when Vite creates its server again.
+
+</details>
