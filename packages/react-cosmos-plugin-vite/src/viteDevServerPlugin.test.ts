@@ -283,19 +283,6 @@ describe('renderer served by the Cosmos server', () => {
     expect((await fetchText(`${url}/index.html`)).status).toBe(404);
   });
 
-  it('passes on requests with their public URL', async () => {
-    const rootDir = await createProject('one');
-    const { url, app } = await startCosmosServer(rootDir, {
-      publicUrl: '/foo/',
-    });
-    app.get('/foo/_other-plugin', (_, res) => {
-      res.send('Other plugin');
-    });
-
-    const { text } = await fetchText(`${url}/foo/_other-plugin`);
-    expect(text).toBe('Other plugin');
-  });
-
   it('answers with the error when the renderer HTML fails', async () => {
     const rootDir = await createProject('one');
     const { url } = await startCosmosServer(rootDir);

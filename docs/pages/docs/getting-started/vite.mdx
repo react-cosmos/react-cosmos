@@ -98,6 +98,6 @@ The renderer shares its origin with the Cosmos UI, including cookies and local s
 }
 ```
 
-Cosmos doesn't fall back to another port if this one is taken.
+Cosmos fails to start if this port is taken.
 
 A separate port also avoids [proxied WebSockets breaking after a Vite restart](/docs/dev/tech-debt.md#proxied-sockets-after-a-vite-restart).
