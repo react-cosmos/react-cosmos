@@ -1,4 +1,4 @@
-import { getCanaryBump } from './canaryBump.js';
+import { getCanaryBump } from './getCanaryBump.js';
 
 it('returns patch without a next version', () => {
   expect(getCanaryBump('7.5.1')).toBe('patch');

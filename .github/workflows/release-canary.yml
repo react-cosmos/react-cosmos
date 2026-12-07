@@ -39,6 +39,7 @@ jobs:
       # "nextVersion" from the root package.json when it's further ahead
       - run: |
           BUMP=$(npx tsx ./scripts/canaryBump.ts)
+          echo "Canary bump: ${BUMP:?missing}"
           npx lerna publish $BUMP \
             --canary \
             --concurrency 1 \
