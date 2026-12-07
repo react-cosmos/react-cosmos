@@ -35,8 +35,11 @@ jobs:
       # Publish one package at a time to make provenance tlog conflicts less
       # likely (unconfirmed workaround):
       # https://github.com/npm/cli/issues/10078
+      # The version is one patch ahead of the last release, or the
+      # "nextVersion" from the root package.json when it's further ahead
       - run: |
-          npx lerna publish \
+          BUMP=$(npx tsx ./scripts/canaryBump.ts)
+          npx lerna publish $BUMP \
             --canary \
             --concurrency 1 \
             --preid canary.$(git rev-parse --short HEAD) \

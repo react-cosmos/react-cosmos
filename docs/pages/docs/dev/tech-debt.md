@@ -14,6 +14,10 @@ In general we keep dependencies up to date. The following packages, however, nee
 
 - `createRendererUrl` and `createWebRendererUrl` (in `react-cosmos-core`) and `useDomRendererConnect` (in `react-cosmos-dom`) still accept the positional arguments they had before 7.5. Cosmos packages up to 7.4 depend on each other with caret ranges, so an older `react-cosmos` or `react-cosmos-next` can be installed next to a newer `react-cosmos-core` or `react-cosmos-dom` just by regenerating a lockfile. Starting with 7.5 packages depend on exact versions of each other, but the old ranges match any 7.x version, so the deprecated signatures can only be removed in 8.0.
 
+## Patching older versions
+
+Once `main` moves on to a new minor or major, a fix for the previous version can't be released. `lerna.json` only allows publishing from `main`, the canary workflow only runs on `main`, and a release from another branch would also take over the `latest` tag on npm. Publishing from a maintenance branch needs all three addressed, which we'll do when the need comes up.
+
 ## NPM optionalDependencies
 
 When [migrating from Yarn 1.x to NPM latest](https://github.com/react-cosmos/react-cosmos/pull/1622) some platform-specific optional dependencies had to be added [here](https://github.com/react-cosmos/react-cosmos/blob/0703606691ec4d8c620e72bb25153a951c45a561/examples/vite/package.json#L26-L29) and [here](https://github.com/react-cosmos/react-cosmos/blob/0703606691ec4d8c620e72bb25153a951c45a561/docs/package.json#L23-L25) in order for GitHub Actions to work across Linux & Windows with the versioned `package-lock.json`. This doesn't affect users as those optional dependencies aren't added to any of the published packages. It's just a minor nuisance. The NPM issue is tracked [here](https://github.com/npm/cli/issues/4828). Vite discussion [here](https://github.com/vitejs/vite/discussions/15532#discussioncomment-8141236).
