@@ -48,49 +48,62 @@ export function viteMiddlewarePlugin({
       // Returning a function adds the middleware after Vite's own, which is
       // where Vite serves index.html when it runs its own server
       return () => {
-        server.middlewares.use(createRendererHtmlMiddleware(server));
+        server.middlewares.use(
+          createRendererHtmlMiddleware(server, rootDir, rendererPath)
+        );
       };
     },
   };
+}
 
-  function createRendererHtmlMiddleware(
-    server: ViteDevServer
-  ): Connect.NextHandleFunction {
-    return async (req, res, next) => {
-      const url = req.originalUrl ?? req.url ?? '';
-      const isRendererRequest =
-        (req.method === 'GET' || req.method === 'HEAD') &&
-        url.split('?')[0] === rendererPath;
+function createRendererHtmlMiddleware(
+  server: ViteDevServer,
+  rootDir: string,
+  rendererPath: string
+): Connect.NextHandleFunction {
+  return async (req, res, next) => {
+    const url = req.originalUrl ?? req.url ?? '';
+    const isRendererRequest =
+      (req.method === 'GET' || req.method === 'HEAD') &&
+      url.split('?')[0] === rendererPath;
 
-      if (!isRendererRequest) {
-        next();
-        return;
-      }
+    if (!isRendererRequest) {
+      next();
+      return;
+    }
 
-      try {
-        // The renderer's HTML is the user's index.html, same as in a static
-        // export, even though it isn't served from the server root
-        const html = await server.transformIndexHtml(
-          '/index.html',
-          await readIndexHtml(server),
-          url
-        );
-        send(req, res, html, 'html', {
-          headers: server.config.server.headers,
-        });
-      } catch (err) {
-        next(err);
-      }
-    };
-  }
+    try {
+      // The renderer's HTML is the user's index.html, same as in a static
+      // export, even though it isn't served from the server root
+      const html = await server.transformIndexHtml(
+        '/index.html',
+        await readIndexHtml(server, rootDir),
+        url
+      );
+      send(req, res, html, 'html', {
+        headers: server.config.server.headers,
+      });
+    } catch (err) {
+      // Vite's own error handling passes the request on in middleware mode,
+      // and the error would show up as a 404 in the browser
+      const error = err as Error;
+      server.config.logger.error(`Internal server error: ${error.message}`, {
+        timestamp: true,
+        error,
+      });
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'text/plain');
+      res.end(error.message);
+    }
+  };
+}
 
-  async function readIndexHtml(server: ViteDevServer) {
-    const htmlPath = path.resolve(rootDir, 'index.html');
-    // Other plugins might intercept <root>/index.html and resolve it to a
-    // different path (same as when the main script URL is detected)
-    const resolved = await server.pluginContainer.resolveId(htmlPath);
-    return fs.readFile(resolved?.id ?? htmlPath, 'utf-8');
-  }
+async function readIndexHtml(server: ViteDevServer, rootDir: string) {
+  const htmlPath = path.resolve(rootDir, 'index.html');
+  // Other plugins might intercept <root>/index.html and resolve it to a
+  // different path (same as when the main script URL is detected)
+  const resolved = await server.pluginContainer.resolveId(htmlPath);
+  return fs.readFile(resolved?.id ?? htmlPath, 'utf-8');
 }
 
 function isViteVersionAtLeast(major: number, minor: number) {

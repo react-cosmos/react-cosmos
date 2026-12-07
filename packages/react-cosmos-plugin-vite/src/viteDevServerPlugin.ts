@@ -64,7 +64,13 @@ async function attachViteServer(
   app.use(async (req, res, next) => {
     try {
       const server = await serverPromise;
-      server.middlewares(req, res, next);
+      // Vite removes the public URL from the path of a request and doesn't
+      // put it back when it passes the request on
+      const { url } = req;
+      server.middlewares(req, res, (err?: unknown) => {
+        req.url = url;
+        next(err);
+      });
     } catch (err) {
       next(err);
     }
