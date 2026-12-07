@@ -6,6 +6,7 @@ import WebSocket, { WebSocketServer } from 'ws';
 
 export function createMessageHandler(httpServer: http.Server) {
   const wss = new WebSocketServer({ noServer: true });
+  const otherSockets = new Set<Duplex>();
 
   // Server plugins can run their own sockets on the Cosmos server (eg. Vite's
   // hot reloading), so only Cosmos connections are handled here and all other
@@ -19,6 +20,17 @@ export function createMessageHandler(httpServer: http.Server) {
       wss.handleUpgrade(req, socket, head, ws => {
         wss.emit('connection', ws, req);
       });
+    } else if (httpServer.listenerCount('upgrade') === 1) {
+      // No plugin is listening, so nobody else can answer this request
+      socket.destroy();
+    } else {
+      // A request that no plugin answers is left with no one to look after it.
+      // Without an error listener the server crashes when the client drops
+      // the connection, and a connection left open keeps the server from
+      // closing.
+      socket.on('error', () => {});
+      socket.once('close', () => otherSockets.delete(socket));
+      otherSockets.add(socket);
     }
   }
   httpServer.on('upgrade', handleUpgrade);
@@ -48,6 +60,7 @@ export function createMessageHandler(httpServer: http.Server) {
     httpServer.off('upgrade', handleUpgrade);
     wss.clients.forEach(client => client.close());
     wss.close();
+    otherSockets.forEach(socket => socket.destroy());
   }
 
   return { sendMessage, close };

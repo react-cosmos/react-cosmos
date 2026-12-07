@@ -1,5 +1,6 @@
 import http from 'node:http';
-import type net from 'node:net';
+import net from 'node:net';
+import type { Duplex } from 'node:stream';
 import retry from '@skidding/async-retry';
 import WebSocket, { WebSocketServer } from 'ws';
 import { createMessageHandler } from './messageHandler.js';
@@ -8,22 +9,17 @@ let httpServer: http.Server;
 let msgHandler: ReturnType<typeof createMessageHandler>;
 let pluginSocketServer: WebSocketServer;
 let url: string;
+let upgradeUrls: (string | undefined)[];
 const clients: WebSocket[] = [];
+const rawSockets: net.Socket[] = [];
 
 beforeEach(async () => {
   httpServer = http.createServer();
   msgHandler = createMessageHandler(httpServer);
 
-  // A server plugin running its own socket on the Cosmos server, the way
-  // Vite does for hot reloading
   pluginSocketServer = new WebSocketServer({ noServer: true });
-  httpServer.on('upgrade', (req, socket, head) => {
-    if (req.headers['sec-websocket-protocol'] || req.url !== '/') {
-      pluginSocketServer.handleUpgrade(req, socket, head, ws => {
-        ws.send('plugin');
-      });
-    }
-  });
+  httpServer.on('upgrade', handlePluginUpgrade);
+  upgradeUrls = [];
 
   await new Promise<void>(resolve => httpServer.listen(0, resolve));
   url = `ws://localhost:${(httpServer.address() as net.AddressInfo).port}`;
@@ -31,10 +27,29 @@ beforeEach(async () => {
 
 afterEach(async () => {
   clients.splice(0).forEach(client => client.terminate());
+  rawSockets.splice(0).forEach(socket => socket.destroy());
   msgHandler.close();
   pluginSocketServer.close();
   await new Promise(resolve => httpServer.close(resolve));
 });
+
+// A server plugin running its own socket on the Cosmos server, the way Vite
+// does for hot reloading
+function handlePluginUpgrade(
+  req: http.IncomingMessage,
+  socket: Duplex,
+  head: Buffer
+) {
+  upgradeUrls.push(req.url);
+  if (
+    req.headers['sec-websocket-protocol'] === 'vite-hmr' ||
+    req.url === '/graphql'
+  ) {
+    pluginSocketServer.handleUpgrade(req, socket, head, ws => {
+      ws.send('plugin');
+    });
+  }
+}
 
 function connect(socketUrl: string, protocol?: string) {
   const client = new WebSocket(socketUrl, protocol);
@@ -48,6 +63,27 @@ function connect(socketUrl: string, protocol?: string) {
     client.once('error', reject);
   });
   return { client, messages, opened };
+}
+
+// Asks for a socket that neither Cosmos nor the plugin answers for
+async function connectUnanswered() {
+  const { port } = httpServer.address() as net.AddressInfo;
+  const socket = net.connect(port, 'localhost');
+  rawSockets.push(socket);
+  socket.write(
+    'GET /unanswered HTTP/1.1\r\nHost: localhost\r\n' +
+      'Connection: Upgrade\r\nUpgrade: websocket\r\n\r\n'
+  );
+  await retry(() => expect(upgradeUrls).toEqual(['/unanswered']));
+  return socket;
+}
+
+function getConnectionCount() {
+  return new Promise<number>((resolve, reject) => {
+    httpServer.getConnections((err, count) =>
+      err ? reject(err) : resolve(count)
+    );
+  });
 }
 
 const serverMessage = JSON.stringify({
@@ -95,6 +131,30 @@ it('leaves connections to other paths to other listeners', async () => {
   const { messages, opened } = connect(`${url}/graphql`);
   await opened;
   await retry(() => expect(messages).toEqual(['plugin']));
+});
+
+it('closes connections to other paths when no plugin is listening', async () => {
+  httpServer.off('upgrade', handlePluginUpgrade);
+
+  await expect(connect(`${url}/graphql`).opened).rejects.toThrow(
+    'socket hang up'
+  );
+  await retry(async () => expect(await getConnectionCount()).toBe(0));
+});
+
+it('keeps running when an unanswered connection is reset', async () => {
+  const socket = await connectUnanswered();
+
+  socket.resetAndDestroy();
+  await retry(async () => expect(await getConnectionCount()).toBe(0));
+});
+
+it('closes unanswered connections once closed', async () => {
+  const socket = await connectUnanswered();
+
+  msgHandler.close();
+  await new Promise(resolve => socket.once('close', resolve));
+  expect(await getConnectionCount()).toBe(0);
 });
 
 it('stops handling connections once closed', async () => {
