@@ -88,7 +88,7 @@ The renderer's HTML is your project's `index.html`, same as in a static export. 
 
 ### Separate renderer port
 
-Because they share an origin, the renderer and the Cosmos UI also share cookies and local storage, and your fixtures see `/renderer.html` as the URL path. If your code needs an origin of its own (eg. it registers a service worker or it reads the URL path), set `vite.port` to run the renderer on a separate Vite server:
+The renderer shares its origin with the Cosmos UI, including cookies and local storage. If your code needs an origin of its own (eg. it registers a service worker), set `vite.port` to run the renderer on a separate Vite server:
 
 ```json filename="cosmos.config.json"
 {

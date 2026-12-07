@@ -31,6 +31,16 @@ A decorator file can also export an array of decorators:
 export default [Decorator1, Decorator2, Decorator3];
 ```
 
+## Routing
+
+Cosmos uses the renderer's URL to load the renderer and select fixtures, so fixtures shouldn't depend on the URL or change it. Give components that need a router an in-memory one:
+
+```jsx filename="cosmos.decorator.js"
+import { MemoryRouter } from 'react-router';
+
+export default ({ children }) => <MemoryRouter>{children}</MemoryRouter>;
+```
+
 ## Importing Global CSS
 
 For styles that need to be applied globally—such as `normalize.css`, global variables, or other design system styles—it is recommended **not** to import them inside a decorator. Importing CSS files in a decorator may result in their styles being appended after your fixture styles, which can lead to unexpected styling issues.
