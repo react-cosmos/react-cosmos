@@ -1,4 +1,5 @@
 import net from 'node:net';
+import { isNodeError } from '../utils/isNodeError.js';
 import { isUnsafePort } from './unsafePorts.js';
 
 type Args = {
@@ -67,7 +68,7 @@ async function tryListen(
     await listen(server, port, host);
     return true;
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'EADDRINUSE') return false;
+    if (isNodeError(err) && err.code === 'EADDRINUSE') return false;
     throw err;
   }
 }
