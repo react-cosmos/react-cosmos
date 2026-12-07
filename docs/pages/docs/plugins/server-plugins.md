@@ -51,7 +51,9 @@ The `config` hook is called before both `devServer` and `export` hooks. It allow
 
 A hook for starting the renderer dev server alongside the Cosmos server.
 
-For example in the Webpack plugin the Webpack compiler is attached to Cosmos' internal Express app, having the renderer run on the same port as the Cosmos server. In contract, the Vite plugin starts the Vite dev server independently and in this case you end up using two ports—one for the Cosmos server and one for the Vite renderer.
+For example the Webpack and Vite plugins attach their bundler to Cosmos' internal Express app, having the renderer run on the same port as the Cosmos server. A plugin can also start a renderer server of its own and set its address as the `rendererUrl` in the `config` hook.
+
+The Cosmos server is already listening when this hook is called, and `config.port` is the port it's listening on. This can differ from the `port` received by the `config` hook, because Cosmos moves to the next available port when the configured one is taken.
 
 ### `export`
 
