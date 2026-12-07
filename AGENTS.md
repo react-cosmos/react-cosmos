@@ -34,6 +34,10 @@ Tests must not print to the terminal. When the code under test logs something ex
 
 Vitest hides console output from passing tests when it detects an agent, so check for stray logs with `npm run test:run -- <filter> --reporter=default` and look for `stdout |` / `stderr |` blocks.
 
+## Canary versions
+
+Every push to `main` publishes a canary one patch ahead of the last release (e.g. `7.5.2-canary.<sha>.0`). A PR that starts a minor or a major sets `nextVersion` in the root `package.json` (e.g. `"nextVersion": "8.0.0"`), and canaries are published under that version from then on. The field can stay after the release, because a version that's already released is ignored.
+
 ## Cross-package source linking
 
 `npm run src` rewrites the root shim files (`packages/*/{index,client,vitest}.{js,d.ts}`) to point at `./src/…` so cross-package edits resolve without rebuilding and so cross-package test coverage is measured against source. CI runs it before `check-types`, `lint`, and `test:run` — source-mode must type-check cleanly, not just dist-mode.
