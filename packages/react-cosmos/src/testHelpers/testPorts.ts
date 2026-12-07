@@ -3,12 +3,9 @@ import net from 'node:net';
 // Room for a test to try the ports that follow the one it gets
 const PORTS_PER_TEST = 20;
 
-// Tests that take a port and expect the next ones to be free can't start from
-// a port assigned by the OS, because the ports that follow it are the ones
-// the OS assigns to other tests running at the same time. Such tests get their
-// ports from a range of their own instead, which has to be below the ports the
-// OS assigns (49152+ on macOS, 32768+ on Linux) and different in each test
-// file.
+// Tests of port retries need a port with free ports after it. Ports assigned
+// by the OS don't work, because the next ones go to tests running in parallel.
+// So each test file uses its own range, below the OS ones (32768+ on Linux).
 export function createTestPortFinder(firstPort: number) {
   let nextPort = firstPort;
 
