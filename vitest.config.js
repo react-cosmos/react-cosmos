@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 const testInclude = [
   'packages/*/src/**/__tests__/**/*.{ts,tsx}',
   'packages/*/src/**/?(*.)test.{ts,tsx}',
+  'scripts/**/?(*.)test.ts',
 ];
 const jsdomTestInclude = [
   'packages/react-cosmos-renderer/src/**/__tests__/**/*.{ts,tsx}',
