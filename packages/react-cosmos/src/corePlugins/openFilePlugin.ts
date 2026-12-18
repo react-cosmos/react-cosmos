@@ -2,55 +2,67 @@ import fs from 'fs';
 import path from 'path';
 import launchEditor from '@skidding/launch-editor';
 import type { Request, Response } from 'express';
-import open from 'open';
+import express from 'express';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
+import { isSameMachineRequest } from '../shared/sameMachineRequest.js';
 
-type ReqQuery = { filePath: void | string; line: number; column: number };
+type OpenFileArgs = { filePath: string; line: number; column: number };
 
 export const openFilePlugin: CosmosServerPlugin = {
   name: 'openFile',
 
   devServer({ config, app }) {
-    app.get('/_open', (req: Request, res: Response) => {
-      const { filePath, line, column } = getReqQuery(req);
-      if (!filePath) {
-        res.status(400).send(`File path missing`);
+    // A POST with a JSON body can't be sent by other websites, because
+    // browsers require a CORS preflight for it, which the server doesn't grant
+    app.post('/_open', express.json(), (req: Request, res: Response) => {
+      if (!isSameMachineRequest(req, config)) {
+        res.status(403).send('Files can only be opened from this machine');
         return;
       }
 
+      const args = parseOpenFileArgs(req.body);
+      if (!args) {
+        res.status(400).send('File path missing');
+        return;
+      }
+
+      const { filePath, line, column } = args;
       const absFilePath = resolveFilePath(config.rootDir, filePath);
       if (!fs.existsSync(absFilePath)) {
         res.status(404).send(`File not found at path: ${absFilePath}`);
         return;
       }
 
-      new Promise((resolve, reject) => {
+      // Files are only opened in a code editor, never with the default app
+      // for their type, which could run them
+      new Promise<void>((resolve, reject) => {
         const file = `${absFilePath}:${line}:${column}`;
         launchEditor(file, (fileName, errorMsg) => reject(errorMsg));
         // If launchEditor doesn't report error within 500ms we assume it worked
         setTimeout(resolve, 500);
-      })
-        // Fall back to open in case launchEditor fails. launchEditor only works
-        // when the editor app is already open, but is favorable because it can
-        // open a code file on a specific line & column.
-        .catch(() => open(absFilePath))
-        .catch(err => {
-          console.log(err);
-          res.status(500).send('Failed to open file');
-        })
-        .then(() => res.send());
+      }).then(
+        () => res.send(),
+        () => res.status(500).send('Failed to open file in code editor')
+      );
     });
   },
 };
 
-function getReqQuery(req: Request): ReqQuery {
-  const { filePath, line, column } = req.query;
-  if (typeof filePath !== 'string') throw new Error('filePath missing');
+function parseOpenFileArgs(body: unknown): OpenFileArgs | null {
+  if (typeof body !== 'object' || body === null) return null;
+
+  const { filePath, line, column } = body as Record<string, unknown>;
+  if (typeof filePath !== 'string' || !filePath) return null;
+
   return {
     filePath,
-    line: typeof line === 'string' ? parseInt(line, 10) : 1,
-    column: typeof column === 'string' ? parseInt(column, 10) : 1,
+    line: isPositiveInteger(line) ? line : 1,
+    column: isPositiveInteger(column) ? column : 1,
   };
+}
+
+function isPositiveInteger(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) > 0;
 }
 
 function resolveFilePath(rootDir: string, filePath: string) {

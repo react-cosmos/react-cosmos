@@ -78,8 +78,12 @@ it('calls server endpoint on button click', async () => {
     const renderer = await loadTestPlugins();
     clickButton(renderer);
 
-    const openFileUrl = `/_open?filePath=${fixtureId.path}`;
-    expect(fetchMock).toBeCalledWith(openFileUrl, expect.any(Object));
+    expect(fetchMock).toBeCalledWith('/_open', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filePath: fixtureId.path }),
+      credentials: 'same-origin',
+    });
   });
 });
 
@@ -97,6 +101,25 @@ it('shows 400 error notification', async () => {
         type: 'error',
         title: 'Failed to open fixture',
         info: 'This looks like a bug. Please let us know!',
+      })
+    );
+  });
+});
+
+it('shows 403 error notification', async () => {
+  await mockFetch(403, async () => {
+    mockCore({ isDevServerOn: () => true });
+    const { pushTimedNotification } = mockNotifications();
+
+    const renderer = await loadTestPlugins();
+    clickButton(renderer);
+
+    await waitFor(() =>
+      expect(pushTimedNotification).toBeCalledWith(expect.any(Object), {
+        id: expect.any(String),
+        type: 'error',
+        title: 'Failed to open fixture',
+        info: 'Files can only be opened from the machine running Cosmos.',
       })
     );
   });
@@ -134,7 +157,7 @@ it('shows 500 error notification', async () => {
         id: expect.any(String),
         type: 'error',
         title: 'Failed to open fixture',
-        info: 'Does your OS know to open source files with your code editor?',
+        info: 'Is your code editor running?',
       })
     );
   });
