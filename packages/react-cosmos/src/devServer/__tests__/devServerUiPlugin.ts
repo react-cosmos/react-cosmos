@@ -32,6 +32,9 @@ const testCosmosPlugin = {
   ui: path.join(pluginPath, 'ui.js'),
 };
 
+// A JS file that isn't part of any plugin, like a config file with secrets
+const nonPluginJsPath = path.join(testFsPath, `secret-${viteWorkerId()}.js`);
+
 const testCosmosDotPlugin = {
   name: 'Test Cosmos dot plugin',
   rootDir: dotPluginPath,
@@ -52,6 +55,7 @@ beforeAll(async () => {
     await fs.mkdir(plugin.rootDir, { recursive: true });
     await fs.writeFile(plugin.ui, 'export {}', 'utf8');
   }
+  await fs.writeFile(nonPluginJsPath, 'export const secret = 1', 'utf8');
 
   await mockConsole(async ({ expectLog }) => {
     expectLog('[Cosmos] Using config found at cosmos.config.json');
@@ -70,6 +74,7 @@ afterAll(async () => {
   await _stopServer!();
   await fs.rm(pluginPath, { recursive: true, force: true });
   await fs.rm(dotPluginPath, { recursive: true, force: true });
+  await fs.rm(nonPluginJsPath, { force: true });
 });
 
 it('embeds plugin in playground HTML', async () => {
@@ -100,6 +105,24 @@ it('serves plugin JS files from dot directories', async () => {
 
   const uiJs = await res.text();
   expect(uiJs).toBe('export {}');
+});
+
+it('does not serve JS files that are not plugin scripts', async () => {
+  const res = await fetch(
+    `http://localhost:${port}/_plugin${pluginUrlPath(nonPluginJsPath)}`
+  );
+  expect(res.status).toBe(404);
+  expect(await res.text()).not.toContain('secret');
+});
+
+it('does not serve JS files reached by traversing out of a plugin dir', async () => {
+  // Encoded so that fetch doesn't normalize the dot segments away
+  const traversalPath = `${pluginUrlPath(pluginPath)}/%2E%2E/${path.basename(
+    nonPluginJsPath
+  )}`;
+  const res = await fetch(`http://localhost:${port}/_plugin${traversalPath}`);
+  expect(res.status).toBe(404);
+  expect(await res.text()).not.toContain('secret');
 });
 
 function pluginUrlPath(uiPath: string) {

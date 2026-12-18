@@ -59,12 +59,14 @@ function useOpen(
             return;
           case 400:
             return onError('This looks like a bug. Please let us know!');
+          case 403:
+            return onError(
+              'Files can only be opened from the machine running Cosmos.'
+            );
           case 404:
             return onError('File is missing. Weird!');
           default:
-            return onError(
-              'Does your OS know to open source files with your code editor?'
-            );
+            return onError('Is your code editor running?');
         }
       })
       .catch(() => onError('Is the Cosmos server running?'));
@@ -88,7 +90,11 @@ function useErrorNotification(context: OpenFixtureContext) {
 }
 
 async function openFile(filePath: string) {
-  const url = `/_open?filePath=${filePath}`;
-  const { status } = await fetch(url, { credentials: 'same-origin' });
+  const { status } = await fetch('/_open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ filePath }),
+    credentials: 'same-origin',
+  });
   return status;
 }
