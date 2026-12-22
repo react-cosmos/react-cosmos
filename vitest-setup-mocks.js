@@ -5,7 +5,3 @@
 import.meta.glob('./packages/react-cosmos/src/testHelpers/mock*.ts', {
   eager: true,
 });
-
-// Tests from other packages import the mock helpers from the package entry point,
-// which is a separate copy of the helpers when it points to dist.
-import 'react-cosmos/vitest.js';

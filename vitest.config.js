@@ -36,7 +36,9 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
-          setupFiles: ['./vitest-setup-mocks.js'],
+          // Setting up mocks from the package entry point is also needed because other
+          // packages import them from there, and it can point to dist
+          setupFiles: ['./vitest-setup-mocks.js', 'react-cosmos/vitest.js'],
           include: testInclude,
           exclude: [...jsdomTestInclude],
         },
