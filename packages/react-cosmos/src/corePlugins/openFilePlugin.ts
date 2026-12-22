@@ -4,6 +4,10 @@ import launchEditor from '@skidding/launch-editor';
 import type { Request, Response } from 'express';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
 
+const noEditorMessage =
+  'Failed to open file in code editor. Is it running? ' +
+  'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.';
+
 type ReqQuery = { filePath: void | string; line: number; column: number };
 
 export const openFilePlugin: CosmosServerPlugin = {
@@ -32,13 +36,12 @@ export const openFilePlugin: CosmosServerPlugin = {
         setTimeout(resolve, 500);
       }).then(
         () => res.send(),
-        () =>
-          res
-            .status(500)
-            .send(
-              'Failed to open file in code editor. Is it running? ' +
-                'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
-            )
+        () => {
+          // Logged as well, because the webpack error overlay doesn't show
+          // the response
+          console.log(`[Cosmos] ${noEditorMessage}`);
+          res.status(500).send(noEditorMessage);
+        }
       );
     });
   },

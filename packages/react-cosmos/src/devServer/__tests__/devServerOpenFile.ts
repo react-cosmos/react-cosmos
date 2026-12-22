@@ -71,13 +71,16 @@ it('opens file in editor', async () => {
 });
 
 it('responds with error when no editor is found', async () => {
-  // Files are never opened with the default app for their type instead,
-  // which could run them
   vi.mocked(launchEditor).mockImplementation((file, onError) => {
     onError?.(file, 'No editor found');
   });
 
-  const res = await openFile(`filePath=${encodeURIComponent(filePath)}`);
+  const res = await mockConsole(async ({ expectLog }) => {
+    expectLog(
+      '[Cosmos] Failed to open file in code editor. Is it running? Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
+    );
+    return openFile(`filePath=${encodeURIComponent(filePath)}`);
+  });
 
   expect(res.status).toBe(500);
   expect(await res.text()).toMatch(/set LAUNCH_EDITOR/);
