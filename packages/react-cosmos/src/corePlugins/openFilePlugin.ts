@@ -7,6 +7,10 @@ import type { CosmosConfig } from '../cosmosConfig/types.js';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
 import { isSameMachineRequest } from '../shared/sameMachineRequest.js';
 
+const noEditorMessage =
+  'Failed to open file in code editor. Is it running? ' +
+  'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.';
+
 type OpenFileArgs = { filePath: string; line: number; column: number };
 
 export const openFilePlugin: CosmosServerPlugin = {
@@ -55,7 +59,12 @@ export const openFilePlugin: CosmosServerPlugin = {
         setTimeout(resolve, 500);
       }).then(
         () => res.send(),
-        () => res.status(500).send('Failed to open file in code editor')
+        () => {
+          // Logged as well, because the webpack error overlay doesn't show
+          // the response
+          console.log(`[Cosmos] ${noEditorMessage}`);
+          res.status(500).send(noEditorMessage);
+        }
       );
     });
   },

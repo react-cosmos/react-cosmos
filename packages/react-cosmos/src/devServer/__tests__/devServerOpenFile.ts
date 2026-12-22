@@ -184,13 +184,19 @@ it('responds with error when no editor is found', async () => {
     onError?.(file, 'No editor found');
   });
 
-  const res = await request({
-    method: 'POST',
-    headers: jsonHeaders,
-    body: JSON.stringify({ filePath }),
+  const res = await mockConsole(async ({ expectLog }) => {
+    expectLog(
+      '[Cosmos] Failed to open file in code editor. Is it running? Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
+    );
+    return request({
+      method: 'POST',
+      headers: jsonHeaders,
+      body: JSON.stringify({ filePath }),
+    });
   });
 
   expect(res.status).toBe(500);
+  expect(res.body).toMatch(/set LAUNCH_EDITOR/);
 });
 
 type RequestArgs = {
