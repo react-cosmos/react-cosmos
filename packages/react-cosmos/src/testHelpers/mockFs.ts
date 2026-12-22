@@ -1,6 +1,3 @@
-// Load this with `await vi.hoisted(() => import(…))` in tests, so that the mock
-// is registered before the modules under test are imported.
-
 import path from 'node:path';
 import { vi } from 'vitest';
 import type { CosmosConfig } from '../cosmosConfig/types.js';

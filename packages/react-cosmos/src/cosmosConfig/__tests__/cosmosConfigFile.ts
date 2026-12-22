@@ -1,14 +1,9 @@
+import { mockCosmosConfig, resetFsMock } from '../../testHelpers/mockFs.js';
+import { mockCliArgs, unmockCliArgs } from '../../testHelpers/mockYargs.js';
 // NOTE: This is the only config test file where the config file is mocked.
 // Mocking the config file provides extra coverage, but the rest of the test
 // files instantiate a CosmosConfig class by hand to minimize boilerplate.
 import { detectCosmosConfig } from '../detectCosmosConfig.js';
-
-const { mockCosmosConfig, resetFsMock } = await vi.hoisted(
-  () => import('../../testHelpers/mockFs.js')
-);
-const { mockCliArgs, unmockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 afterEach(async () => {
   await unmockCliArgs();

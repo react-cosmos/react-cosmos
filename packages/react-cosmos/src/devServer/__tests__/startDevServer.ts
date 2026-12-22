@@ -7,20 +7,13 @@ import { vi } from 'vitest';
 import WebSocket from 'ws';
 import { ensureFile } from '../../testHelpers/ensureFile.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
+import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
+import { mockCosmosConfig } from '../../testHelpers/mockFs.js';
+import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
+import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { rootPath } from '../../testHelpers/rootPath.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
-
-const { mockCosmosPlugins } = await vi.hoisted(
-  () => import('../../testHelpers/mockCosmosPlugins.js')
-);
-const { mockCosmosConfig } = await vi.hoisted(
-  () => import('../../testHelpers/mockFs.js')
-);
-await vi.hoisted(() => import('../../testHelpers/mockOsNetworkInterfaces.js'));
-const { mockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 const port = 5000 + viteWorkerId();
 
@@ -32,6 +25,7 @@ beforeAll(async () => {
 });
 
 beforeAll(async () => {
+  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,

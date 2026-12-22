@@ -1,8 +1,5 @@
+import { mockCliArgs, unmockCliArgs } from '../../testHelpers/mockYargs.js';
 import { createCosmosConfig } from '../createCosmosConfig.js';
-
-const { mockCliArgs, unmockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 afterEach(async () => {
   await unmockCliArgs();

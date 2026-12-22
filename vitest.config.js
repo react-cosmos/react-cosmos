@@ -36,6 +36,7 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
+          setupFiles: ['./vitest-setup-mocks.js'],
           include: testInclude,
           exclude: [...jsdomTestInclude],
         },

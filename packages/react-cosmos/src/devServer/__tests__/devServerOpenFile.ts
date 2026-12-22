@@ -3,19 +3,12 @@ import path from 'node:path';
 import launchEditor from '@skidding/launch-editor';
 import { vi } from 'vitest';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
+import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
+import { mockCosmosConfig } from '../../testHelpers/mockFs.js';
+import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
+import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
-
-const { mockCosmosPlugins } = await vi.hoisted(
-  () => import('../../testHelpers/mockCosmosPlugins.js')
-);
-const { mockCosmosConfig } = await vi.hoisted(
-  () => import('../../testHelpers/mockFs.js')
-);
-await vi.hoisted(() => import('../../testHelpers/mockOsNetworkInterfaces.js'));
-const { mockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 vi.mock('@skidding/launch-editor', () => ({ default: vi.fn() }));
 
@@ -27,6 +20,7 @@ const filePath = path.join(testFsPath, `openFile-${viteWorkerId()}.js`);
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
+  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: testFsPath,

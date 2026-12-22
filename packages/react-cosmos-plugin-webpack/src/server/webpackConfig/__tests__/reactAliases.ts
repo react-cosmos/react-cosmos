@@ -1,11 +1,8 @@
 import path from 'path';
 import { createCosmosConfig } from 'react-cosmos';
+import { mockConsole, mockCwdModuleDefault } from 'react-cosmos/vitest.js';
 import webpack from 'webpack';
 import { getDevWebpackConfig } from '../getDevWebpackConfig.js';
-
-const { mockConsole, mockCwdModuleDefault } = await vi.hoisted(
-  () => import('react-cosmos/vitest.js')
-);
 
 async function getCustomDevWebpackConfig(expectAliasLog: boolean) {
   return mockConsole(async ({ expectLog }) => {
