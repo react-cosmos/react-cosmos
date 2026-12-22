@@ -1,12 +1,3 @@
-// WARNING: Module mocks need to be imported before the mocked modules are
-// imported, which are sometimes imported indirectly by the modules being
-// tested. Otherwise the mocks will be applied too late and the tests will run
-// against the unmocked original modules instead.
-import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
-import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
-import '../../testHelpers/mockOsNetworkInterfaces.js';
-import { mockCliArgs } from '../../testHelpers/mockYargs.js';
-
 import * as http from 'node:http';
 import 'isomorphic-fetch';
 import path from 'node:path';
@@ -19,6 +10,17 @@ import type { DevServerPluginArgs } from '../../cosmosPlugin/types.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
+
+const { mockCosmosPlugins } = await vi.hoisted(
+  () => import('../../testHelpers/mockCosmosPlugins.js')
+);
+const { mockCosmosConfig, mockFile } = await vi.hoisted(
+  () => import('../../testHelpers/mockFs.js')
+);
+await vi.hoisted(() => import('../../testHelpers/mockOsNetworkInterfaces.js'));
+const { mockCliArgs } = await vi.hoisted(
+  () => import('../../testHelpers/mockYargs.js')
+);
 
 const testCosmosPlugin = {
   name: 'Test Cosmos plugin',

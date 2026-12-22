@@ -1,3 +1,6 @@
+// Load this with `await vi.hoisted(() => import(…))` in tests, so that the mock
+// is registered before the modules under test are imported.
+
 import type { CosmosPluginConfig } from 'react-cosmos-core';
 import { vi } from 'vitest';
 

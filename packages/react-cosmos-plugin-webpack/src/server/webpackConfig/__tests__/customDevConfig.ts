@@ -1,11 +1,3 @@
-// NOTE: Mock files need to imported before modules that use the mocked APIs
-import {
-  mockCliArgs,
-  mockConsole,
-  mockCwdModuleDefault,
-  unmockCliArgs,
-} from 'react-cosmos/vitest.js';
-
 import { createCosmosConfig } from 'react-cosmos';
 import { vi } from 'vitest';
 import webpack from 'webpack';
@@ -13,6 +5,9 @@ import { pkgPath } from '../../../testHelpers/pkgPath.js';
 import { RENDERER_FILENAME } from '../constants.js';
 import { getDevWebpackConfig } from '../getDevWebpackConfig.js';
 import type { HtmlWebpackPlugin } from '../htmlPlugin.js';
+
+const { mockCliArgs, mockConsole, mockCwdModuleDefault, unmockCliArgs } =
+  await vi.hoisted(() => import('react-cosmos/vitest.js'));
 
 const mockWebpackConfig = vi.fn(() => ({
   module: { rules: [MY_RULE] },
