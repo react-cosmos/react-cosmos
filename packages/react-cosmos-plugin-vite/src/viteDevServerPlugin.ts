@@ -5,6 +5,7 @@ import type { InlineConfig, ViteDevServer } from 'vite';
 import { createServer } from 'vite';
 import type { CosmosViteConfig } from './createCosmosViteConfig.js';
 import { createCosmosViteConfig } from './createCosmosViteConfig.js';
+import { openInEditorGuardPlugin } from './openInEditorGuardPlugin.js';
 import { reactCosmosViteRollupPlugin } from './reactCosmosViteRollupPlugin.js';
 import { viteMiddlewarePlugin } from './viteMiddlewarePlugin.js';
 
@@ -51,6 +52,7 @@ async function attachViteServer(
     },
     plugins: [
       reactCosmosViteRollupPlugin(config, cosmosViteConfig, 'dev'),
+      openInEditorGuardPlugin(config),
       viteMiddlewarePlugin({
         rootDir: config.rootDir,
         rendererPath,
@@ -92,7 +94,10 @@ async function startViteServer(
       // option enabled in their Vite config
       open: false,
     },
-    plugins: [reactCosmosViteRollupPlugin(config, cosmosViteConfig, 'dev')],
+    plugins: [
+      reactCosmosViteRollupPlugin(config, cosmosViteConfig, 'dev'),
+      openInEditorGuardPlugin(config),
+    ],
   });
 
   try {

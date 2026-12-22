@@ -59,6 +59,10 @@ function useOpen(
             return;
           case 400:
             return onError('This looks like a bug. Please let us know!');
+          case 403:
+            return onError(
+              'Open Cosmos at localhost, an IP address or a local host name to open files.'
+            );
           case 404:
             return onError('File is missing. Weird!');
           default:

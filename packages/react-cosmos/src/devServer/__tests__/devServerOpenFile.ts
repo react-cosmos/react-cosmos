@@ -50,10 +50,10 @@ beforeEach(() => {
   vi.mocked(launchEditor).mockReset();
 });
 
-function openFile(body: object) {
+function openFile(body: object, headers?: Record<string, string>) {
   return fetch(`http://localhost:${port}/_open`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
 }
@@ -92,6 +92,18 @@ it('rejects requests without file path', async () => {
   const res = await openFile({ line: 3 });
 
   expect(res.status).toBe(400);
+  expect(launchEditor).not.toHaveBeenCalled();
+});
+
+it('rejects requests from other websites', async () => {
+  const res = await mockConsole(async ({ expectLog }) => {
+    expectLog(
+      '[Cosmos] Files can only be opened from Cosmos at localhost, an IP address or a local host name'
+    );
+    return openFile({ filePath }, { Origin: 'http://evil.example' });
+  });
+
+  expect(res.status).toBe(403);
   expect(launchEditor).not.toHaveBeenCalled();
 });
 

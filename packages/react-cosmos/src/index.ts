@@ -11,6 +11,7 @@ export * from './cosmosPlugin/pluginConfigs.js';
 export * from './cosmosPlugin/types.js';
 export * from './devServer/httpsCreds.js';
 export * from './getFixtures/getFixtures.js';
+export * from './shared/openFileGuard.js';
 export * from './shared/playgroundUrl.js';
 export * from './shared/serverAddress.js';
 export * from './shared/staticServer.js';
