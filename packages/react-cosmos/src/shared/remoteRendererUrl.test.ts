@@ -1,7 +1,8 @@
 import { createCosmosConfig } from '../cosmosConfig/createCosmosConfig.js';
+import { mockOsNetworkInterfaces } from '../testHelpers/mockOsNetworkInterfaces.js';
 import { getRemoteRendererUrl } from './remoteRendererUrl.js';
 
-await vi.hoisted(() => import('../testHelpers/mockOsNetworkInterfaces.js'));
+mockOsNetworkInterfaces();
 
 describe('default host', () => {
   it('adds server host to relative renderer path', async () => {

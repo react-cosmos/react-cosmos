@@ -8,19 +8,12 @@ import { vi } from 'vitest';
 import WebSocket from 'ws';
 import type { DevServerPluginArgs } from '../../cosmosPlugin/types.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
+import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
+import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
+import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
+import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
-
-const { mockCosmosPlugins } = await vi.hoisted(
-  () => import('../../testHelpers/mockCosmosPlugins.js')
-);
-const { mockCosmosConfig, mockFile } = await vi.hoisted(
-  () => import('../../testHelpers/mockFs.js')
-);
-await vi.hoisted(() => import('../../testHelpers/mockOsNetworkInterfaces.js'));
-const { mockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 const testCosmosPlugin = {
   name: 'Test Cosmos plugin',
@@ -53,6 +46,7 @@ const port = 5000 + viteWorkerId();
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
+  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,

@@ -2,18 +2,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { vi } from 'vitest';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
+import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
+import {
+  mockCosmosConfig,
+  mockFile,
+  resetFsMock,
+} from '../../testHelpers/mockFs.js';
+import { mockCliArgs, unmockCliArgs } from '../../testHelpers/mockYargs.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { generateExport } from '../generateExport.js';
-
-const { mockCosmosPlugins } = await vi.hoisted(
-  () => import('../../testHelpers/mockCosmosPlugins.js')
-);
-const { mockCosmosConfig, mockFile, resetFsMock } = await vi.hoisted(
-  () => import('../../testHelpers/mockFs.js')
-);
-const { mockCliArgs, unmockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 const testCosmosPlugin = {
   name: 'Test Cosmos plugin',

@@ -1,6 +1,3 @@
-// Load this with `await vi.hoisted(() => import(…))` in tests, so that the mock
-// is registered before the modules under test are imported.
-
 import type { CosmosPluginConfig } from 'react-cosmos-core';
 import { vi } from 'vitest';
 
@@ -10,12 +7,17 @@ type MockApi = ActualApi & {
   __mockCosmosPluginConfigs: (configs: CosmosPluginConfig[]) => void;
 };
 
-vi.mock('../cosmosPlugin/findCosmosPluginConfigs.js', () => {
-  let pluginConfigs: CosmosPluginConfig[] = [];
+vi.mock('../cosmosPlugin/findCosmosPluginConfigs.js', async () => {
+  const actual = await vi.importActual<ActualApi>(
+    '../cosmosPlugin/findCosmosPluginConfigs.js'
+  );
+  let pluginConfigs: null | CosmosPluginConfig[] = null;
 
   return {
-    async findCosmosPluginConfigs() {
-      return Promise.resolve(pluginConfigs);
+    async findCosmosPluginConfigs(
+      ...args: Parameters<ActualApi['findCosmosPluginConfigs']>
+    ) {
+      return pluginConfigs ?? actual.findCosmosPluginConfigs(...args);
     },
 
     __mockCosmosPluginConfigs(configs: CosmosPluginConfig[]) {

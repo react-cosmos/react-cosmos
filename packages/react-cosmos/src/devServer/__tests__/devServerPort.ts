@@ -8,19 +8,12 @@ import type {
 } from '../../cosmosPlugin/types.js';
 import { getWebSocketUrl } from '../../shared/webSocketUrl.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
+import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
+import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
+import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
+import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { createTestPortFinder } from '../../testHelpers/testPorts.js';
 import { startDevServer } from '../startDevServer.js';
-
-const { mockCosmosPlugins } = await vi.hoisted(
-  () => import('../../testHelpers/mockCosmosPlugins.js')
-);
-const { mockCosmosConfig, mockFile } = await vi.hoisted(
-  () => import('../../testHelpers/mockFs.js')
-);
-await vi.hoisted(() => import('../../testHelpers/mockOsNetworkInterfaces.js'));
-const { mockCliArgs } = await vi.hoisted(
-  () => import('../../testHelpers/mockYargs.js')
-);
 
 const findTestPort = createTestPortFinder(21000);
 
@@ -48,6 +41,7 @@ beforeEach(async () => {
   testServerPlugin.config.mockClear();
   testServerPlugin.devServer.mockClear();
 
+  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockFile(testCosmosPlugin.server, { default: testServerPlugin });
   await mockCosmosPlugins([testCosmosPlugin]);

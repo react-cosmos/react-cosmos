@@ -1,13 +1,10 @@
 import { createCosmosConfig, getCwdPath } from 'react-cosmos';
+import { mockConsole, mockCwdModuleDefault } from 'react-cosmos/vitest.js';
 import webpack from 'webpack';
 import { pkgPath } from '../../../testHelpers/pkgPath.js';
 import { RENDERER_FILENAME } from '../constants.js';
 import { getExportWebpackConfig } from '../getExportWebpackConfig.js';
 import type { HtmlWebpackPlugin } from '../htmlPlugin.js';
-
-const { mockConsole, mockCwdModuleDefault } = await vi.hoisted(
-  () => import('react-cosmos/vitest.js')
-);
 
 beforeAll(async () => {
   await mockCwdModuleDefault('mywebpack.config.js', {
