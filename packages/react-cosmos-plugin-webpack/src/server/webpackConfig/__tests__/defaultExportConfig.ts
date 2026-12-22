@@ -1,16 +1,10 @@
-// NOTE: Mock files need to imported before modules that use the mocked APIs
-import { mockConsole, unmockCliArgs } from 'react-cosmos/vitest.js';
-
 import { createCosmosConfig, getCwdPath } from 'react-cosmos';
+import { mockConsole } from 'react-cosmos/vitest.js';
 import webpack from 'webpack';
 import { pkgPath } from '../../../testHelpers/pkgPath.js';
 import { RENDERER_FILENAME } from '../constants.js';
 import { getExportWebpackConfig } from '../getExportWebpackConfig.js';
 import type { HtmlWebpackPlugin } from '../htmlPlugin.js';
-
-afterAll(async () => {
-  await unmockCliArgs();
-});
 
 const config = createCosmosConfig(process.cwd());
 

@@ -1,6 +1,8 @@
 import { createCosmosConfig } from '../cosmosConfig/createCosmosConfig.js';
-import '../testHelpers/mockOsNetworkInterfaces.js';
+import { mockOsNetworkInterfaces } from '../testHelpers/mockOsNetworkInterfaces.js';
 import { getWebSocketUrl } from './webSocketUrl.js';
+
+mockOsNetworkInterfaces();
 
 it('web socket URL starts with ws: protocol', async () => {
   const config = createCosmosConfig(process.cwd());

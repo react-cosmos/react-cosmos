@@ -1,10 +1,5 @@
-// WARNING: Module mocks need to be imported before the mocked modules are
-// imported, which are sometimes imported indirectly by the modules being
-// tested. Otherwise the mocks will be applied too late and the tests will run
-// against the unmocked original modules instead.
 import { mockCosmosConfig, resetFsMock } from '../../testHelpers/mockFs.js';
 import { mockCliArgs, unmockCliArgs } from '../../testHelpers/mockYargs.js';
-
 // NOTE: This is the only config test file where the config file is mocked.
 // Mocking the config file provides extra coverage, but the rest of the test
 // files instantiate a CosmosConfig class by hand to minimize boilerplate.
