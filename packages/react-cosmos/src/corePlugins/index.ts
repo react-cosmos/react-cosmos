@@ -3,14 +3,12 @@ import { fixturesJsonPlugin } from './fixturesJsonPlugin.js';
 import { fixtureWatcherPlugin } from './fixtureWatcherPlugin.js';
 import { httpProxyPlugin } from './httpProxyPlugin.js';
 import { openFilePlugin } from './openFilePlugin.js';
-import { pluginEndpointPlugin } from './pluginEndpointPlugin.js';
 import { remoteRendererUrlPlugin } from './remoteRendererUrlPlugin.js';
 
 export const coreServerPlugins: CosmosServerPlugin[] = [
   fixturesJsonPlugin,
   httpProxyPlugin,
   openFilePlugin,
-  pluginEndpointPlugin,
   remoteRendererUrlPlugin,
 ];
 

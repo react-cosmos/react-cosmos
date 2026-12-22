@@ -7,6 +7,7 @@ import { getDevPlaygroundHtml } from '../shared/playgroundHtml.js';
 import { sendFile } from '../shared/sendFile.js';
 import { getStaticPath } from '../shared/staticPath.js';
 import { resolve } from '../utils/resolve.js';
+import { sendPluginScript } from './sendPluginScript.js';
 
 export async function createExpressApp(
   platform: CosmosPlatform,
@@ -29,6 +30,10 @@ export async function createExpressApp(
 
   app.get('/_cosmos.ico', (_: Request, res: Response) => {
     sendFile(res, getStaticPath('favicon.ico'));
+  });
+
+  app.get(/^\/_plugin\/(.+\.js)$/, (req: Request, res: Response) => {
+    sendPluginScript(res, pluginConfigs, req.params['0']);
   });
 
   return app;
