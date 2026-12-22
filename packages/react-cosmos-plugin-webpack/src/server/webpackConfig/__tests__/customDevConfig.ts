@@ -1,12 +1,10 @@
-// NOTE: Mock files need to imported before modules that use the mocked APIs
+import { createCosmosConfig } from 'react-cosmos';
 import {
   mockCliArgs,
   mockConsole,
   mockCwdModuleDefault,
   unmockCliArgs,
 } from 'react-cosmos/vitest.js';
-
-import { createCosmosConfig } from 'react-cosmos';
 import { vi } from 'vitest';
 import webpack from 'webpack';
 import { pkgPath } from '../../../testHelpers/pkgPath.js';
