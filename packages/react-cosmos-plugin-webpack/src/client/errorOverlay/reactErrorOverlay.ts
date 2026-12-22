@@ -1,4 +1,3 @@
-import { buildQueryString } from 'react-cosmos-core';
 import * as ErrorOverlay from 'react-error-overlay';
 
 type WebpackHotMiddlewareReporter = {
@@ -19,21 +18,21 @@ export function init() {
     filename: process.env.PUBLIC_URL + '/main.js',
   });
   ErrorOverlay.setEditorHandler(errorLocation =>
-    window.fetch(getLaunchEditorUrl(errorLocation))
+    window.fetch(LAUNCH_EDITOR_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        filePath: errorLocation.fileName,
+        line: errorLocation.lineNumber || 1,
+        column: errorLocation.colNumber || 1,
+      }),
+    })
   );
   setUpBuildErrorReporting();
 }
 
 export function dismiss() {
   ErrorOverlay.dismissRuntimeErrors();
-}
-
-function getLaunchEditorUrl(errorLocation: ErrorOverlay.ErrorLocation) {
-  return `${LAUNCH_EDITOR_ENDPOINT}${buildQueryString({
-    filePath: errorLocation.fileName,
-    line: errorLocation.lineNumber || 1,
-    column: errorLocation.colNumber || 1,
-  })}`;
 }
 
 function setUpBuildErrorReporting() {

@@ -78,8 +78,11 @@ it('calls server endpoint on button click', async () => {
     const renderer = await loadTestPlugins();
     clickButton(renderer);
 
-    const openFileUrl = `/_open?filePath=${fixtureId.path}`;
-    expect(fetchMock).toBeCalledWith(openFileUrl, expect.any(Object));
+    expect(fetchMock).toBeCalledWith('/_open', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filePath: fixtureId.path }),
+    });
   });
 });
 

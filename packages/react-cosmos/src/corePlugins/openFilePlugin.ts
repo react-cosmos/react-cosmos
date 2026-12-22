@@ -1,23 +1,23 @@
 import fs from 'fs';
 import path from 'path';
 import launchEditor from '@skidding/launch-editor';
-import type { Request, Response } from 'express';
+import express from 'express';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
 
 const noEditorMessage =
   'Failed to open file in code editor. Is it running? ' +
   'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.';
 
-type ReqQuery = { filePath: void | string; line: number; column: number };
-
 export const openFilePlugin: CosmosServerPlugin = {
   name: 'openFile',
 
   devServer({ config, app }) {
-    app.get('/_open', (req: Request, res: Response) => {
-      const { filePath, line, column } = getReqQuery(req);
-      if (!filePath) {
-        res.status(400).send(`File path missing`);
+    // JSON POST only, because other websites can send GET requests (e.g.
+    // via <img>) and form POSTs without a CORS preflight
+    app.post('/_open', express.json(), (req, res) => {
+      const { filePath, line, column } = req.body ?? {};
+      if (typeof filePath !== 'string' || !filePath) {
+        res.status(400).send('File path missing');
         return;
       }
 
@@ -30,7 +30,7 @@ export const openFilePlugin: CosmosServerPlugin = {
       // Files are only opened in a code editor, never with the default app
       // for their type, which could run them
       new Promise<void>((resolve, reject) => {
-        const file = `${absFilePath}:${line}:${column}`;
+        const file = `${absFilePath}:${Number(line) || 1}:${Number(column) || 1}`;
         launchEditor(file, (fileName, errorMsg) => reject(errorMsg));
         // If launchEditor doesn't report error within 500ms we assume it worked
         setTimeout(resolve, 500);
@@ -46,16 +46,6 @@ export const openFilePlugin: CosmosServerPlugin = {
     });
   },
 };
-
-function getReqQuery(req: Request): ReqQuery {
-  const { filePath, line, column } = req.query;
-  if (typeof filePath !== 'string') throw new Error('filePath missing');
-  return {
-    filePath,
-    line: typeof line === 'string' ? parseInt(line, 10) : 1,
-    column: typeof column === 'string' ? parseInt(column, 10) : 1,
-  };
-}
 
 function resolveFilePath(rootDir: string, filePath: string) {
   // This heuristic is needed because the open file endpoint is used for

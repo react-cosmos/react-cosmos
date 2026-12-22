@@ -89,7 +89,10 @@ function useErrorNotification(context: OpenFixtureContext) {
 }
 
 async function openFile(filePath: string) {
-  const url = `/_open?filePath=${filePath}`;
-  const { status } = await fetch(url, { credentials: 'same-origin' });
+  const { status } = await fetch('/_open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ filePath }),
+  });
   return status;
 }

@@ -50,20 +50,49 @@ beforeEach(() => {
   vi.mocked(launchEditor).mockReset();
 });
 
-function openFile(query: string) {
-  return fetch(`http://localhost:${port}/_open?${query}`);
+function openFile(body: object) {
+  return fetch(`http://localhost:${port}/_open`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 it('opens file in editor', async () => {
-  const res = await openFile(
-    `filePath=${encodeURIComponent(filePath)}&line=3&column=5`
-  );
+  const res = await openFile({ filePath, line: 3, column: 5 });
 
   expect(res.status).toBe(200);
   expect(launchEditor).toHaveBeenCalledWith(
     `${filePath}:3:5`,
     expect.any(Function)
   );
+});
+
+it('ignores GET requests', async () => {
+  const res = await fetch(
+    `http://localhost:${port}/_open?filePath=${filePath}`
+  );
+
+  expect(res.status).toBe(404);
+  expect(launchEditor).not.toHaveBeenCalled();
+});
+
+it('rejects requests that are not JSON', async () => {
+  const res = await fetch(`http://localhost:${port}/_open`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ filePath }),
+  });
+
+  expect(res.status).toBe(400);
+  expect(launchEditor).not.toHaveBeenCalled();
+});
+
+it('rejects requests without file path', async () => {
+  const res = await openFile({ line: 3 });
+
+  expect(res.status).toBe(400);
+  expect(launchEditor).not.toHaveBeenCalled();
 });
 
 it('responds with error when no editor is found', async () => {
@@ -75,7 +104,7 @@ it('responds with error when no editor is found', async () => {
     expectLog(
       '[Cosmos] Failed to open file in code editor. Is it running? Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
     );
-    return openFile(`filePath=${encodeURIComponent(filePath)}`);
+    return openFile({ filePath });
   });
 
   expect(res.status).toBe(500);
