@@ -62,7 +62,10 @@ function useOpen(
           case 404:
             return onError('File is missing. Weird!');
           default:
-            return onError('Is your code editor running?');
+            return onError(
+              'Is your code editor running? ' +
+                'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
+            );
         }
       })
       .catch(() => onError('Is the Cosmos server running?'));

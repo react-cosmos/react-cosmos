@@ -80,5 +80,5 @@ it('responds with error when no editor is found', async () => {
   const res = await openFile(`filePath=${encodeURIComponent(filePath)}`);
 
   expect(res.status).toBe(500);
-  expect(await res.text()).toBe('Failed to open file in code editor');
+  expect(await res.text()).toMatch(/set LAUNCH_EDITOR/);
 });

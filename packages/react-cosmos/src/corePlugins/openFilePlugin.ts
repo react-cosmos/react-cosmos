@@ -32,7 +32,13 @@ export const openFilePlugin: CosmosServerPlugin = {
         setTimeout(resolve, 500);
       }).then(
         () => res.send(),
-        () => res.status(500).send('Failed to open file in code editor')
+        () =>
+          res
+            .status(500)
+            .send(
+              'Failed to open file in code editor. Is it running? ' +
+                'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
+            )
       );
     });
   },
