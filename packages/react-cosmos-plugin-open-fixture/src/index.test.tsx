@@ -134,7 +134,7 @@ it('shows 500 error notification', async () => {
         id: expect.any(String),
         type: 'error',
         title: 'Failed to open fixture',
-        info: 'Does your OS know to open source files with your code editor?',
+        info: 'Is your code editor running?',
       })
     );
   });

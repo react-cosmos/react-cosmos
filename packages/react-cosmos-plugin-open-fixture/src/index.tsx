@@ -62,9 +62,7 @@ function useOpen(
           case 404:
             return onError('File is missing. Weird!');
           default:
-            return onError(
-              'Does your OS know to open source files with your code editor?'
-            );
+            return onError('Is your code editor running?');
         }
       })
       .catch(() => onError('Is the Cosmos server running?'));
