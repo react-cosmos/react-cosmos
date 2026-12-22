@@ -105,7 +105,6 @@ async function openFile(filePath: string) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ filePath }),
-    credentials: 'same-origin',
   });
   return status;
 }

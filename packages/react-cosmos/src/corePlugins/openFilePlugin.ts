@@ -11,8 +11,6 @@ const noEditorMessage =
   'Failed to open file in code editor. Is it running? ' +
   'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.';
 
-type OpenFileArgs = { filePath: string; line: number; column: number };
-
 export const openFilePlugin: CosmosServerPlugin = {
   name: 'openFile',
 
@@ -30,13 +28,12 @@ export const openFilePlugin: CosmosServerPlugin = {
     }
 
     app.post('/_open', checkSameMachine, express.json(), (req, res) => {
-      const args = parseOpenFileArgs(req.body);
-      if (!args) {
+      const { filePath, line, column } = req.body ?? {};
+      if (typeof filePath !== 'string' || !filePath) {
         res.status(400).send('File path missing');
         return;
       }
 
-      const { filePath, line, column } = args;
       const absFilePath = resolveFilePath(config.rootDir, filePath);
       // Pages on this machine that frame the Cosmos UI can trick the user
       // into opening a file, so only project files can be opened
@@ -53,7 +50,7 @@ export const openFilePlugin: CosmosServerPlugin = {
       // Files are only opened in a code editor, never with the default app
       // for their type, which could run them
       new Promise<void>((resolve, reject) => {
-        const file = `${absFilePath}:${line}:${column}`;
+        const file = `${absFilePath}:${Number(line) || 1}:${Number(column) || 1}`;
         launchEditor(file, (fileName, errorMsg) => reject(errorMsg));
         // If launchEditor doesn't report error within 500ms we assume it worked
         setTimeout(resolve, 500);
@@ -69,23 +66,6 @@ export const openFilePlugin: CosmosServerPlugin = {
     });
   },
 };
-
-function parseOpenFileArgs(body: unknown): OpenFileArgs | null {
-  if (typeof body !== 'object' || body === null) return null;
-
-  const { filePath, line, column } = body as Record<string, unknown>;
-  if (typeof filePath !== 'string' || !filePath) return null;
-
-  return {
-    filePath,
-    line: isPositiveInteger(line) ? line : 1,
-    column: isPositiveInteger(column) ? column : 1,
-  };
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return Number.isInteger(value) && (value as number) > 0;
-}
 
 // The project includes the Cosmos root dir, the working dir, and the repo
 // that contains them, so that files in other packages of a monorepo can be

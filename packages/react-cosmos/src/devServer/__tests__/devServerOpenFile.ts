@@ -175,6 +175,17 @@ it.each([
   expect(launchEditor).not.toHaveBeenCalled();
 });
 
+it('rejects requests without file path', async () => {
+  const res = await request({
+    method: 'POST',
+    headers: jsonHeaders,
+    body: JSON.stringify({ line: 3 }),
+  });
+
+  expect(res.status).toBe(400);
+  expect(launchEditor).not.toHaveBeenCalled();
+});
+
 it('responds with error when no editor is found', async () => {
   vi.mocked(launchEditor).mockImplementation((file, onError) => {
     onError?.(file, 'No editor found');

@@ -90,7 +90,6 @@ it('calls server endpoint on button click', async () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ filePath: fixtureId.path }),
-      credentials: 'same-origin',
     });
   });
 });
