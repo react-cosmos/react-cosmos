@@ -28,6 +28,12 @@ Use the npm scripts, not raw `tsc` / `vitest` — the scripts wrap custom build 
 - **Watch tests**: `npm run test`.
 - **E2E**: `npm run test:e2e` (Playwright).
 
+## Worktrees
+
+A new worktree has no `node_modules` and no builds. Run `npm ci` and then `npm run build` in it before anything else.
+
+Commands can appear to work without this. A worktree nested in the main checkout (e.g. `.claude/worktrees/`) resolves dependencies from the main checkout's `node_modules`, so cross-package imports load the main checkout's `react-cosmos-*` code instead of the worktree's.
+
 ## Test output
 
 Tests must not print to the terminal. When the code under test logs something expected (e.g. `[Cosmos] No Vite config found, using default settings`), wrap the call in `mockConsole` from `react-cosmos/vitest.js` and declare each message with `expectLog` — this both swallows the log and asserts it was printed. See `packages/react-cosmos-plugin-vite/src/indexHtml/createIndexHtml.test.ts` for an example.
