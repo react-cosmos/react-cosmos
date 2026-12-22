@@ -1,8 +1,9 @@
-import '../testHelpers/mockOsNetworkInterfaces.js';
-
 import type { IncomingMessage } from 'node:http';
 import { createCosmosConfig } from '../cosmosConfig/createCosmosConfig.js';
+import { mockOsNetworkInterfaces } from '../testHelpers/mockOsNetworkInterfaces.js';
 import { isSameMachineRequest } from './sameMachineRequest.js';
+
+mockOsNetworkInterfaces();
 
 // The mocked network interface of this machine is 192.168.1.10
 const config = createCosmosConfig(process.cwd());

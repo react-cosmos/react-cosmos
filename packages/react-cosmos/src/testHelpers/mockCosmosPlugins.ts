@@ -7,12 +7,17 @@ type MockApi = ActualApi & {
   __mockCosmosPluginConfigs: (configs: CosmosPluginConfig[]) => void;
 };
 
-vi.mock('../cosmosPlugin/findCosmosPluginConfigs.js', () => {
-  let pluginConfigs: CosmosPluginConfig[] = [];
+vi.mock('../cosmosPlugin/findCosmosPluginConfigs.js', async () => {
+  const actual = await vi.importActual<ActualApi>(
+    '../cosmosPlugin/findCosmosPluginConfigs.js'
+  );
+  let pluginConfigs: null | CosmosPluginConfig[] = null;
 
   return {
-    async findCosmosPluginConfigs() {
-      return Promise.resolve(pluginConfigs);
+    async findCosmosPluginConfigs(
+      ...args: Parameters<ActualApi['findCosmosPluginConfigs']>
+    ) {
+      return pluginConfigs ?? actual.findCosmosPluginConfigs(...args);
     },
 
     __mockCosmosPluginConfigs(configs: CosmosPluginConfig[]) {

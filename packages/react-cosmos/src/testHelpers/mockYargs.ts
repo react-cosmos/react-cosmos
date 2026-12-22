@@ -1,17 +1,18 @@
 import { vi } from 'vitest';
 
-// Secondary role of mocking yargs: Prevent Cosmos from intercepting the
-// --config arg passed to Jest.
-// Update: This doesn't seem to be the case with Vitest. The Vitest -c arg is
-// not returned by yargs while running the tests, but I'll keep this commment
-// in case this changes in the future.
-vi.mock('yargs/yargs', () => {
-  let argv = {};
+vi.mock('yargs/yargs', async () => {
+  const { default: actual } = await vi.importActual<{
+    default: typeof import('yargs/yargs');
+  }>('yargs/yargs');
+  let argv: null | {} = null;
 
-  const yargs = () => ({
-    boolean: () => yargs(),
+  const mockYargs = () => ({
+    boolean: () => mockYargs(),
     parseSync: () => argv,
   });
+
+  const yargs = (...args: Parameters<typeof actual>) =>
+    argv ? mockYargs() : actual(...args);
 
   yargs.__mockArgsv = (newArgv: {}) => {
     argv = newArgv;

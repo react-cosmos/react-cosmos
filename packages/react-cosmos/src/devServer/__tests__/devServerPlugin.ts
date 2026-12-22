@@ -1,12 +1,3 @@
-// WARNING: Module mocks need to be imported before the mocked modules are
-// imported, which are sometimes imported indirectly by the modules being
-// tested. Otherwise the mocks will be applied too late and the tests will run
-// against the unmocked original modules instead.
-import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
-import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
-import '../../testHelpers/mockOsNetworkInterfaces.js';
-import { mockCliArgs } from '../../testHelpers/mockYargs.js';
-
 import * as http from 'node:http';
 import 'isomorphic-fetch';
 import path from 'node:path';
@@ -17,6 +8,10 @@ import { vi } from 'vitest';
 import WebSocket from 'ws';
 import type { DevServerPluginArgs } from '../../cosmosPlugin/types.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
+import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
+import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
+import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
+import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
 
@@ -51,6 +46,7 @@ const port = 5000 + viteWorkerId();
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
+  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,

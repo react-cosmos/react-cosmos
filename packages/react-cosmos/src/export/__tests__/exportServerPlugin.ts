@@ -1,7 +1,7 @@
-// WARNING: Module mocks need to be imported before the mocked modules are
-// imported, which are sometimes imported indirectly by the modules being
-// tested. Otherwise the mocks will be applied too late and the tests will run
-// against the unmocked original modules instead.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { vi } from 'vitest';
+import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import {
   mockCosmosConfig,
@@ -9,11 +9,6 @@ import {
   resetFsMock,
 } from '../../testHelpers/mockFs.js';
 import { mockCliArgs, unmockCliArgs } from '../../testHelpers/mockYargs.js';
-
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { vi } from 'vitest';
-import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { generateExport } from '../generateExport.js';
 
