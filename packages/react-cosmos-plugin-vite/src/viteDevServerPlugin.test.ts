@@ -192,6 +192,25 @@ async function connectHotReloadSocket(
   }
 }
 
+// Vite opens files at /__open-in-editor, which its error overlay links to
+async function expectOpenInEditorGuard(url: string) {
+  const fileUrl = `${url}/__open-in-editor?file=src/Marker.fixture.ts`;
+
+  // A website's image, which the browser says comes from another site, or
+  // which comes without a referrer if the website hides it
+  const crossSite = { 'sec-fetch-site': 'cross-site' };
+  expect((await fetch(fileUrl, { headers: crossSite })).status).toBe(403);
+  expect((await fetch(fileUrl)).status).toBe(403);
+
+  // Vite answers requests without a file with an error, which shows that the
+  // request got through without opening anything
+  const res = await fetch(`${url}/__open-in-editor`, {
+    headers: { 'sec-fetch-site': 'same-origin' },
+  });
+  expect(res.status).toBe(500);
+  expect(await res.text()).toContain('required query param "file" is missing');
+}
+
 async function findFreePort() {
   const server = http.createServer();
   await new Promise<void>(resolve => server.listen(0, resolve));
@@ -365,6 +384,11 @@ describe('renderer served by the Cosmos server', () => {
     }
   });
 
+  it('only opens files in the code editor for pages on the same origin', async () => {
+    const { url } = await startCosmosServer(await createProject('one'));
+    await expectOpenInEditorGuard(url);
+  });
+
   it('serves each project its own code when started at the same time', async () => {
     const rootDirs = await Promise.all([
       createProject('one'),
@@ -400,6 +424,12 @@ describe('renderer served by its own server', () => {
     expect(text).toContain('<script type="module" src="/src/main.tsx">');
 
     expect((await fetchText(`${url}/renderer.html`)).status).toBe(404);
+  });
+
+  it('only opens files in the code editor for pages on the same origin', async () => {
+    const port = await findFreePort();
+    await startCosmosServer(await createProject('one'), { vite: { port } });
+    await expectOpenInEditorGuard(`http://localhost:${port}`);
   });
 
   it('fails when the Vite port is taken', async () => {

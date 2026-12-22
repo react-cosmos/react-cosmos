@@ -120,6 +120,17 @@ it('rejects requests for a foreign host', async () => {
   expect(launchEditor).not.toHaveBeenCalled();
 });
 
+it('rejects requests from a foreign host before reading them', async () => {
+  // Other devices only get a 403, and not the error for the malformed body
+  const res = await request({
+    method: 'POST',
+    headers: { ...jsonHeaders, Host: `evil.example:${port}` },
+    body: '{',
+  });
+
+  expect(res.status).toBe(403);
+});
+
 it('rejects requests from a foreign origin', async () => {
   const res = await request({
     method: 'POST',
@@ -140,6 +151,32 @@ it('accepts requests from its own origin', async () => {
 
   expect(res.status).toBe(200);
   expect(launchEditor).toHaveBeenCalled();
+});
+
+it('rejects requests from other sites', async () => {
+  // Browsers say where requests come from when they send them to localhost
+  const res = await request({
+    method: 'POST',
+    headers: { ...jsonHeaders, 'Sec-Fetch-Site': 'same-site' },
+    body: JSON.stringify({ filePath }),
+  });
+
+  expect(res.status).toBe(403);
+  expect(launchEditor).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['absolute', path.join(path.parse(testFsPath).root, 'outside.js')],
+  ['relative', '../'.repeat(30) + 'outside.js'],
+])('rejects %s path outside the project', async (type, outsidePath) => {
+  const res = await request({
+    method: 'POST',
+    headers: jsonHeaders,
+    body: JSON.stringify({ filePath: outsidePath }),
+  });
+
+  expect(res.status).toBe(403);
+  expect(launchEditor).not.toHaveBeenCalled();
 });
 
 it('responds with error when no editor is found', async () => {

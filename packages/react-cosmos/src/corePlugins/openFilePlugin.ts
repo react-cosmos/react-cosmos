@@ -1,8 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import launchEditor from '@skidding/launch-editor';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import express from 'express';
+import type { CosmosConfig } from '../cosmosConfig/types.js';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
 import { isSameMachineRequest } from '../shared/sameMachineRequest.js';
 
@@ -12,14 +13,19 @@ export const openFilePlugin: CosmosServerPlugin = {
   name: 'openFile',
 
   devServer({ config, app }) {
-    // A POST with a JSON body can't be sent by other websites, because
-    // browsers require a CORS preflight for it, which the server doesn't grant
-    app.post('/_open', express.json(), (req: Request, res: Response) => {
-      if (!isSameMachineRequest(req, config)) {
-        res.status(403).send('Files can only be opened from this machine');
-        return;
-      }
+    const projectDirs = getProjectDirs(config);
 
+    // Requests are checked before their body is parsed, so that other devices
+    // can't get any further than a 403
+    function checkSameMachine(req: Request, res: Response, next: NextFunction) {
+      if (isSameMachineRequest(req, config)) {
+        next();
+      } else {
+        res.status(403).send('Files can only be opened from this machine');
+      }
+    }
+
+    app.post('/_open', checkSameMachine, express.json(), (req, res) => {
       const args = parseOpenFileArgs(req.body);
       if (!args) {
         res.status(400).send('File path missing');
@@ -28,6 +34,13 @@ export const openFilePlugin: CosmosServerPlugin = {
 
       const { filePath, line, column } = args;
       const absFilePath = resolveFilePath(config.rootDir, filePath);
+      // Pages on this machine that frame the Cosmos UI can trick the user
+      // into opening a file, so only project files can be opened
+      if (!projectDirs.some(dir => isInsideDir(absFilePath, dir))) {
+        res.status(403).send('Only project files can be opened');
+        return;
+      }
+
       if (!fs.existsSync(absFilePath)) {
         res.status(404).send(`File not found at path: ${absFilePath}`);
         return;
@@ -65,6 +78,31 @@ function isPositiveInteger(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) > 0;
 }
 
+// The project includes the Cosmos root dir, the working dir, and the repo
+// that contains them, so that files in other packages of a monorepo can be
+// opened from error overlays
+function getProjectDirs({ rootDir }: CosmosConfig) {
+  const dirs = [rootDir, process.cwd()];
+  const repoDir = findRepoDir(rootDir);
+  return repoDir ? [...dirs, repoDir] : dirs;
+}
+
+function findRepoDir(dir: string): string | null {
+  if (fs.existsSync(path.join(dir, '.git'))) return dir;
+
+  const parentDir = path.dirname(dir);
+  return parentDir === dir ? null : findRepoDir(parentDir);
+}
+
+function isInsideDir(filePath: string, dir: string) {
+  const relPath = path.relative(dir, filePath);
+  return (
+    relPath !== '..' &&
+    !relPath.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(relPath)
+  );
+}
+
 function resolveFilePath(rootDir: string, filePath: string) {
   // This heuristic is needed because the open file endpoint is used for
   // multiple applications, which provide different file path types:
@@ -72,7 +110,8 @@ function resolveFilePath(rootDir: string, filePath: string) {
   // 2. react-error-overlay runtime error: Sends absolute path
   // 3. react-error-overlay compile error: Sends path relative to CWD
   if (path.isAbsolute(filePath)) {
-    return filePath;
+    // Resolves segments like .. so that the path can be checked
+    return path.resolve(filePath);
   }
 
   const cosmosRelPath = path.join(rootDir, filePath);

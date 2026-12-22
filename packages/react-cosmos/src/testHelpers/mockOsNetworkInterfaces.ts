@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 
 function osMock() {
   return {
+    hostname: vitest.fn(() => 'Cosmos-Mac.local'),
     networkInterfaces: vitest.fn(() => ({
       en0: [
         {

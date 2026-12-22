@@ -9,7 +9,7 @@ import type { CosmosConfig } from '../cosmosConfig/types.js';
 // 1. Come from this machine.
 // 2. Address this machine by a local name or address, which websites that
 //    rebind their domain to a local address can't do (DNS rebinding).
-// 3. Come from the Cosmos origin, if they come from a browser.
+// 3. Come from a page served by the same origin, if they come from a browser.
 export function isSameMachineRequest(
   req: IncomingMessage,
   config: CosmosConfig
@@ -17,7 +17,7 @@ export function isSameMachineRequest(
   return (
     isLocalAddress(req.socket.remoteAddress) &&
     isLocalHost(req.headers.host, config) &&
-    isSameOrigin(req.headers.origin, req.headers.host)
+    isSameOriginRequest(req)
   );
 }
 
@@ -38,20 +38,37 @@ function isLocalHost(host: string | undefined, config: CosmosConfig) {
     isLoopbackIp(hostname) ||
     isWildcardIp(hostname) ||
     getInterfaceIps().includes(hostname) ||
+    getMachineNames().includes(hostname) ||
     (config.host !== null && hostname === normalizeIp(config.host))
   );
 }
 
-function isSameOrigin(origin: string | undefined, host: string | undefined) {
-  // Browsers send an Origin header with POST requests. Other clients don't,
-  // and the address checks already limit them to this machine.
-  if (origin === undefined) return true;
+function isSameOriginRequest(req: IncomingMessage) {
+  const { host, origin, referer } = req.headers;
 
+  // Browsers say where a request comes from when they send it to localhost or
+  // to an HTTPS server
+  const fetchSite = req.headers['sec-fetch-site'];
+  if (fetchSite !== undefined) return fetchSite === 'same-origin';
+
+  // On other servers, like the machine's network address over HTTP, they
+  // send an Origin header with POST requests and cross-origin requests, and
+  // a Referer header unless the page asks them not to
+  if (origin !== undefined) return getUrlHost(origin) === host;
+  if (referer !== undefined) return getUrlHost(referer) === host;
+
+  // A GET request without these headers could come from any website (e.g.
+  // an image whose page hides the referrer), while other requests without them
+  // come from programs on this machine, which the address checks allow
+  return req.method !== 'GET' && req.method !== 'HEAD';
+}
+
+function getUrlHost(url: string) {
   try {
-    return new URL(origin).host === host;
+    return new URL(url).host;
   } catch {
     // Opaque origins, like "null", never match
-    return false;
+    return null;
   }
 }
 
@@ -67,6 +84,16 @@ function getInterfaceIps() {
   return Object.values(os.networkInterfaces()).flatMap(nets =>
     (nets ?? []).map(net => normalizeIp(net.address))
   );
+}
+
+// The machine's own name, which macOS and many Linux setups also answer to
+// with .local on the network (e.g. my-laptop.local)
+function getMachineNames() {
+  const name = os
+    .hostname()
+    .toLowerCase()
+    .replace(/\.local$/, '');
+  return [name, `${name}.local`];
 }
 
 function normalizeIp(address: string) {

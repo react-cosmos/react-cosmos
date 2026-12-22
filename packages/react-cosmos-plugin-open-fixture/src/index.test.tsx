@@ -3,9 +3,14 @@ import { waitFor } from '@testing-library/dom';
 import type { RenderResult } from '@testing-library/react';
 import { fireEvent, render } from '@testing-library/react';
 import React from 'react';
+import type { FixtureList } from 'react-cosmos-core';
 import type { Commands } from 'react-cosmos-ui';
 import { RendererActionSlot } from 'react-cosmos-ui';
-import { mockCore, mockNotifications } from 'react-cosmos-ui/pluginMocks.js';
+import {
+  mockCore,
+  mockNotifications,
+  mockRendererCore,
+} from 'react-cosmos-ui/pluginMocks.js';
 import { mockFetch } from 'react-cosmos/vitest.js';
 import { loadPlugins, resetPlugins } from 'react-plugin';
 import { register } from './index.js';
@@ -16,7 +21,10 @@ afterEach(resetPlugins);
 
 const fixtureId = { path: 'foo.js' };
 
-async function loadTestPlugins() {
+async function loadTestPlugins(
+  fixtures: FixtureList = { 'foo.js': { type: 'single' } }
+) {
+  mockRendererCore({ getFixtures: () => fixtures });
   loadPlugins();
   return render(
     <RendererActionSlot slotProps={{ fixtureId }} plugOrder={[]} />
@@ -84,6 +92,27 @@ it('calls server endpoint on button click', async () => {
       body: JSON.stringify({ filePath: fixtureId.path }),
       credentials: 'same-origin',
     });
+  });
+});
+
+it(`doesn't open fixture missing from fixture list`, async () => {
+  // E.g. a fixture path set in the URL by a website that frames the Cosmos UI
+  await mockFetch(200, async fetchMock => {
+    mockCore({ isDevServerOn: () => true });
+    const { pushTimedNotification } = mockNotifications();
+
+    const renderer = await loadTestPlugins({});
+    clickButton(renderer);
+
+    await waitFor(() =>
+      expect(pushTimedNotification).toBeCalledWith(expect.any(Object), {
+        id: expect.any(String),
+        type: 'error',
+        title: 'Failed to open fixture',
+        info: 'Fixture not found.',
+      })
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
