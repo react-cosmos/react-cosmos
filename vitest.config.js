@@ -1,17 +1,19 @@
 import { defineConfig } from 'vitest/config';
 
-const testInclude = [
-  'packages/*/src/**/__tests__/**/*.{ts,tsx}',
-  'packages/*/src/**/?(*.)test.{ts,tsx}',
-  'scripts/**/?(*.)test.ts',
-];
-const jsdomTestInclude = [
-  'packages/react-cosmos-renderer/src/**/__tests__/**/*.{ts,tsx}',
-  'packages/react-cosmos-renderer/src/**/?(*.)test.{ts,tsx}',
-  'packages/react-cosmos-ui/src/**/__tests__/**/*.{ts,tsx}',
-  'packages/react-cosmos-ui/src/**/?(*.)test.{ts,tsx}',
+function testFiles(pkg) {
+  return [
+    `packages/${pkg}/src/**/__tests__/**/*.{ts,tsx}`,
+    `packages/${pkg}/src/**/?(*.)test.{ts,tsx}`,
+  ];
+}
+
+const jsdomTests = [
+  ...testFiles('react-cosmos-renderer'),
+  ...testFiles('react-cosmos-ui'),
   'packages/react-cosmos/src/getFixtures/getFixtures.test.ts',
 ];
+const serverTests = testFiles('react-cosmos');
+const pluginTests = testFiles('react-cosmos-plugin-*');
 
 export default defineConfig({
   oxc: {
@@ -36,11 +38,28 @@ export default defineConfig({
         test: {
           name: 'node',
           environment: 'node',
-          // Setting up mocks from the package entry point is also needed because other
-          // packages import them from there, and it can point to dist
-          setupFiles: ['./vitest-setup-mocks.js', 'react-cosmos/vitest.js'],
-          include: testInclude,
-          exclude: [...jsdomTestInclude],
+          include: [...testFiles('*'), 'scripts/**/?(*.)test.ts'],
+          exclude: [...jsdomTests, ...serverTests, ...pluginTests],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'server',
+          environment: 'node',
+          setupFiles: ['./vitest-setup-mocks.js'],
+          include: serverTests,
+          exclude: jsdomTests,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'plugins',
+          environment: 'node',
+          // Plugins use the public test helpers, like third-party plugins would
+          setupFiles: ['react-cosmos/vitest.js'],
+          include: pluginTests,
         },
       },
       {
@@ -48,7 +67,7 @@ export default defineConfig({
         test: {
           name: 'jsdom',
           environment: 'jsdom',
-          include: jsdomTestInclude,
+          include: jsdomTests,
         },
       },
     ],
