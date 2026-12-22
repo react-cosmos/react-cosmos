@@ -2,8 +2,11 @@ import fs from 'fs';
 import path from 'path';
 import launchEditor from '@skidding/launch-editor';
 import type { Request, Response } from 'express';
-import open from 'open';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
+
+const noEditorMessage =
+  'Failed to open file in code editor. Is it running? ' +
+  'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.';
 
 type ReqQuery = { filePath: void | string; line: number; column: number };
 
@@ -24,21 +27,22 @@ export const openFilePlugin: CosmosServerPlugin = {
         return;
       }
 
-      new Promise((resolve, reject) => {
+      // Files are only opened in a code editor, never with the default app
+      // for their type, which could run them
+      new Promise<void>((resolve, reject) => {
         const file = `${absFilePath}:${line}:${column}`;
         launchEditor(file, (fileName, errorMsg) => reject(errorMsg));
         // If launchEditor doesn't report error within 500ms we assume it worked
         setTimeout(resolve, 500);
-      })
-        // Fall back to open in case launchEditor fails. launchEditor only works
-        // when the editor app is already open, but is favorable because it can
-        // open a code file on a specific line & column.
-        .catch(() => open(absFilePath))
-        .catch(err => {
-          console.log(err);
-          res.status(500).send('Failed to open file');
-        })
-        .then(() => res.send());
+      }).then(
+        () => res.send(),
+        () => {
+          // Logged as well, because the webpack error overlay doesn't show
+          // the response
+          console.log(`[Cosmos] ${noEditorMessage}`);
+          res.status(500).send(noEditorMessage);
+        }
+      );
     });
   },
 };

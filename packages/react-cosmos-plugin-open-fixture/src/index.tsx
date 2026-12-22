@@ -63,7 +63,8 @@ function useOpen(
             return onError('File is missing. Weird!');
           default:
             return onError(
-              'Does your OS know to open source files with your code editor?'
+              'Is your code editor running? ' +
+                'Otherwise set LAUNCH_EDITOR to its command (e.g. code) when starting Cosmos.'
             );
         }
       })
