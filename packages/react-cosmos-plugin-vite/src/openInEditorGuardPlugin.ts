@@ -1,24 +1,23 @@
 import type { CosmosConfig } from 'react-cosmos';
-import { isSameMachineRequest } from 'react-cosmos';
+import { openFileGuard } from 'react-cosmos';
 import type { Plugin } from 'vite';
 
 // Vite opens files in the code editor at /__open-in-editor?file=..., which its
 // error overlay links to. Vite only checks the Host header, so any website
-// could open files with an image request, and so could other devices on the
-// network. Cosmos serves Vite to the network, so it applies the same checks
-// as its own endpoint for opening files.
+// could open files with an image request.
 export function openInEditorGuardPlugin(config: CosmosConfig): Plugin {
   return {
     name: 'react-cosmos-open-in-editor-guard',
 
-    // Middlewares added here run before Vite's own
+    // Middlewares added here run before Vite's own, and before Vite removes
+    // the base path from URLs (e.g. /cosmos/__open-in-editor)
     configureServer(server) {
-      server.middlewares.use('/__open-in-editor', (req, res, next) => {
-        if (isSameMachineRequest(req, config)) {
-          next();
+      const guard = openFileGuard(config);
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.toLowerCase().includes('/__open-in-editor')) {
+          guard(req, res, next);
         } else {
-          res.statusCode = 403;
-          res.end('Files can only be opened from this machine');
+          next();
         }
       });
     },

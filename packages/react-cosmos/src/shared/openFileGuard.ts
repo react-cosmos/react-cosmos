@@ -1,11 +1,16 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { CosmosConfig } from '../cosmosConfig/types.js';
+import { isSameMachineRequest } from './sameMachineRequest.js';
 
-const blockedMessage = 'Files can only be opened from pages served by Cosmos';
+const blockedMessage =
+  'Files can only be opened from pages served by Cosmos on this machine';
 
-// Any website open in the browser can send requests to the dev server
-export function openFileGuard() {
+// Any website open in the browser and any device on the network can send
+// requests to the dev server
+export function openFileGuard(config: CosmosConfig) {
   return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    if (isSameOriginRequest(req)) return next();
+    if (isSameMachineRequest(req, config) && isSameOriginRequest(req))
+      return next();
 
     // Logged as well, because error overlays don't show the response
     console.log(`[Cosmos] ${blockedMessage}`);

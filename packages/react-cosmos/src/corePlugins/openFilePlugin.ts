@@ -1,11 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import launchEditor from '@skidding/launch-editor';
-import type { NextFunction, Request, Response } from 'express';
 import express from 'express';
 import type { CosmosConfig } from '../cosmosConfig/types.js';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
-import { isSameMachineRequest } from '../shared/sameMachineRequest.js';
+import { openFileGuard } from '../shared/openFileGuard.js';
 
 const noEditorMessage =
   'Failed to open file in code editor. Is it running? ' +
@@ -17,17 +16,9 @@ export const openFilePlugin: CosmosServerPlugin = {
   devServer({ config, app }) {
     const projectDirs = getProjectDirs(config);
 
-    // Requests are checked before their body is parsed, so that other devices
-    // can't get any further than a 403
-    function checkSameMachine(req: Request, res: Response, next: NextFunction) {
-      if (isSameMachineRequest(req, config)) {
-        next();
-      } else {
-        res.status(403).send('Files can only be opened from this machine');
-      }
-    }
-
-    app.post('/_open', checkSameMachine, express.json(), (req, res) => {
+    // JSON POST only, because other websites can send GET requests (e.g.
+    // via <img>) and form POSTs without a CORS preflight
+    app.post('/_open', openFileGuard(config), express.json(), (req, res) => {
       const { filePath, line, column } = req.body ?? {};
       if (typeof filePath !== 'string' || !filePath) {
         res.status(400).send('File path missing');
@@ -35,8 +26,6 @@ export const openFilePlugin: CosmosServerPlugin = {
       }
 
       const absFilePath = resolveFilePath(config.rootDir, filePath);
-      // Pages on this machine that frame the Cosmos UI can trick the user
-      // into opening a file, so only project files can be opened
       if (!projectDirs.some(dir => isInsideDir(absFilePath, dir))) {
         res.status(403).send('Only project files can be opened');
         return;

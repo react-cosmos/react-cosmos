@@ -95,7 +95,7 @@ it('calls server endpoint on button click', async () => {
 });
 
 it(`doesn't open fixture missing from fixture list`, async () => {
-  // E.g. a fixture path set in the URL by a website that frames the Cosmos UI
+  // E.g. a fixture path set in a link to the Cosmos UI
   await mockFetch(200, async fetchMock => {
     mockCore({ isDevServerOn: () => true });
     const { pushTimedNotification } = mockNotifications();

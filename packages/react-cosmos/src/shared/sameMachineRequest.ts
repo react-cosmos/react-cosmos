@@ -1,24 +1,17 @@
 import type { IncomingMessage } from 'node:http';
 import * as os from 'node:os';
 import type { CosmosConfig } from '../cosmosConfig/types.js';
-import { isSameOriginRequest } from './openFileGuard.js';
 
-// Some endpoints act on the machine running Cosmos, like opening a file in
-// the code editor. The dev server can be reached from other devices on the
-// network, and any website open in the browser can send requests to it, so
-// these endpoints only accept requests that:
-// 1. Come from this machine.
-// 2. Address this machine by a local name or address, which websites that
-//    rebind their domain to a local address can't do (DNS rebinding).
-// 3. Come from a page served by the same origin, if they come from a browser.
+// Requests that come from this machine and address it by a local name or
+// address, which websites that rebind their domain to a local address can't
+// do (DNS rebinding)
 export function isSameMachineRequest(
   req: IncomingMessage,
   config: CosmosConfig
 ) {
   return (
     isLocalAddress(req.socket.remoteAddress) &&
-    isLocalHost(req.headers.host, config) &&
-    isSameOriginRequest(req)
+    isLocalHost(req.headers.host, config)
   );
 }
 

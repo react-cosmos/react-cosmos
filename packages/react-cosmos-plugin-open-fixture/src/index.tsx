@@ -53,9 +53,8 @@ function useOpen(
     if (!devServerOn)
       return onError('Static exports cannot access source files.');
 
-    // The fixture path comes from the URL, which other websites can set when
-    // they show the Cosmos UI in a frame, so only fixtures Cosmos knows about
-    // are opened
+    // The fixture path comes from the URL, which anyone can link to or show in
+    // a frame, so only fixtures Cosmos knows about are opened
     if (!Object.keys(rendererCore.getFixtures()).includes(fixtureId.path))
       return onError('Fixture not found.');
 
