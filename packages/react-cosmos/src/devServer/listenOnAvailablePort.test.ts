@@ -26,6 +26,17 @@ function closeServer(server: net.Server) {
   });
 }
 
+function connect(port: number, host: string) {
+  return new Promise<boolean>(resolve => {
+    const socket = net.connect({ port, host });
+    socket.once('connect', () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once('error', () => resolve(false));
+  });
+}
+
 // Take a port the way another process would
 async function occupyPort(port: number, host?: string) {
   const server = createServer();
@@ -54,6 +65,18 @@ it('listens on the requested port', async () => {
   expect(boundPort(server)).toBe(port);
   // Null host listens on localhost only
   expect((server.address() as net.AddressInfo).address).toBe('127.0.0.1');
+});
+
+it('listens on IPv4 and IPv6 addresses for 0.0.0.0', async () => {
+  const server = createServer();
+
+  const args = { port: await findTestPort(), portRetries: 10, host: '0.0.0.0' };
+  const port = await listenOnAvailablePort(server, args);
+  await expect(connect(port, '127.0.0.1')).resolves.toBe(true);
+  // Skipped without IPv6 on this machine
+  if ((server.address() as net.AddressInfo).address === '::') {
+    await expect(connect(port, '::1')).resolves.toBe(true);
+  }
 });
 
 it('moves to another port when the requested one is taken', async () => {

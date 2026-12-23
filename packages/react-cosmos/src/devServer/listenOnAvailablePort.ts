@@ -87,9 +87,18 @@ function listen(server: net.Server, port: number, host: null | string) {
     server.once('listening', onListening);
     server.once('error', onError);
 
-    // Listening on localhost would only bind ::1 on systems that resolve it to
-    // IPv6 first (eg. macOS), and then 127.0.0.1 URLs wouldn't work
-    server.listen(port, host ?? '127.0.0.1');
+    if (host === null) {
+      // Listening on localhost would only bind ::1 on systems that resolve it
+      // to IPv6 first (eg. macOS), and then 127.0.0.1 URLs wouldn't work
+      server.listen(port, '127.0.0.1');
+    } else if (isWildcardHost(host)) {
+      // Without a host Node listens on all IPv6 and IPv4 addresses, or on all
+      // IPv4 addresses when IPv6 isn't available (eg. in some containers).
+      // 0.0.0.0 would only listen on IPv4, and ::1 wouldn't reach the server.
+      server.listen(port);
+    } else {
+      server.listen(port, host);
+    }
   });
 }
 
