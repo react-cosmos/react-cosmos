@@ -1,11 +1,16 @@
 import type http from 'http';
 import type { Duplex } from 'stream';
 import type { ServerMessage } from 'react-cosmos-core';
-import { serverSocketMessage } from 'react-cosmos-core';
+import { pickRendererUrl, serverSocketMessage } from 'react-cosmos-core';
 import WebSocket, { WebSocketServer } from 'ws';
+import type { CosmosConfig } from '../cosmosConfig/types.js';
 
-export function createMessageHandler(httpServer: http.Server) {
+export function createMessageHandler(
+  httpServer: http.Server,
+  config: CosmosConfig
+) {
   const wss = new WebSocketServer({ noServer: true });
+  const rendererOrigin = getRendererOrigin(config);
   const otherSockets = new Set<Duplex>();
 
   // Server plugins can run their own sockets on the Cosmos server (eg. Vite's
@@ -17,6 +22,14 @@ export function createMessageHandler(httpServer: http.Server) {
     head: Buffer
   ) {
     if (isCosmosSocketRequest(req)) {
+      if (!isAllowedOrigin(req, rendererOrigin)) {
+        console.log(
+          `[Cosmos] Rejected socket connection from ${req.headers.origin}`
+        );
+        socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+        return;
+      }
+
       wss.handleUpgrade(req, socket, head, ws => {
         wss.emit('connection', ws, req);
       });
@@ -71,4 +84,59 @@ export function createMessageHandler(httpServer: http.Server) {
 function isCosmosSocketRequest(req: http.IncomingMessage) {
   const pathname = (req.url ?? '/').split('?')[0];
   return pathname === '/' && !req.headers['sec-websocket-protocol'];
+}
+
+// Any website open in the browser can connect to the dev server, so browsers
+// can only connect from the Cosmos UI or from the renderer
+function isAllowedOrigin(
+  req: http.IncomingMessage,
+  rendererOrigin: URL | null
+) {
+  // Native apps and other programs don't send an Origin header
+  const { origin, host } = req.headers;
+  if (origin === undefined) return true;
+
+  const from = parseUrl(origin);
+  const to = host && parseUrl(`http://${host}`);
+  if (!from || !to) return false;
+  if (from.host === to.host) return true;
+
+  // Renderers on their own port (eg. Vite with vite.port or Next.js) connect
+  // from the machine the Cosmos server is reached at
+  return (
+    rendererOrigin !== null &&
+    from.protocol === rendererOrigin.protocol &&
+    from.port === rendererOrigin.port &&
+    isSameMachine(from.hostname, to.hostname)
+  );
+}
+
+function getRendererOrigin(config: CosmosConfig) {
+  const rendererUrl = pickRendererUrl(config.rendererUrl, 'dev');
+  // Relative renderer URLs share the Cosmos server's origin
+  return rendererUrl ? parseUrl(rendererUrl) : null;
+}
+
+function isSameMachine(hostname1: string, hostname2: string) {
+  return (
+    hostname1 === hostname2 || (isLoopback(hostname1) && isLoopback(hostname2))
+  );
+}
+
+function isLoopback(hostname: string) {
+  return (
+    hostname === 'localhost' ||
+    hostname.endsWith('.localhost') ||
+    hostname === '[::1]' ||
+    /^127\.\d+\.\d+\.\d+$/.test(hostname)
+  );
+}
+
+function parseUrl(url: string) {
+  try {
+    return new URL(url);
+  } catch {
+    // Opaque origins, like "null", never match
+    return null;
+  }
 }

@@ -3,6 +3,8 @@ import net from 'node:net';
 import type { Duplex } from 'node:stream';
 import retry from '@skidding/async-retry';
 import WebSocket, { WebSocketServer } from 'ws';
+import { createCosmosConfig } from '../cosmosConfig/createCosmosConfig.js';
+import { mockConsole } from '../testHelpers/mockConsole.js';
 import { createMessageHandler } from './messageHandler.js';
 
 let httpServer: http.Server;
@@ -15,7 +17,11 @@ const rawSockets: net.Socket[] = [];
 
 beforeEach(async () => {
   httpServer = http.createServer();
-  msgHandler = createMessageHandler(httpServer);
+  // A renderer on its own port, like Vite with vite.port
+  const config = createCosmosConfig(process.cwd(), {
+    rendererUrl: 'http://localhost:5050/renderer.html',
+  });
+  msgHandler = createMessageHandler(httpServer, config);
 
   pluginSocketServer = new WebSocketServer({ noServer: true });
   httpServer.on('upgrade', handlePluginUpgrade);
@@ -51,8 +57,8 @@ function handlePluginUpgrade(
   }
 }
 
-function connect(socketUrl: string, protocol?: string) {
-  const client = new WebSocket(socketUrl, protocol);
+function connect(socketUrl: string, protocol?: string, origin?: string) {
+  const client = new WebSocket(socketUrl, protocol, { origin });
   clients.push(client);
 
   const messages: string[] = [];
@@ -108,6 +114,32 @@ it('forwards messages between clients', async () => {
   await retry(() => expect(client2.messages).toEqual(['hello']));
   expect(client1.messages).toEqual([]);
 });
+
+it('accepts clients from its own origin', async () => {
+  const { port } = httpServer.address() as net.AddressInfo;
+  await connect(url, undefined, `http://localhost:${port}`).opened;
+});
+
+it.each([
+  ['localhost', 'http://localhost:5050'],
+  ['127.0.0.1', 'http://localhost:5050'],
+  ['127.0.0.1', 'http://127.0.0.1:5050'],
+])('accepts renderer at %s from %s', async (host, origin) => {
+  const { port } = httpServer.address() as net.AddressInfo;
+  await connect(`ws://${host}:${port}`, undefined, origin).opened;
+});
+
+it.each(['http://evil.example', 'http://localhost:5051', 'null'])(
+  'rejects clients from %s',
+  async origin => {
+    await mockConsole(async ({ expectLog }) => {
+      expectLog(`[Cosmos] Rejected socket connection from ${origin}`);
+      await expect(connect(url, undefined, origin).opened).rejects.toThrow(
+        'Unexpected server response: 403'
+      );
+    });
+  }
+);
 
 it('leaves connections that ask for a subprotocol to other listeners', async () => {
   const { messages, opened } = connect(`${url}/?token=abc`, 'vite-hmr');
