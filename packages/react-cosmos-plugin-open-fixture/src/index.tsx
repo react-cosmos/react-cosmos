@@ -59,6 +59,10 @@ function useOpen(
             return;
           case 400:
             return onError('This looks like a bug. Please let us know!');
+          case 403:
+            return onError(
+              'Cosmos only opens files for pages it serves. Are you using a proxy?'
+            );
           case 404:
             return onError('File is missing. Weird!');
           default:

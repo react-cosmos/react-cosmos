@@ -105,6 +105,25 @@ it('shows 400 error notification', async () => {
   });
 });
 
+it('shows 403 error notification', async () => {
+  await mockFetch(403, async () => {
+    mockCore({ isDevServerOn: () => true });
+    const { pushTimedNotification } = mockNotifications();
+
+    const renderer = await loadTestPlugins();
+    clickButton(renderer);
+
+    await waitFor(() =>
+      expect(pushTimedNotification).toBeCalledWith(expect.any(Object), {
+        id: expect.any(String),
+        type: 'error',
+        title: 'Failed to open fixture',
+        info: 'Cosmos only opens files for pages it serves. Are you using a proxy?',
+      })
+    );
+  });
+});
+
 it('shows 404 error notification', async () => {
   await mockFetch(404, async () => {
     mockCore({ isDevServerOn: () => true });

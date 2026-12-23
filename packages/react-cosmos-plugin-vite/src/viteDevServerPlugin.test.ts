@@ -192,6 +192,25 @@ async function connectHotReloadSocket(
   }
 }
 
+async function expectOpenInEditorGuard(baseUrl: string) {
+  // Another website. Without a file, so nothing opens if the guard fails.
+  const res403 = await mockConsole(async ({ expectLog }) => {
+    expectLog('[Cosmos] Files can only be opened from pages served by Cosmos');
+    return fetch(`${baseUrl}/__open-in-editor`, {
+      headers: { 'sec-fetch-site': 'cross-site' },
+    });
+  });
+  expect(res403.status).toBe(403);
+
+  // Vite answers requests without a file with an error, which shows that the
+  // request got through without opening anything
+  const res = await fetch(`${baseUrl}/__open-in-editor`, {
+    headers: { 'sec-fetch-site': 'same-origin' },
+  });
+  expect(res.status).toBe(500);
+  expect(await res.text()).toContain('required query param "file" is missing');
+}
+
 async function findFreePort() {
   const server = http.createServer();
   await new Promise<void>(resolve => server.listen(0, resolve));
@@ -365,6 +384,17 @@ describe('renderer served by the Cosmos server', () => {
     }
   });
 
+  it('only opens files in the code editor for pages on the same origin', async () => {
+    const { url } = await startCosmosServer(await createProject('one'));
+    await expectOpenInEditorGuard(url);
+  });
+
+  it('only opens files in the code editor for pages on the same origin under the public URL', async () => {
+    const rootDir = await createProject('one');
+    const { url } = await startCosmosServer(rootDir, { publicUrl: '/foo/' });
+    await expectOpenInEditorGuard(`${url}/foo`);
+  });
+
   it('serves each project its own code when started at the same time', async () => {
     const rootDirs = await Promise.all([
       createProject('one'),
@@ -400,6 +430,12 @@ describe('renderer served by its own server', () => {
     expect(text).toContain('<script type="module" src="/src/main.tsx">');
 
     expect((await fetchText(`${url}/renderer.html`)).status).toBe(404);
+  });
+
+  it('only opens files in the code editor for pages on the same origin', async () => {
+    const port = await findFreePort();
+    await startCosmosServer(await createProject('one'), { vite: { port } });
+    await expectOpenInEditorGuard(`http://localhost:${port}`);
   });
 
   it('fails when the Vite port is taken', async () => {

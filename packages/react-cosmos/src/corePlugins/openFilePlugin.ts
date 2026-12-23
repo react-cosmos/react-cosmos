@@ -3,6 +3,7 @@ import path from 'path';
 import launchEditor from '@skidding/launch-editor';
 import express from 'express';
 import type { CosmosServerPlugin } from '../cosmosPlugin/types.js';
+import { openFileGuard } from '../shared/openFileGuard.js';
 
 const noEditorMessage =
   'Failed to open file in code editor. Is it running? ' +
@@ -14,7 +15,7 @@ export const openFilePlugin: CosmosServerPlugin = {
   devServer({ config, app }) {
     // JSON POST only, because other websites can send GET requests (e.g.
     // via <img>) and form POSTs without a CORS preflight
-    app.post('/_open', express.json(), (req, res) => {
+    app.post('/_open', openFileGuard(), express.json(), (req, res) => {
       const { filePath, line, column } = req.body ?? {};
       if (typeof filePath !== 'string' || !filePath) {
         res.status(400).send('File path missing');
