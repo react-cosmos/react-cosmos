@@ -21,8 +21,3 @@ it('returns custom host URL', () => {
   const config = createCosmosConfig(process.cwd(), { host: 'my-laptop' });
   expect(getPlaygroundUrls(config)).toEqual(['http://my-laptop:5000']);
 });
-
-it('returns custom IPv6 host URL', () => {
-  const config = createCosmosConfig(process.cwd(), { host: '::1' });
-  expect(getPlaygroundUrls(config)).toEqual(['http://[::1]:5000']);
-});

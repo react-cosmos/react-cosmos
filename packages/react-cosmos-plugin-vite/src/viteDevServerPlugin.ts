@@ -104,12 +104,10 @@ async function startViteServer(
   return server;
 }
 
-// Listens on the same addresses as the Cosmos server
+// Same addresses as the Cosmos server. Vite's default, localhost, only binds ::1
+// on some systems (eg. macOS), and true listens on IPv6 and IPv4.
 function getViteHost(host: null | string) {
-  // Vite's default, localhost, binds only ::1 on some systems (eg. macOS), and
-  // then 127.0.0.1 doesn't reach it
   if (host === null) return '127.0.0.1';
-  // All IPv4 and IPv6 addresses, while 0.0.0.0 would only listen on IPv4
   return isWildcardHost(host) ? true : host;
 }
 

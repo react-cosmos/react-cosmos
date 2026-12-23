@@ -12,8 +12,7 @@ export function isWildcardHost(host: string) {
 }
 
 export function getServerHost(config: CosmosConfig) {
-  // The server only listens on 127.0.0.1 by default, and localhost can resolve
-  // to ::1 first for clients that don't fall back to IPv4
+  // The address the server listens on by default (localhost can resolve to ::1)
   if (config.host === null) return '127.0.0.1';
   if (isWildcardHost(config.host)) return getIpAddress();
   // IPv6 addresses go in brackets in URLs

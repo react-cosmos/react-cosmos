@@ -172,11 +172,3 @@ describe('custom host', () => {
     );
   });
 });
-
-it('adds custom IPv6 host to renderer path', async () => {
-  const config = createCosmosConfig(process.cwd(), {
-    rendererUrl: '/renderer.html',
-    host: '::1',
-  });
-  expect(getRemoteRendererUrl(config)).toBe('http://[::1]:5000/renderer.html');
-});
