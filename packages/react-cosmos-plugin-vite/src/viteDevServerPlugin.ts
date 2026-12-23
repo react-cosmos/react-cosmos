@@ -1,5 +1,5 @@
 import type { CosmosConfig, DevServerPluginArgs } from 'react-cosmos';
-import { getHttpsCreds } from 'react-cosmos';
+import { getHttpsCreds, isWildcardHost } from 'react-cosmos';
 import { pickRendererUrl } from 'react-cosmos-core';
 import type { InlineConfig, ViteDevServer } from 'vite';
 import { createServer } from 'vite';
@@ -81,8 +81,7 @@ async function startViteServer(
   const server = await createServer({
     ...getBaseViteConfig(config, cosmosViteConfig),
     server: {
-      // https://vitejs.dev/config/server-options.html#server-host
-      host: '0.0.0.0',
+      host: getViteHost(config.host),
       port: getUrlPort(rendererUrl),
       // The Cosmos UI is already pointing to this port, so the renderer can't
       // move to another one if the port is taken
@@ -103,6 +102,13 @@ async function startViteServer(
   }
 
   return server;
+}
+
+// Same addresses as the Cosmos server. Vite's default, localhost, only binds ::1
+// on some systems (eg. macOS), and true listens on IPv6 and IPv4.
+function getViteHost(host: null | string) {
+  if (host === null) return '127.0.0.1';
+  return isWildcardHost(host) ? true : host;
 }
 
 function getBaseViteConfig(

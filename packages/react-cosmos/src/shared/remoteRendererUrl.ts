@@ -14,7 +14,8 @@ function fullServerUrl(config: CosmosConfig, rendererUrl: string) {
   // is running on the same host/port as the Cosmos UI.
   try {
     const url = new URL(rendererUrl);
-    url.hostname = getServerHost(config);
+    // Keep the renderer host when Cosmos only listens on localhost
+    if (config.host !== null) url.hostname = getServerHost(config);
     return url;
   } catch {
     const protocol = config.https ? 'https' : 'http';

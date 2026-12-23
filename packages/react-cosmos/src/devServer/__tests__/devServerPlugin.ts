@@ -10,7 +10,6 @@ import type { DevServerPluginArgs } from '../../cosmosPlugin/types.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
-import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
@@ -46,7 +45,6 @@ const port = 5000 + viteWorkerId();
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
-  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,
@@ -59,7 +57,7 @@ beforeAll(async () => {
     expectLog('[Cosmos] Using config found at cosmos.config.json');
     expectLog('[Cosmos] Found 1 plugin: Test Cosmos plugin');
     expectLog(
-      `[Cosmos] See you at http://localhost:${port} or http://192.168.1.10:${port}`
+      `[Cosmos] See you at http://localhost:${port} (use --host to open Cosmos from other devices)`
     );
     _stopServer = await startDevServer('web');
   });

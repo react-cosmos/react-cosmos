@@ -22,11 +22,7 @@ export type CosmosConfig = {
   fixtureFileSuffix: string;
   fixturesDir: string;
   globalImports: string[];
-  // From Node.js docs: If host is omitted, the server will accept connections
-  // https://github.com/react-cosmos/react-cosmos/issues/639
-  // on the unspecified IPv6 address (::) when IPv6 is available, or the
-  // This is particularly useful when running Cosmos inside a Docker container
-  // unspecified IPv4 address (0.0.0.0) otherwise.
+  // Null listens on localhost only
   host: null | string;
   https: boolean;
   httpsOptions: null | HttpsOptions;
