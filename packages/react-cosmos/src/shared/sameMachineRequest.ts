@@ -1,6 +1,7 @@
 import type { IncomingMessage } from 'node:http';
 import * as os from 'node:os';
 import type { CosmosConfig } from '../cosmosConfig/types.js';
+import { isSameOriginRequest } from './openFileGuard.js';
 
 // Some endpoints act on the machine running Cosmos, like opening a file in
 // the code editor. The dev server can be reached from other devices on the
@@ -41,35 +42,6 @@ function isLocalHost(host: string | undefined, config: CosmosConfig) {
     getMachineNames().includes(hostname) ||
     (config.host !== null && hostname === normalizeIp(config.host))
   );
-}
-
-function isSameOriginRequest(req: IncomingMessage) {
-  const { host, origin, referer } = req.headers;
-
-  // Browsers say where a request comes from when they send it to localhost or
-  // to an HTTPS server
-  const fetchSite = req.headers['sec-fetch-site'];
-  if (fetchSite !== undefined) return fetchSite === 'same-origin';
-
-  // On other servers, like the machine's network address over HTTP, they
-  // send an Origin header with POST requests and cross-origin requests, and
-  // a Referer header unless the page asks them not to
-  if (origin !== undefined) return getUrlHost(origin) === host;
-  if (referer !== undefined) return getUrlHost(referer) === host;
-
-  // A GET request without these headers could come from any website (e.g.
-  // an image whose page hides the referrer), while other requests without them
-  // come from programs on this machine, which the address checks allow
-  return req.method !== 'GET' && req.method !== 'HEAD';
-}
-
-function getUrlHost(url: string) {
-  try {
-    return new URL(url).host;
-  } catch {
-    // Opaque origins, like "null", never match
-    return null;
-  }
 }
 
 function parseHostname(host: string) {
