@@ -52,7 +52,7 @@ async function attachViteServer(
     },
     plugins: [
       reactCosmosViteRollupPlugin(config, cosmosViteConfig, 'dev'),
-      openInEditorGuardPlugin(config),
+      openInEditorGuardPlugin(),
       viteMiddlewarePlugin({
         rootDir: config.rootDir,
         rendererPath,
@@ -95,7 +95,7 @@ async function startViteServer(
     },
     plugins: [
       reactCosmosViteRollupPlugin(config, cosmosViteConfig, 'dev'),
-      openInEditorGuardPlugin(config),
+      openInEditorGuardPlugin(),
     ],
   });
 

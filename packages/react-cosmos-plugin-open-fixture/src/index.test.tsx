@@ -118,7 +118,7 @@ it('shows 403 error notification', async () => {
         id: expect.any(String),
         type: 'error',
         title: 'Failed to open fixture',
-        info: 'Open Cosmos at localhost, an IP address or a local host name to open files.',
+        info: 'Cosmos only opens files for pages it serves. Are you using a proxy?',
       })
     );
   });

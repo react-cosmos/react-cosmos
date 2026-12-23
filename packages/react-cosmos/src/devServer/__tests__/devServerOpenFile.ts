@@ -95,9 +95,7 @@ it('rejects requests without file path', async () => {
 
 it('rejects requests from other websites', async () => {
   const res = await mockConsole(async ({ expectLog }) => {
-    expectLog(
-      '[Cosmos] Files can only be opened from Cosmos at localhost, an IP address or a local host name'
-    );
+    expectLog('[Cosmos] Files can only be opened from pages served by Cosmos');
     return openFile({ filePath }, { Origin: 'http://evil.example' });
   });
 

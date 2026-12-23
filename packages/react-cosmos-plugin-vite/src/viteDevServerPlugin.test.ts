@@ -193,12 +193,10 @@ async function connectHotReloadSocket(
 }
 
 async function expectOpenInEditorGuard(baseUrl: string) {
-  // A website's <img>
+  // Another website. Without a file, so nothing opens if the guard fails.
   const res403 = await mockConsole(async ({ expectLog }) => {
-    expectLog(
-      '[Cosmos] Files can only be opened from Cosmos at localhost, an IP address or a local host name'
-    );
-    return fetch(`${baseUrl}/__open-in-editor?file=src/Marker.fixture.ts`, {
+    expectLog('[Cosmos] Files can only be opened from pages served by Cosmos');
+    return fetch(`${baseUrl}/__open-in-editor`, {
       headers: { 'sec-fetch-site': 'cross-site' },
     });
   });
