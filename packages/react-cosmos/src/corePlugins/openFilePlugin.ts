@@ -15,7 +15,7 @@ export const openFilePlugin: CosmosServerPlugin = {
   devServer({ config, app }) {
     // JSON POST only, because other websites can send GET requests (e.g.
     // via <img>) and form POSTs without a CORS preflight
-    app.post('/_open', openFileGuard(), express.json(), (req, res) => {
+    app.post('/_open', openFileGuard, express.json(), (req, res) => {
       const { filePath, line, column } = req.body ?? {};
       if (typeof filePath !== 'string' || !filePath) {
         res.status(400).send('File path missing');
