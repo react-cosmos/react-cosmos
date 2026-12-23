@@ -3,15 +3,17 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 const blockedMessage = 'Files can only be opened from pages served by Cosmos';
 
 // Any website open in the browser can send requests to the dev server
-export function openFileGuard() {
-  return (req: IncomingMessage, res: ServerResponse, next: () => void) => {
-    if (isSameOriginRequest(req)) return next();
+export function openFileGuard(
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: () => void
+) {
+  if (isSameOriginRequest(req)) return next();
 
-    // Logged as well, because error overlays don't show the response
-    console.log(`[Cosmos] ${blockedMessage}`);
-    res.statusCode = 403;
-    res.end(blockedMessage);
-  };
+  // Logged as well, because error overlays don't show the response
+  console.log(`[Cosmos] ${blockedMessage}`);
+  res.statusCode = 403;
+  res.end(blockedMessage);
 }
 
 export function isSameOriginRequest(req: IncomingMessage) {

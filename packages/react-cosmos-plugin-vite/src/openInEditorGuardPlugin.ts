@@ -11,10 +11,9 @@ export function openInEditorGuardPlugin(): Plugin {
     // Middlewares added here run before Vite's own, and before Vite removes
     // the base path from URLs (e.g. /cosmos/__open-in-editor)
     configureServer(server) {
-      const guard = openFileGuard();
       server.middlewares.use((req, res, next) => {
         if (req.url?.toLowerCase().includes('/__open-in-editor')) {
-          guard(req, res, next);
+          openFileGuard(req, res, next);
         } else {
           next();
         }

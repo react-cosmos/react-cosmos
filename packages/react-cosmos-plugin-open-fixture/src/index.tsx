@@ -4,6 +4,7 @@ import type {
   CoreSpec,
   NotificationsSpec,
   RendererActionSlotProps,
+  RendererCoreSpec,
 } from 'react-cosmos-ui';
 import type { PluginContext } from 'react-plugin';
 import { createPlugin } from 'react-plugin';
@@ -47,9 +48,15 @@ function useOpen(
   devServerOn: boolean
 ) {
   const onError = useErrorNotification(context);
+  const rendererCore = context.getMethodsOf<RendererCoreSpec>('rendererCore');
   return useCallback(() => {
     if (!devServerOn)
       return onError('Static exports cannot access source files.');
+
+    // The fixture path comes from the URL, which anyone can link to or show in
+    // a frame, so only fixtures Cosmos knows about are opened
+    if (!Object.keys(rendererCore.getFixtures()).includes(fixtureId.path))
+      return onError('Fixture not found.');
 
     openFile(fixtureId.path)
       .then(httpStatus => {
@@ -73,7 +80,7 @@ function useOpen(
         }
       })
       .catch(() => onError('Is the Cosmos server running?'));
-  }, [fixtureId.path, onError, devServerOn]);
+  }, [fixtureId.path, onError, devServerOn, rendererCore]);
 }
 
 function useErrorNotification(context: OpenFixtureContext) {
