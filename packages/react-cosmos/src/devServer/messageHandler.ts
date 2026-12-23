@@ -11,6 +11,7 @@ export function createMessageHandler(
 ) {
   const wss = new WebSocketServer({ noServer: true });
   const rendererOrigin = getRendererOrigin(config);
+  const rejectedOrigins = new Set<string>();
   const otherSockets = new Set<Duplex>();
 
   // Server plugins can run their own sockets on the Cosmos server (eg. Vite's
@@ -23,10 +24,15 @@ export function createMessageHandler(
   ) {
     if (isCosmosSocketRequest(req)) {
       if (!isAllowedOrigin(req, rendererOrigin)) {
-        console.log(
-          `[Cosmos] Rejected socket connection from ${req.headers.origin}`
-        );
-        socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+        // Logged once per origin, because pages can keep reconnecting
+        const { origin, host } = req.headers;
+        if (!rejectedOrigins.has(origin!)) {
+          rejectedOrigins.add(origin!);
+          console.log(
+            `[Cosmos] Rejected socket connection from ${origin} to ${host}`
+          );
+        }
+        socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
         return;
       }
 
@@ -99,15 +105,15 @@ function isAllowedOrigin(
   const from = parseUrl(origin);
   const to = host && parseUrl(`http://${host}`);
   if (!from || !to) return false;
-  if (from.host === to.host) return true;
 
-  // Renderers on their own port (eg. Vite with vite.port or Next.js) connect
-  // from the machine the Cosmos server is reached at
+  // Renderers can run on their own port (eg. Vite with vite.port or Next.js),
+  // and pages on this machine can be opened at localhost while the socket URL
+  // uses the network address (eg. the full screen renderer with --host)
+  const ports = [to.port, rendererOrigin?.port];
+  const hostnames = [to.hostname, rendererOrigin?.hostname];
   return (
-    rendererOrigin !== null &&
-    from.protocol === rendererOrigin.protocol &&
-    from.port === rendererOrigin.port &&
-    isSameMachine(from.hostname, to.hostname)
+    ports.includes(from.port) &&
+    (hostnames.includes(from.hostname) || isLoopback(from.hostname))
   );
 }
 
@@ -115,12 +121,6 @@ function getRendererOrigin(config: CosmosConfig) {
   const rendererUrl = pickRendererUrl(config.rendererUrl, 'dev');
   // Relative renderer URLs share the Cosmos server's origin
   return rendererUrl ? parseUrl(rendererUrl) : null;
-}
-
-function isSameMachine(hostname1: string, hostname2: string) {
-  return (
-    hostname1 === hostname2 || (isLoopback(hostname1) && isLoopback(hostname2))
-  );
 }
 
 function isLoopback(hostname: string) {

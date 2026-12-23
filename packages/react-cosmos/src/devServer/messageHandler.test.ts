@@ -57,8 +57,13 @@ function handlePluginUpgrade(
   }
 }
 
-function connect(socketUrl: string, protocol?: string, origin?: string) {
-  const client = new WebSocket(socketUrl, protocol, { origin });
+function connect(
+  socketUrl: string,
+  protocol?: string,
+  { origin, host }: { origin?: string; host?: string } = {}
+) {
+  const headers = host ? { Host: host } : undefined;
+  const client = new WebSocket(socketUrl, protocol, { origin, headers });
   clients.push(client);
 
   const messages: string[] = [];
@@ -115,26 +120,37 @@ it('forwards messages between clients', async () => {
   expect(client1.messages).toEqual([]);
 });
 
-it('accepts clients from its own origin', async () => {
-  const { port } = httpServer.address() as net.AddressInfo;
-  await connect(url, undefined, `http://localhost:${port}`).opened;
+it('accepts clients without origin', async () => {
+  // E.g. React Native renderers
+  await connect(url).opened;
 });
 
 it.each([
-  ['localhost', 'http://localhost:5050'],
-  ['127.0.0.1', 'http://localhost:5050'],
-  ['127.0.0.1', 'http://127.0.0.1:5050'],
-])('accepts renderer at %s from %s', async (host, origin) => {
+  // The Cosmos UI and renderers served by Cosmos
+  ['localhost:PORT', 'http://localhost:PORT'],
+  ['192.168.1.10:PORT', 'http://192.168.1.10:PORT'],
+  // Renderers on their own port
+  ['127.0.0.1:PORT', 'http://localhost:5050'],
+  ['192.168.1.10:PORT', 'http://192.168.1.10:5050'],
+  // Pages at localhost connecting to the network address
+  ['192.168.1.10:PORT', 'http://localhost:PORT'],
+  ['192.168.1.10:PORT', 'http://localhost:5050'],
+])('accepts connection to %s from %s', async (host, origin) => {
   const { port } = httpServer.address() as net.AddressInfo;
-  await connect(`ws://${host}:${port}`, undefined, origin).opened;
+  const withPort = (str: string) => str.replace('PORT', String(port));
+  const headers = { host: withPort(host), origin: withPort(origin) };
+  await connect(url, undefined, headers).opened;
 });
 
 it.each(['http://evil.example', 'http://localhost:5051', 'null'])(
   'rejects clients from %s',
   async origin => {
     await mockConsole(async ({ expectLog }) => {
-      expectLog(`[Cosmos] Rejected socket connection from ${origin}`);
-      await expect(connect(url, undefined, origin).opened).rejects.toThrow(
+      const { port } = httpServer.address() as net.AddressInfo;
+      expectLog(
+        `[Cosmos] Rejected socket connection from ${origin} to localhost:${port}`
+      );
+      await expect(connect(url, undefined, { origin }).opened).rejects.toThrow(
         'Unexpected server response: 403'
       );
     });
