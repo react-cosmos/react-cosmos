@@ -52,6 +52,8 @@ it('listens on the requested port', async () => {
   const args = { port, portRetries: 10, host: null };
   expect(await listenOnAvailablePort(server, args)).toBe(port);
   expect(boundPort(server)).toBe(port);
+  // Null host listens on localhost only
+  expect((server.address() as net.AddressInfo).address).toBe('127.0.0.1');
 });
 
 it('moves to another port when the requested one is taken', async () => {

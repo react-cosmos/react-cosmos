@@ -72,7 +72,7 @@
       "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "boolean" }]
     },
     "host": {
-      "description": "Dev server host. Set to null to accept connections from any address that reaches the server. [default: null]",
+      "description": "Dev server host. Listens on localhost only when null. Set to 0.0.0.0 to open Cosmos from other devices or from outside a Docker container. [default: null]",
       "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
     },
     "port": {

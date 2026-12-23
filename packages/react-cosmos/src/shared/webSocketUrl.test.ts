@@ -28,8 +28,14 @@ it('web socket URL includes custom port', async () => {
   expect(url.endsWith(':5050')).toBe(true);
 });
 
-it('web socket URL includes server IP address', async () => {
+it('web socket URL includes 127.0.0.1 by default', async () => {
   const config = createCosmosConfig(process.cwd());
+  const url = getWebSocketUrl(config);
+  expect(url).toBe('ws://127.0.0.1:5000');
+});
+
+it('web socket URL includes server IP address on all addresses', async () => {
+  const config = createCosmosConfig(process.cwd(), { host: '0.0.0.0' });
   const url = getWebSocketUrl(config);
   expect(url).toBe('ws://192.168.1.10:5000');
 });

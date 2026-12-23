@@ -10,7 +10,6 @@ import { getWebSocketUrl } from '../../shared/webSocketUrl.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
-import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { createTestPortFinder } from '../../testHelpers/testPorts.js';
 import { startDevServer } from '../startDevServer.js';
@@ -41,7 +40,6 @@ beforeEach(async () => {
   testServerPlugin.config.mockClear();
   testServerPlugin.devServer.mockClear();
 
-  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockFile(testCosmosPlugin.server, { default: testServerPlugin });
   await mockCosmosPlugins([testCosmosPlugin]);
@@ -63,7 +61,7 @@ it('moves to another port and shares it with plugins', async () => {
     expectLog('[Cosmos] Found 1 plugin: Test Cosmos plugin');
     expectLog(`[Cosmos] Port ${takenPort} already in use, trying next...`);
     expectLog(
-      `[Cosmos] See you at http://localhost:${newPort} or http://192.168.1.10:${newPort}`
+      `[Cosmos] See you at http://localhost:${newPort} (use --host to open Cosmos from other devices)`
     );
     return startDevServer('web');
   });
@@ -74,7 +72,7 @@ it('moves to another port and shares it with plugins', async () => {
 
     const [{ config }] = testServerPlugin.devServer.mock.calls[0];
     expect(config.port).toBe(newPort);
-    expect(getWebSocketUrl(config)).toBe(`ws://192.168.1.10:${config.port}`);
+    expect(getWebSocketUrl(config)).toBe(`ws://127.0.0.1:${config.port}`);
 
     const res = await fetch(`http://localhost:${config.port}`);
     expect(await res.text()).toContain('<title>React Cosmos</title>');

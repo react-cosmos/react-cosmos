@@ -1,8 +1,21 @@
 import * as os from 'node:os';
 import type { CosmosConfig } from '../cosmosConfig/types.js';
 
+const wildcardHosts = new Set([
+  '0.0.0.0',
+  '::',
+  '0000:0000:0000:0000:0000:0000:0000:0000',
+]);
+
+export function isWildcardHost(host: string) {
+  return wildcardHosts.has(host);
+}
+
 export function getServerHost(config: CosmosConfig) {
-  return config.host ?? getIpAddress();
+  // The server only listens on 127.0.0.1 by default, and localhost can resolve
+  // to ::1 first for clients that don't fall back to IPv4
+  if (config.host === null) return '127.0.0.1';
+  return isWildcardHost(config.host) ? getIpAddress() : config.host;
 }
 
 export function getServerAddress(config: CosmosConfig) {

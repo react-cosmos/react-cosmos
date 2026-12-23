@@ -81,8 +81,9 @@ async function startViteServer(
   const server = await createServer({
     ...getBaseViteConfig(config, cosmosViteConfig),
     server: {
-      // https://vitejs.dev/config/server-options.html#server-host
-      host: '0.0.0.0',
+      // Same address as the Cosmos server, because Vite's localhost default can
+      // bind ::1 only
+      host: config.host ?? '127.0.0.1',
       port: getUrlPort(rendererUrl),
       // The Cosmos UI is already pointing to this port, so the renderer can't
       // move to another one if the port is taken

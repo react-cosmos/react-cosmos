@@ -5,7 +5,6 @@ import { vi } from 'vitest';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig } from '../../testHelpers/mockFs.js';
-import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
@@ -20,7 +19,6 @@ const filePath = path.join(testFsPath, `openFile-${viteWorkerId()}.js`);
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
-  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: testFsPath,
@@ -34,7 +32,7 @@ beforeAll(async () => {
   await mockConsole(async ({ expectLog }) => {
     expectLog('[Cosmos] Using config found at cosmos.config.json');
     expectLog(
-      `[Cosmos] See you at http://localhost:${port} or http://192.168.1.10:${port}`
+      `[Cosmos] See you at http://localhost:${port} (use --host to open Cosmos from other devices)`
     );
 
     _stopServer = await startDevServer('web');
