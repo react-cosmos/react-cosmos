@@ -9,7 +9,6 @@ import { ensureFile } from '../../testHelpers/ensureFile.js';
 import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig } from '../../testHelpers/mockFs.js';
-import { mockOsNetworkInterfaces } from '../../testHelpers/mockOsNetworkInterfaces.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
 import { rootPath } from '../../testHelpers/rootPath.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
@@ -25,7 +24,6 @@ beforeAll(async () => {
 });
 
 beforeAll(async () => {
-  mockOsNetworkInterfaces();
   await mockCliArgs({});
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,
@@ -37,7 +35,7 @@ beforeAll(async () => {
   await mockConsole(async ({ expectLog }) => {
     expectLog('[Cosmos] Using config found at cosmos.config.json');
     expectLog(
-      `[Cosmos] See you at http://localhost:${port} or http://192.168.1.10:${port}`
+      `[Cosmos] See you at http://localhost:${port} (use --host to open Cosmos from other devices)`
     );
 
     _stopServer = await startDevServer('web');
