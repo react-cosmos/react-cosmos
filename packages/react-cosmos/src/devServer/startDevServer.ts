@@ -46,7 +46,7 @@ export async function startDevServer(platform: CosmosPlatform) {
   // while plugins are initializing
   const app = await createExpressApp(platform, config, pluginConfigs);
   httpServer.server.on('request', app);
-  const msgHandler = createMessageHandler(httpServer.server);
+  const msgHandler = createMessageHandler(httpServer.server, config);
 
   if (config.staticPath) {
     serveStaticDir(app, config.staticPath, config.publicUrl);
