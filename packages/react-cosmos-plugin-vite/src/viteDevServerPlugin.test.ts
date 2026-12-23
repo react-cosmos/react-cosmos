@@ -402,6 +402,17 @@ describe('renderer served by its own server', () => {
     expect((await fetchText(`${url}/renderer.html`)).status).toBe(404);
   });
 
+  it('serves renderer on IPv4 and IPv6 addresses for 0.0.0.0', async () => {
+    const port = await findFreePort();
+    await startCosmosServer(await createProject('one'), {
+      host: '0.0.0.0',
+      vite: { port },
+    });
+
+    expect((await fetchText(`http://127.0.0.1:${port}`)).status).toBe(200);
+    expect((await fetchText(`http://[::1]:${port}`)).status).toBe(200);
+  });
+
   it('fails when the Vite port is taken', async () => {
     const port = await findFreePort();
     await startCosmosServer(await createProject('one'), { vite: { port } });

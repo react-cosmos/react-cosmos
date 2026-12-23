@@ -81,9 +81,7 @@ async function startViteServer(
   const server = await createServer({
     ...getBaseViteConfig(config, cosmosViteConfig),
     server: {
-      // Same address as the Cosmos server. Vite's default, localhost, binds only
-      // ::1 on some systems (eg. macOS), and then 127.0.0.1 doesn't reach it
-      host: config.host ?? '127.0.0.1',
+      host: getViteHost(config.host),
       port: getUrlPort(rendererUrl),
       // The Cosmos UI is already pointing to this port, so the renderer can't
       // move to another one if the port is taken
@@ -104,6 +102,15 @@ async function startViteServer(
   }
 
   return server;
+}
+
+// Listens on the same addresses as the Cosmos server
+function getViteHost(host: null | string) {
+  // Vite's default, localhost, binds only ::1 on some systems (eg. macOS), and
+  // then 127.0.0.1 doesn't reach it
+  if (host === null) return '127.0.0.1';
+  // All IPv4 and IPv6 addresses, while 0.0.0.0 would only listen on IPv4
+  return host === '0.0.0.0' || host === '::' ? true : host;
 }
 
 function getBaseViteConfig(
