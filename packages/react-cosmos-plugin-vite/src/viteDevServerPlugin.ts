@@ -81,8 +81,8 @@ async function startViteServer(
   const server = await createServer({
     ...getBaseViteConfig(config, cosmosViteConfig),
     server: {
-      // Same address as the Cosmos server, because Vite's localhost default can
-      // bind ::1 only
+      // Same address as the Cosmos server. Vite's default, localhost, binds only
+      // ::1 on some systems (eg. macOS), and then 127.0.0.1 doesn't reach it
       host: config.host ?? '127.0.0.1',
       port: getUrlPort(rendererUrl),
       // The Cosmos UI is already pointing to this port, so the renderer can't
