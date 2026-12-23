@@ -108,7 +108,7 @@ function getExposeImports(
 function getHost({ host = null, hostname = null }: CosmosConfigInput) {
   const cliArgs = getCliArgs();
   if (typeof cliArgs.host === 'string') {
-    // --host without a value listens on all addresses, like in Vite
+    // --host without a value listens on all addresses
     return cliArgs.host || '0.0.0.0';
   }
 
