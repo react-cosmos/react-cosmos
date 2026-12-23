@@ -1,3 +1,4 @@
+import type { AddressInfo } from 'node:net';
 import { waitFor } from '@testing-library/dom';
 import type { BuildErrorMessage, RendererResponse } from 'react-cosmos-core';
 import { rendererSocketMessage, serverSocketMessage } from 'react-cosmos-core';
@@ -15,10 +16,6 @@ const originalWebSocket = global.WebSocket;
 
 beforeAll(() => {
   global.WebSocket = WebSocket as unknown as typeof global.WebSocket;
-
-  const testWindow = window as any;
-  delete testWindow.location;
-  testWindow.location = { origin: 'http://localhost:8080' };
 });
 
 afterAll(() => {
@@ -29,6 +26,12 @@ beforeEach(register);
 
 afterEach(resetPlugins);
 
+function mockLocationOrigin(origin: string) {
+  const testWindow = window as any;
+  delete testWindow.location;
+  testWindow.location = { origin };
+}
+
 async function withWebSocketServer(
   cb: (args: {
     wss: WebSocketServer;
@@ -37,10 +40,14 @@ async function withWebSocketServer(
 ) {
   const onMessage = vi.fn();
 
-  const wss = new WebSocketServer({ port: 8080 });
-  await new Promise<void>(resolve => {
+  // The OS picks a free port, so test runs in other processes can't clash
+  const wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
+  await new Promise<void>((resolve, reject) => {
     wss.on('listening', resolve);
+    wss.on('error', reject);
   });
+  mockLocationOrigin(`http://127.0.0.1:${(wss.address() as AddressInfo).port}`);
+
   wss.on('connection', ws => {
     ws.on('message', msg => {
       onMessage(JSON.parse(msg.toString()));
