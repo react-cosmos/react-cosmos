@@ -8,6 +8,7 @@ vi.mock('yargs/yargs', async () => {
 
   const mockYargs = () => ({
     boolean: () => mockYargs(),
+    string: () => mockYargs(),
     parseSync: () => argv,
   });
 

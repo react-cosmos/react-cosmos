@@ -4,6 +4,10 @@ import { Callout } from 'nextra/components';
 
 ## v7 to v8 (canary)
 
+Config changes:
+
+- The dev server listens on localhost only by default, and so does the Vite renderer when `vite.port` is set. Use `--host` or set `"host": "0.0.0.0"` to open Cosmos from other devices or from outside a Docker container.
+
 Vite plugin changes:
 
 - The Vite renderer is now served by the Cosmos dev server at `/renderer.html` (eg. `http://localhost:5000/renderer.html`), instead of a separate Vite server on port `5050`. Update anything that points to port `5050`, like scripts that wait for the renderer or take screenshots of it. The `rendererUrl` values in `cosmos.fixtures.json` are now relative (eg. `renderer.html?fixtureId=...`), so resolve them against the Cosmos server URL.

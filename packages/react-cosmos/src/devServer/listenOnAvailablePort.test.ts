@@ -1,5 +1,6 @@
 import http from 'node:http';
 import net from 'node:net';
+import { hasIPv6Loopback } from '../testHelpers/ipv6.js';
 import { mockConsole } from '../testHelpers/mockConsole.js';
 import { createTestPortFinder } from '../testHelpers/testPorts.js';
 import { listenOnAvailablePort } from './listenOnAvailablePort.js';
@@ -52,6 +53,17 @@ it('listens on the requested port', async () => {
   const args = { port, portRetries: 10, host: null };
   expect(await listenOnAvailablePort(server, args)).toBe(port);
   expect(boundPort(server)).toBe(port);
+  // Null host listens on localhost only
+  expect((server.address() as net.AddressInfo).address).toBe('127.0.0.1');
+});
+
+it('listens on IPv4 and IPv6 addresses for 0.0.0.0', async () => {
+  const server = createServer();
+
+  const args = { port: await findTestPort(), portRetries: 10, host: '0.0.0.0' };
+  await listenOnAvailablePort(server, args);
+  const { address } = server.address() as net.AddressInfo;
+  expect(address).toBe((await hasIPv6Loopback()) ? '::' : '0.0.0.0');
 });
 
 it('moves to another port when the requested one is taken', async () => {

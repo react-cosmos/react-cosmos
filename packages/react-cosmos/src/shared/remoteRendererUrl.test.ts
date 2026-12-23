@@ -10,7 +10,7 @@ describe('default host', () => {
       rendererUrl: 'renderer.html',
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'http://192.168.1.10:5000/renderer.html'
+      'http://127.0.0.1:5000/renderer.html'
     );
   });
 
@@ -19,7 +19,7 @@ describe('default host', () => {
       rendererUrl: './renderer.html',
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'http://192.168.1.10:5000/renderer.html'
+      'http://127.0.0.1:5000/renderer.html'
     );
   });
 
@@ -28,7 +28,7 @@ describe('default host', () => {
       rendererUrl: '/renderer.html',
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'http://192.168.1.10:5000/renderer.html'
+      'http://127.0.0.1:5000/renderer.html'
     );
   });
 
@@ -38,35 +38,57 @@ describe('default host', () => {
       https: true,
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'https://192.168.1.10:5000/renderer.html'
+      'https://127.0.0.1:5000/renderer.html'
     );
   });
 
-  it('adds server host in full renderer URL', async () => {
+  it('keeps renderer host in full renderer URL', async () => {
     const config = createCosmosConfig(process.cwd(), {
       rendererUrl: 'http://localhost:5050/renderer.html',
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'http://192.168.1.10:5050/renderer.html'
+      'http://localhost:5050/renderer.html'
     );
   });
 
-  it('adds server host in full renderer URL (https)', async () => {
+  it('keeps renderer host in full renderer URL (https)', async () => {
     const config = createCosmosConfig(process.cwd(), {
       rendererUrl: 'https://localhost:5050/renderer.html',
       https: true,
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'https://192.168.1.10:5050/renderer.html'
+      'https://localhost:5050/renderer.html'
     );
   });
 
-  it('adds server host in full renderer URL with fixture var', async () => {
+  it('keeps renderer host in full renderer URL with fixture var', async () => {
     const config = createCosmosConfig(process.cwd(), {
       rendererUrl: 'http://localhost:3000/cosmos/<fixture>',
     });
     expect(getRemoteRendererUrl(config)).toBe(
-      'http://192.168.1.10:3000/cosmos/index'
+      'http://localhost:3000/cosmos/index'
+    );
+  });
+});
+
+describe('host on all addresses', () => {
+  it('adds server IP address to renderer path', async () => {
+    const config = createCosmosConfig(process.cwd(), {
+      rendererUrl: '/renderer.html',
+      host: '0.0.0.0',
+    });
+    expect(getRemoteRendererUrl(config)).toBe(
+      'http://192.168.1.10:5000/renderer.html'
+    );
+  });
+
+  it('adds server IP address in full renderer URL', async () => {
+    const config = createCosmosConfig(process.cwd(), {
+      rendererUrl: 'http://localhost:5050/renderer.html',
+      host: '0.0.0.0',
+    });
+    expect(getRemoteRendererUrl(config)).toBe(
+      'http://192.168.1.10:5050/renderer.html'
     );
   });
 });

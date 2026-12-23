@@ -1,4 +1,5 @@
 import net from 'node:net';
+import { isWildcardHost } from '../shared/serverAddress.js';
 import { isNodeError } from '../utils/isNodeError.js';
 import { isUnsafePort } from './unsafePorts.js';
 
@@ -8,7 +9,7 @@ type Args = {
   // How many subsequent ports to try when the requested one isn't available.
   // With 0 retries the requested port is used or an error is thrown.
   portRetries: number;
-  // Null listens on all addresses
+  // Null listens on localhost only
   host: null | string;
 };
 
@@ -86,8 +87,15 @@ function listen(server: net.Server, port: number, host: null | string) {
     server.once('listening', onListening);
     server.once('error', onError);
 
-    if (host === null) server.listen(port);
-    else server.listen(port, host);
+    if (host === null) {
+      // Not localhost, which only binds ::1 on some systems (eg. macOS)
+      server.listen(port, '127.0.0.1');
+    } else if (isWildcardHost(host)) {
+      // Without a host Node listens on IPv6 and IPv4, while 0.0.0.0 is IPv4 only
+      server.listen(port);
+    } else {
+      server.listen(port, host);
+    }
   });
 }
 
@@ -107,16 +115,6 @@ async function isPortInUse(port: number, host: null | string) {
 }
 
 const loopbackHosts = ['127.0.0.1', '::1'];
-
-const wildcardHosts = new Set([
-  '0.0.0.0',
-  '::',
-  '0000:0000:0000:0000:0000:0000:0000:0000',
-]);
-
-function isWildcardHost(host: string) {
-  return wildcardHosts.has(host);
-}
 
 function canConnect(port: number, host: string) {
   return new Promise<boolean>(resolve => {
