@@ -1,5 +1,5 @@
 import type { CosmosConfig, DevServerPluginArgs } from 'react-cosmos';
-import { getHttpsCreds } from 'react-cosmos';
+import { getHttpsCreds, isWildcardHost } from 'react-cosmos';
 import { pickRendererUrl } from 'react-cosmos-core';
 import type { InlineConfig, ViteDevServer } from 'vite';
 import { createServer } from 'vite';
@@ -110,7 +110,7 @@ function getViteHost(host: null | string) {
   // then 127.0.0.1 doesn't reach it
   if (host === null) return '127.0.0.1';
   // All IPv4 and IPv6 addresses, while 0.0.0.0 would only listen on IPv4
-  return host === '0.0.0.0' || host === '::' ? true : host;
+  return isWildcardHost(host) ? true : host;
 }
 
 function getBaseViteConfig(

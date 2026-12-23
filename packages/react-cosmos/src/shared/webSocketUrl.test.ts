@@ -45,3 +45,9 @@ it('web socket URL includes custom host', async () => {
   const url = getWebSocketUrl(config);
   expect(url).toBe('ws://192.168.0.1:5000');
 });
+
+it('web socket URL includes custom IPv6 host', async () => {
+  const config = createCosmosConfig(process.cwd(), { host: '::1' });
+  const url = getWebSocketUrl(config);
+  expect(url).toBe('ws://[::1]:5000');
+});

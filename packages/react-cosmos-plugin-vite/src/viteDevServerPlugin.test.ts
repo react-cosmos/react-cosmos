@@ -5,7 +5,7 @@ import path from 'node:path';
 import express from 'express';
 import type { CosmosConfigInput } from 'react-cosmos';
 import { createCosmosConfig } from 'react-cosmos';
-import { mockConsole } from 'react-cosmos/vitest.js';
+import { hasIPv6Loopback, mockConsole } from 'react-cosmos/vitest.js';
 import WebSocket, { WebSocketServer } from 'ws';
 import { viteConfigPlugin } from './viteConfigPlugin.js';
 import { viteDevServerPlugin } from './viteDevServerPlugin.js';
@@ -410,7 +410,9 @@ describe('renderer served by its own server', () => {
     });
 
     expect((await fetchText(`http://127.0.0.1:${port}`)).status).toBe(200);
-    expect((await fetchText(`http://[::1]:${port}`)).status).toBe(200);
+    if (await hasIPv6Loopback()) {
+      expect((await fetchText(`http://[::1]:${port}`)).status).toBe(200);
+    }
   });
 
   it('fails when the Vite port is taken', async () => {

@@ -6,7 +6,7 @@ import { Callout } from 'nextra/components';
 
 Config changes:
 
-- The dev server listens on localhost only by default, and so does the Vite renderer when `vite.port` is set. Run `cosmos --host` or set `"host": "0.0.0.0"` to open Cosmos from other devices (eg. a phone or a React Native app on a physical device) or from outside a Docker container.
+- The dev server listens on localhost only by default, and so does the Vite renderer when `vite.port` is set. Run `cosmos --host` (eg. `npm run cosmos -- --host`) or set `"host": "0.0.0.0"` to open Cosmos from other devices (eg. a phone or a React Native app on a physical device) or from outside a Docker container. The WebSocket URL in a generated `cosmos.imports` file is `ws://127.0.0.1:<port>` unless Cosmos listens on all addresses.
 
 Vite plugin changes:
 
