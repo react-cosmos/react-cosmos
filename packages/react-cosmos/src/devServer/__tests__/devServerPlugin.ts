@@ -11,7 +11,7 @@ import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
-import { viteWorkerId } from '../../testHelpers/viteUtils.js';
+import { createTestPortFinder } from '../../testHelpers/testPorts.js';
 import { startDevServer } from '../startDevServer.js';
 
 const testCosmosPlugin = {
@@ -40,12 +40,15 @@ const testServerPlugin = {
   }),
 };
 
-const port = 5000 + viteWorkerId();
+const findTestPort = createTestPortFinder(22200);
+
+let port: number;
 
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
   await mockCliArgs({});
+  port = await findTestPort();
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,
     port,
