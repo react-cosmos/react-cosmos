@@ -13,8 +13,7 @@ import { startDevServer } from '../startDevServer.js';
 vi.mock('@skidding/launch-editor', () => ({ default: vi.fn() }));
 
 const findTestPort = createTestPortFinder(22000);
-
-let port: number;
+const port = await findTestPort();
 
 const testFsPath = path.join(__dirname, '../__testFs__');
 const filePath = path.join(testFsPath, `openFile-${viteWorkerId()}.js`);
@@ -23,7 +22,6 @@ let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
   await mockCliArgs({});
-  port = await findTestPort();
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: testFsPath,
     port,
