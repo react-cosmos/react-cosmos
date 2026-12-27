@@ -40,15 +40,13 @@ const testServerPlugin = {
   }),
 };
 
-const findTestPort = createTestPortFinder(22200);
-
-let port: number;
+const findTestPort = createTestPortFinder(23000);
+const port = await findTestPort();
 
 let _stopServer: (() => Promise<unknown>) | undefined;
 
 beforeAll(async () => {
   await mockCliArgs({});
-  port = await findTestPort();
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,
     port,

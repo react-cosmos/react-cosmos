@@ -14,9 +14,8 @@ import { rootPath } from '../../testHelpers/rootPath.js';
 import { createTestPortFinder } from '../../testHelpers/testPorts.js';
 import { startDevServer } from '../startDevServer.js';
 
-const findTestPort = createTestPortFinder(22600);
-
-let port: number;
+const findTestPort = createTestPortFinder(25000);
+const port = await findTestPort();
 
 let _stopServer: (() => Promise<unknown>) | undefined;
 
@@ -27,7 +26,6 @@ beforeAll(async () => {
 
 beforeAll(async () => {
   await mockCliArgs({});
-  port = await findTestPort();
   await mockCosmosConfig('cosmos.config.json', {
     rootDir: __dirname,
     port,
