@@ -3,27 +3,22 @@ import net from 'node:net';
 import { vi } from 'vitest';
 import { hasIPv6Loopback } from '../testHelpers/ipv6.js';
 import { mockConsole } from '../testHelpers/mockConsole.js';
-import { createTestPortFinder } from '../testHelpers/testPorts.js';
+import { findTestPort } from '../testHelpers/testPorts.js';
 import { listenOnAvailablePort } from './listenOnAvailablePort.js';
 import { isUnsafePort } from './unsafePorts.js';
 
 // Lets tests block ports from their own range, because the ones that browsers
 // block could be taken by another process
-const blockedTestPorts = vi.hoisted(() => new Set<number>());
-vi.mock('./unsafePorts.js', async importOriginal => {
-  const original = await importOriginal<typeof import('./unsafePorts.js')>();
-  return {
-    isUnsafePort: (port: number) =>
-      blockedTestPorts.has(port) || original.isUnsafePort(port),
-  };
-});
+vi.mock('./unsafePorts.js', { spy: true });
 
-const findTestPort = createTestPortFinder(20000);
+function blockPorts(...ports: number[]) {
+  vi.mocked(isUnsafePort).mockImplementation(port => ports.includes(port));
+}
 
 const servers: net.Server[] = [];
 
 afterEach(async () => {
-  blockedTestPorts.clear();
+  vi.mocked(isUnsafePort).mockReset();
   await Promise.all(servers.splice(0).map(closeServer));
 });
 
@@ -177,7 +172,7 @@ it('fails when no port is available within the retry limit', async () => {
 
 it('skips ports blocked by browsers', async () => {
   const port = await occupyTestPort();
-  blockedTestPorts.add(port + 1).add(port + 2);
+  blockPorts(port + 1, port + 2);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {
@@ -196,7 +191,7 @@ it('knows which ports are blocked by browsers', () => {
 
 it('warns about a requested port blocked by browsers', async () => {
   const port = await findTestPort();
-  blockedTestPorts.add(port);
+  blockPorts(port);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {

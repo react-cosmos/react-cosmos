@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
 import { waitFor } from '@testing-library/dom';
 import type { BuildErrorMessage, RendererResponse } from 'react-cosmos-core';
@@ -42,10 +43,7 @@ async function withWebSocketServer(
 
   // The OS picks a free port, so test runs in other processes can't clash
   const wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
-  await new Promise<void>((resolve, reject) => {
-    wss.on('listening', resolve);
-    wss.on('error', reject);
-  });
+  await once(wss, 'listening');
   mockLocationOrigin(`http://127.0.0.1:${(wss.address() as AddressInfo).port}`);
 
   wss.on('connection', ws => {
