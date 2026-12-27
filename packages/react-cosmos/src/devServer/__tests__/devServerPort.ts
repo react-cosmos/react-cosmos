@@ -11,10 +11,8 @@ import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
-import { createTestPortFinder } from '../../testHelpers/testPorts.js';
+import { findTestPort } from '../../testHelpers/testPorts.js';
 import { startDevServer } from '../startDevServer.js';
-
-const findTestPort = createTestPortFinder(21000);
 
 const testCosmosPlugin = {
   name: 'Test Cosmos plugin',

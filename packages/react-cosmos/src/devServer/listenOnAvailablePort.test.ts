@@ -1,16 +1,24 @@
 import http from 'node:http';
 import net from 'node:net';
+import { vi } from 'vitest';
 import { hasIPv6Loopback } from '../testHelpers/ipv6.js';
 import { mockConsole } from '../testHelpers/mockConsole.js';
-import { createTestPortFinder } from '../testHelpers/testPorts.js';
+import { findTestPort } from '../testHelpers/testPorts.js';
 import { listenOnAvailablePort } from './listenOnAvailablePort.js';
 import { isUnsafePort } from './unsafePorts.js';
 
-const findTestPort = createTestPortFinder(20000);
+vi.mock('./unsafePorts.js', { spy: true });
+
+// The ports that browsers block are fixed, so test runs in parallel would
+// compete for them. Mocking them lets each test use its own ports.
+function mockUnsafePorts(...ports: number[]) {
+  vi.mocked(isUnsafePort).mockImplementation(port => ports.includes(port));
+}
 
 const servers: net.Server[] = [];
 
 afterEach(async () => {
+  vi.mocked(isUnsafePort).mockReset();
   await Promise.all(servers.splice(0).map(closeServer));
 });
 
@@ -149,11 +157,7 @@ it('fails when the requested port is taken and retries are off', async () => {
 it('fails when no port is available within the retry limit', async () => {
   const port = await occupyTestPort();
   const nextPort = port + 1;
-  try {
-    await occupyPort(nextPort);
-  } catch {
-    // Already taken, which serves this test just as well
-  }
+  await occupyPort(nextPort);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {
@@ -167,27 +171,27 @@ it('fails when no port is available within the retry limit', async () => {
 });
 
 it('skips ports blocked by browsers', async () => {
-  // 5060 and 5061 are blocked
-  const port = 5059;
-  try {
-    await occupyPort(port);
-  } catch {
-    // Already taken, which serves this test just as well
-  }
+  const port = await occupyTestPort();
+  mockUnsafePorts(port + 1, port + 2);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {
     expectLog(`[Cosmos] Port ${port} already in use, trying next...`);
 
     const args = { port, portRetries: 10, host: null };
-    const newPort = await listenOnAvailablePort(server, args);
-    expect(newPort).toBeGreaterThanOrEqual(5062);
-    expect(isUnsafePort(newPort)).toBe(false);
+    expect(await listenOnAvailablePort(server, args)).toBe(port + 3);
   });
 });
 
+it('knows which ports are blocked by browsers', () => {
+  expect(isUnsafePort(5059)).toBe(false);
+  expect(isUnsafePort(5060)).toBe(true);
+  expect(isUnsafePort(10080)).toBe(true);
+});
+
 it('warns about a requested port blocked by browsers', async () => {
-  const port = 10080;
+  const port = await findTestPort();
+  mockUnsafePorts(port);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {
@@ -196,7 +200,7 @@ it('warns about a requested port blocked by browsers', async () => {
     );
 
     const args = { port, portRetries: 10, host: null };
-    await listenOnAvailablePort(server, args);
+    expect(await listenOnAvailablePort(server, args)).toBe(port);
   });
 });
 

@@ -11,7 +11,7 @@ import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig, mockFile } from '../../testHelpers/mockFs.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
-import { createTestPortFinder } from '../../testHelpers/testPorts.js';
+import { findTestPort } from '../../testHelpers/testPorts.js';
 import { startDevServer } from '../startDevServer.js';
 
 const testCosmosPlugin = {
@@ -40,7 +40,6 @@ const testServerPlugin = {
   }),
 };
 
-const findTestPort = createTestPortFinder(23000);
 const port = await findTestPort();
 
 let _stopServer: (() => Promise<unknown>) | undefined;
