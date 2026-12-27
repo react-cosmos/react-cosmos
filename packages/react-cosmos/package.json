@@ -7,7 +7,7 @@
   "type": "module",
   "main": "./index.js",
   "dependencies": {
-    "@skidding/launch-editor": "2.13.2",
+    "@skidding/launch-editor": "2.14.2",
     "chokidar": "5.0.0",
     "express": "5.2.1",
     "glob": "14.0.6",
