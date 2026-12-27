@@ -6,12 +6,14 @@ import { mockConsole } from '../../testHelpers/mockConsole.js';
 import { mockCosmosPlugins } from '../../testHelpers/mockCosmosPlugins.js';
 import { mockCosmosConfig } from '../../testHelpers/mockFs.js';
 import { mockCliArgs } from '../../testHelpers/mockYargs.js';
+import { createTestPortFinder } from '../../testHelpers/testPorts.js';
 import { viteWorkerId } from '../../testHelpers/viteUtils.js';
 import { startDevServer } from '../startDevServer.js';
 
 vi.mock('@skidding/launch-editor', () => ({ default: vi.fn() }));
 
-const port = 5000 + viteWorkerId();
+const findTestPort = createTestPortFinder(22000);
+const port = await findTestPort();
 
 const testFsPath = path.join(__dirname, '../__testFs__');
 const filePath = path.join(testFsPath, `openFile-${viteWorkerId()}.js`);
