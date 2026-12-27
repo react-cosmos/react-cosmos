@@ -7,11 +7,11 @@ import { findTestPort } from '../testHelpers/testPorts.js';
 import { listenOnAvailablePort } from './listenOnAvailablePort.js';
 import { isUnsafePort } from './unsafePorts.js';
 
-// Lets tests block ports from their own range, because the ones that browsers
-// block could be taken by another process
 vi.mock('./unsafePorts.js', { spy: true });
 
-function blockPorts(...ports: number[]) {
+// The ports that browsers block are fixed, so test runs in parallel would
+// compete for them. Mocking them lets each test use its own ports.
+function mockUnsafePorts(...ports: number[]) {
   vi.mocked(isUnsafePort).mockImplementation(port => ports.includes(port));
 }
 
@@ -172,7 +172,7 @@ it('fails when no port is available within the retry limit', async () => {
 
 it('skips ports blocked by browsers', async () => {
   const port = await occupyTestPort();
-  blockPorts(port + 1, port + 2);
+  mockUnsafePorts(port + 1, port + 2);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {
@@ -191,7 +191,7 @@ it('knows which ports are blocked by browsers', () => {
 
 it('warns about a requested port blocked by browsers', async () => {
   const port = await findTestPort();
-  blockPorts(port);
+  mockUnsafePorts(port);
   const server = createServer();
 
   await mockConsole(async ({ expectLog }) => {
