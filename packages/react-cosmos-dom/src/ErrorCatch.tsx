@@ -42,6 +42,8 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
           this.prevContext?.fixtureState
         ))
     ) {
+      // The conditions above prevent an update loop
+      // eslint-disable-next-line react/no-did-update-set-state
       this.setState({ error: null });
     }
 
