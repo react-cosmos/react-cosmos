@@ -1,5 +1,4 @@
 'use client';
-import type React from 'react';
 import { ErrorCatch } from 'react-cosmos-dom';
 
 type NextError = Error & { digest?: string };
@@ -16,18 +15,12 @@ export class NextErrorCatch extends ErrorCatch {
       info
     );
   }
-
-  // The server creates new children every time it renders the fixture. They
-  // can't be compared by value because they can contain errors and promises.
-  fixtureChanged(prevFixture: React.ReactNode) {
-    return this.props.children !== prevFixture;
-  }
 }
 
 function isNotFoundError({ digest }: NextError) {
   return (
     digest === 'NEXT_HTTP_ERROR_FALLBACK;404' ||
-    // Next.js 14 and older
+    // Next.js 15.0 and older
     digest === 'NEXT_NOT_FOUND'
   );
 }

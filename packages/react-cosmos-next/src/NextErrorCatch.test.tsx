@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import React from 'react';
 import type { FixtureState } from 'react-cosmos-core';
 import { FixtureContext } from 'react-cosmos-renderer/client';
@@ -8,17 +8,12 @@ function Throw({ error }: { error: Error }): React.ReactNode {
   throw error;
 }
 
-// React and jsdom report caught errors, which are expected here
-const onWindowError = (e: ErrorEvent) => e.preventDefault();
-
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  window.addEventListener('error', onWindowError);
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  window.removeEventListener('error', onWindowError);
 });
 
 it('recovers when the server renders the fixture again', () => {
@@ -46,8 +41,6 @@ it('recovers when the server renders the fixture again', () => {
 });
 
 it('recovers when the fixture state changes', () => {
-  let setFixtureState: (fixtureState: FixtureState) => void;
-
   function Fixture() {
     const { fixtureState } = React.useContext(FixtureContext);
     if (fixtureState.broken) throw new Error('broken');
@@ -57,28 +50,22 @@ it('recovers when the fixture state changes', () => {
   // Changes in fixture state don't create new children
   const children = <Fixture />;
 
-  function Provider() {
-    const [fixtureState, setState] = React.useState<FixtureState>({
-      broken: true,
-    });
-    setFixtureState = setState;
-    return (
-      <FixtureContext.Provider
-        value={{
-          fixtureState,
-          setFixtureState: () => {},
-          changeFixture: () => {},
-        }}
-      >
-        <NextErrorCatch options={{}}>{children}</NextErrorCatch>
-      </FixtureContext.Provider>
-    );
-  }
+  const withState = (fixtureState: FixtureState) => (
+    <FixtureContext.Provider
+      value={{
+        fixtureState,
+        setFixtureState: () => {},
+        changeFixture: () => {},
+      }}
+    >
+      <NextErrorCatch options={{}}>{children}</NextErrorCatch>
+    </FixtureContext.Provider>
+  );
 
-  render(<Provider />);
+  const { rerender } = render(withState({ broken: true }));
   expect(screen.getByText(/^broken/)).toBeInTheDocument();
 
-  act(() => setFixtureState({}));
+  rerender(withState({}));
   expect(screen.getByText('works')).toBeInTheDocument();
 });
 

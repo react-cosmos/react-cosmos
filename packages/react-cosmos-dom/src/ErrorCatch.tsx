@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DecoratorProps } from 'react-cosmos-core';
-import { areNodesEqual, isEqual } from 'react-cosmos-core';
+import { isEqual } from 'react-cosmos-core';
 import type { FixtureContextValue } from 'react-cosmos-renderer/client';
 import { FixtureContext } from 'react-cosmos-renderer/client';
 
@@ -36,7 +36,7 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
     // update
     if (
       this.state.error &&
-      (this.fixtureChanged(prevProps.children) ||
+      (this.props.children !== prevProps.children ||
         fixtureStateChanged(
           this.context.fixtureState,
           this.prevContext?.fixtureState
@@ -48,10 +48,6 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
     }
 
     this.prevContext = this.context;
-  }
-
-  fixtureChanged(prevFixture: React.ReactNode) {
-    return !areNodesEqual(this.props.children, prevFixture, true);
   }
 
   render() {
