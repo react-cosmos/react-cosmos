@@ -12,7 +12,7 @@ import { lightBlue } from '../../style/colors.js';
 type Props = {
   name: string;
   input: SelectInputFixtureState;
-  onChange: (name: string, select: SelectInputFixtureState) => unknown;
+  onChange: (select: SelectInputFixtureState) => unknown;
 };
 
 export function SelectValueInput({ name, input, onChange }: Props) {
@@ -32,7 +32,7 @@ export function SelectValueInput({ name, input, onChange }: Props) {
           height={24}
           padding={5}
           onChange={newValue =>
-            onChange(name, {
+            onChange({
               ...input,
               currentValue: newValue.value,
             })
