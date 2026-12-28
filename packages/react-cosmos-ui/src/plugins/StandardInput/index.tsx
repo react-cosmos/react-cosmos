@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React from 'react';
 import type {
   FixtureStateValues,
   InputsFixtureState,
@@ -21,32 +21,16 @@ type StandardInputSlotProps = InputSlotProps<StandardInputFixtureState>;
 plug<StandardInputSlotProps>(
   'input-standard',
   ({ pluginContext, slotProps }) => {
-    const { inputName, input, onFixtureStateChange } = slotProps;
+    const { inputName, input, onInputChange } = slotProps;
     const treeExpansionApi = useTreeExpansionStorage(pluginContext);
-
-    const values = useMemo(
-      () => ({ [inputName]: input.currentValue }),
-      [input.currentValue, inputName]
-    );
-
-    const handleValueChange = useCallback(
-      (updatedValues: FixtureStateValues) => {
-        onFixtureStateChange(fixtureState => ({
-          ...fixtureState,
-          [inputName]: {
-            ...input,
-            currentValue: updatedValues[inputName],
-          },
-        }));
-      },
-      [input, inputName, onFixtureStateChange]
-    );
 
     return (
       <ValueInputTree
         id={`input-${inputName}`}
-        values={values}
-        onValueChange={handleValueChange}
+        values={{ [inputName]: input.currentValue }}
+        onValueChange={values =>
+          onInputChange({ ...input, currentValue: values[inputName] })
+        }
         {...treeExpansionApi}
       />
     );

@@ -1,17 +1,11 @@
 import React from 'react';
-import type {
-  FixtureStateUpdater,
-  InputFixtureState,
-  InputsFixtureState,
-} from 'react-cosmos-core';
+import type { InputFixtureState } from 'react-cosmos-core';
 import { Slot } from 'react-plugin';
 
 export type InputSlotProps<T extends InputFixtureState> = {
   inputName: string;
   input: T;
-  onFixtureStateChange: (
-    updater: FixtureStateUpdater<InputsFixtureState>
-  ) => void;
+  onInputChange: (input: T) => void;
 };
 
 type Props<T extends InputFixtureState> = {
