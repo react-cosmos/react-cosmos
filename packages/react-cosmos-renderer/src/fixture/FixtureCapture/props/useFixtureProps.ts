@@ -1,6 +1,7 @@
 import React from 'react';
 import type { FixtureDecoratorId, PropsFixtureState } from 'react-cosmos-core';
 import {
+  areNodesEqual,
   DEFAULT_RENDER_KEY,
   extendWithValues,
   findPropsFixtureStateItem,
@@ -8,10 +9,15 @@ import {
   isEqual,
 } from 'react-cosmos-core';
 import { findRelevantElementPaths } from '../shared/findRelevantElementPaths.js';
-import { getChildrenPath, setElementAtPath } from '../shared/nodeTree/index.js';
+import {
+  getChildrenPath,
+  getElementAtPath,
+  setElementAtPath,
+} from '../shared/nodeTree/index.js';
 
 export function useFixtureProps(
   fixture: React.ReactNode,
+  prevFixture: React.ReactNode,
   propsFs: PropsFixtureState | undefined,
   decoratorId: FixtureDecoratorId
 ): React.ReactNode {
@@ -40,7 +46,12 @@ export function useFixtureProps(
       // stored in fixture state
       // See https://github.com/react-cosmos/react-cosmos/pull/920 for context
       const originalProps = element.props;
-      const extendedProps = extendWithValues(originalProps, fsItem.values);
+      // Fixture state is updated after rendering, so its values are outdated
+      // when the element has just changed
+      const prevElement = getElementAtPath(prevFixture, elPath);
+      const extendedProps = areNodesEqual(prevElement, element, false)
+        ? extendWithValues(originalProps, fsItem.values)
+        : originalProps;
 
       // Preserve identity between renders for indentical non-primitive props
       const cachedProps: Record<string, unknown> = {};
