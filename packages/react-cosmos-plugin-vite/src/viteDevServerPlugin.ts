@@ -1,5 +1,5 @@
 import type { CosmosConfig, DevServerPluginArgs } from 'react-cosmos';
-import { getHttpsCreds, isWildcardHost } from 'react-cosmos';
+import { getHttpsCreds, isPortInUse, isWildcardHost } from 'react-cosmos';
 import { pickRendererUrl } from 'react-cosmos-core';
 import type { InlineConfig, ViteDevServer } from 'vite';
 import { createServer } from 'vite';
@@ -80,11 +80,12 @@ async function startViteServer(
   cosmosViteConfig: CosmosViteConfig,
   rendererUrl: URL
 ): Promise<ViteDevServer> {
+  const port = getUrlPort(rendererUrl);
   const server = await createServer({
     ...getBaseViteConfig(config, cosmosViteConfig),
     server: {
       host: getViteHost(config.host),
-      port: getUrlPort(rendererUrl),
+      port,
       // The Cosmos UI is already pointing to this port, so the renderer can't
       // move to another one if the port is taken
       strictPort: true,
@@ -100,6 +101,11 @@ async function startViteServer(
   });
 
   try {
+    // strictPort only fails when Vite can't bind the port, which isn't always
+    // the case when another server holds it on a different localhost address
+    if (await isPortInUse(port, config.host)) {
+      throw new Error(`Port ${port} is already in use`);
+    }
     await server.listen();
   } catch (err) {
     await server.close();
