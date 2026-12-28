@@ -36,7 +36,7 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
     // update
     if (
       this.state.error &&
-      (fixtureChanged(this.props.children, prevProps.children) ||
+      (this.fixtureChanged(prevProps.children) ||
         fixtureStateChanged(
           this.context.fixtureState,
           this.prevContext?.fixtureState
@@ -46,6 +46,10 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
     }
 
     this.prevContext = this.context;
+  }
+
+  fixtureChanged(prevFixture: React.ReactNode) {
+    return !areNodesEqual(this.props.children, prevFixture, true);
   }
 
   render() {
@@ -63,10 +67,6 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
       </>
     );
   }
-}
-
-function fixtureChanged(f1: React.ReactNode, f2: React.ReactNode) {
-  return !areNodesEqual(f1, f2, true);
 }
 
 function fixtureStateChanged(fS1: object, fS2?: object) {

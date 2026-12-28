@@ -11,6 +11,7 @@ const jsdomTests = [
   ...testFiles('react-cosmos-renderer'),
   ...testFiles('react-cosmos-ui'),
   'packages/react-cosmos/src/getFixtures/getFixtures.test.ts',
+  'packages/react-cosmos-next/src/NextErrorCatch.test.tsx',
 ];
 const serverTests = testFiles('react-cosmos');
 const pluginTests = testFiles('react-cosmos-plugin-*');
