@@ -66,7 +66,7 @@ function InputsPanelItem({
   input,
   onInputsChange,
 }: InputsPanelItemProps) {
-  // Keeps the other inputs from rendering when one changes
+  // Lets ValueInputTree skip rendering when another input changes
   const onInputChange = React.useCallback(
     (changedInput: InputFixtureState) =>
       onInputsChange({ [inputName]: changedInput }),

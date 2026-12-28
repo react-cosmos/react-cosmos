@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import React from 'react';
-import type { FixtureState, InputsFixtureState } from 'react-cosmos-core';
+import type { FixtureState } from 'react-cosmos-core';
 import { applyFixtureStateChange, fixtureStateByName } from 'react-cosmos-core';
 import { loadPlugins, resetPlugins } from 'react-plugin';
 import { ControlPanelRowSlot } from '../../slots/ControlPanelRowSlot.js';
@@ -18,26 +18,27 @@ beforeEach(() => {
 
 afterEach(resetPlugins);
 
-function createInputs(name: string, color: string): InputsFixtureState {
+function createFsState(name: string, color: string): FixtureState {
   return {
-    name: {
-      type: 'standard',
-      defaultValue: { type: 'primitive', data: 'foo' },
-      currentValue: { type: 'primitive', data: name },
-    },
-    color: {
-      type: 'select',
-      options: ['red', 'blue'],
-      defaultValue: 'red',
-      currentValue: color,
+    inputs: {
+      name: {
+        type: 'standard',
+        defaultValue: { type: 'primitive', data: 'foo' },
+        currentValue: { type: 'primitive', data: name },
+      },
+      color: {
+        type: 'select',
+        options: ['red', 'blue'],
+        defaultValue: 'red',
+        currentValue: color,
+      },
     },
   };
 }
 
-function loadTestPlugins(inputs: InputsFixtureState) {
-  const fixtureState: FixtureState = { inputs };
+function loadTestPlugins(fixtureState: FixtureState) {
   loadPlugins();
-  render(
+  return render(
     <ControlPanelRowSlot
       slotProps={{
         fixtureId: { path: 'foo.js' },
@@ -52,26 +53,25 @@ function loadTestPlugins(inputs: InputsFixtureState) {
       plugOrder={[]}
     />
   );
-  return fixtureState;
 }
 
 it('only changes the edited input', () => {
-  const fixtureState = loadTestPlugins(createInputs('foo', 'red'));
+  const fixtureState = createFsState('foo', 'red');
+  const { getByLabelText } = loadTestPlugins(fixtureState);
 
-  fireEvent.change(screen.getByLabelText('name'), { target: { value: 'bar' } });
-  expect(fixtureState.inputs).toEqual(createInputs('bar', 'red'));
+  fireEvent.change(getByLabelText('name'), { target: { value: 'bar' } });
+  expect(fixtureState).toEqual(createFsState('bar', 'red'));
 
   // The panel hasn't rendered again, so this also checks that the previous
   // change isn't lost
-  fireEvent.change(screen.getByLabelText('color'), {
-    target: { value: 'blue' },
-  });
-  expect(fixtureState.inputs).toEqual(createInputs('bar', 'blue'));
+  fireEvent.change(getByLabelText('color'), { target: { value: 'blue' } });
+  expect(fixtureState).toEqual(createFsState('bar', 'blue'));
 });
 
 it('resets all inputs', () => {
-  const fixtureState = loadTestPlugins(createInputs('bar', 'blue'));
+  const fixtureState = createFsState('bar', 'blue');
+  const { getByTitle } = loadTestPlugins(fixtureState);
 
-  fireEvent.click(screen.getByTitle('Reset to default values'));
-  expect(fixtureState.inputs).toEqual(createInputs('foo', 'red'));
+  fireEvent.click(getByTitle('Reset to default values'));
+  expect(fixtureState).toEqual(createFsState('foo', 'red'));
 });
