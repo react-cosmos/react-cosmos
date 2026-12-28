@@ -22,7 +22,11 @@ afterEach(async () => {
 
 // A minimal Vite project with a fixture that can be told apart from the
 // fixtures of other projects
-async function createProject(marker: string, viteServerOptions = '') {
+async function createProject(
+  marker: string,
+  viteServerOptions = '',
+  vitePlugins = ''
+) {
   const rootDir = path.join(
     testFsDir,
     `devServer-${workerId}-${++projectCount}`
@@ -45,6 +49,7 @@ async function createProject(marker: string, viteServerOptions = '') {
         cacheDir: './.vite',
         logLevel: 'silent',
         optimizeDeps: { noDiscovery: true },
+        plugins: [${vitePlugins}],
         // Vite restarts when its config file changes, and it sometimes takes
         // the creation of this file for a change when watching files
         server: {
@@ -211,6 +216,34 @@ async function expectOpenInEditorGuard(baseUrl: string) {
   expect(await res.text()).toContain('required query param "file" is missing');
 }
 
+// A server that the Vite config proxies sockets to
+async function startSocketBackend() {
+  const backend = new WebSocketServer({ port: 0 });
+  cleanups.push(() => new Promise(resolve => backend.close(resolve)));
+  backend.on('connection', socket => socket.send('backend'));
+  await new Promise(resolve => backend.once('listening', resolve));
+  return (backend.address() as net.AddressInfo).port;
+}
+
+function socketProxy(backendPort: number) {
+  return `proxy: {
+    '/socket': { target: 'ws://localhost:${backendPort}', ws: true },
+  }`;
+}
+
+// Returns the first message received over a socket
+async function readSocketMessage(port: number, socketPath: string) {
+  const socket = new WebSocket(`ws://localhost:${port}${socketPath}`);
+  try {
+    return await new Promise((resolve, reject) => {
+      socket.once('message', msg => resolve(msg.toString()));
+      socket.once('error', reject);
+    });
+  } finally {
+    socket.terminate();
+  }
+}
+
 async function findFreePort() {
   const server = http.createServer();
   await new Promise<void>(resolve => server.listen(0, resolve));
@@ -358,30 +391,38 @@ describe('renderer served by the Cosmos server', () => {
   });
 
   it('proxies sockets from the Vite config through the Cosmos server', async () => {
-    const backend = new WebSocketServer({ port: 0 });
-    cleanups.push(() => new Promise(resolve => backend.close(resolve)));
-    backend.on('connection', socket => socket.send('backend'));
-    await new Promise(resolve => backend.once('listening', resolve));
-    const backendPort = (backend.address() as net.AddressInfo).port;
-
-    const rootDir = await createProject(
-      'one',
-      `proxy: {
-        '/socket': { target: 'ws://localhost:${backendPort}', ws: true },
-      }`
-    );
+    const backendPort = await startSocketBackend();
+    const rootDir = await createProject('one', socketProxy(backendPort));
     const { port } = await startCosmosServer(rootDir);
 
-    const socket = new WebSocket(`ws://localhost:${port}/socket`);
-    try {
-      const message = await new Promise((resolve, reject) => {
-        socket.once('message', msg => resolve(msg.toString()));
-        socket.once('error', reject);
-      });
-      expect(message).toBe('backend');
-    } finally {
-      socket.terminate();
-    }
+    expect(await readSocketMessage(port, '/socket')).toBe('backend');
+  });
+
+  it('proxies sockets from the Vite config after Vite restarts', async () => {
+    const backendPort = await startSocketBackend();
+    const rootDir = await createProject(
+      'one',
+      socketProxy(backendPort),
+      // Lets the test restart Vite, which Vite does by itself when its config
+      // file changes
+      `{
+        name: 'test-restart',
+        configureServer(server) {
+          globalThis.restartTestVite ??= () => server.restart();
+        },
+      }`
+    );
+    const { port, httpServer } = await startCosmosServer(rootDir);
+    const upgradeListeners = httpServer.listenerCount('upgrade');
+
+    const testGlobal = globalThis as { restartTestVite?: () => Promise<void> };
+    cleanups.push(async () => delete testGlobal.restartTestVite);
+    await testGlobal.restartTestVite!();
+
+    // A listener left over from before the restart would also answer proxied
+    // sockets, and break them
+    expect(httpServer.listenerCount('upgrade')).toBe(upgradeListeners);
+    expect(await readSocketMessage(port, '/socket')).toBe('backend');
   });
 
   it('only opens files in the code editor for pages on the same origin', async () => {

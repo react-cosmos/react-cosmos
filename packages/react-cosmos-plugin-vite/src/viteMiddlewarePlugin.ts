@@ -9,6 +9,9 @@ type Args = {
   // The path the renderer is served from on the Cosmos server
   rendererPath: string;
   httpServer: http.Server;
+  // Called every time Vite creates its server, which it does again when it
+  // restarts (eg. when the Vite config changes)
+  onServerCreate: () => void;
 };
 
 // What Vite needs to serve the renderer as a middleware of the Cosmos server,
@@ -17,6 +20,7 @@ export function viteMiddlewarePlugin({
   rootDir,
   rendererPath,
   httpServer,
+  onServerCreate,
 }: Args): Plugin {
   return {
     name: 'react-cosmos-vite-middleware',
@@ -45,6 +49,8 @@ export function viteMiddlewarePlugin({
     },
 
     configureServer(server) {
+      onServerCreate();
+
       // Returning a function adds the middleware after Vite's own, which is
       // where Vite serves index.html when it runs its own server
       return () => {

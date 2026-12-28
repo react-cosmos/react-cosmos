@@ -7,6 +7,7 @@ import type { CosmosViteConfig } from './createCosmosViteConfig.js';
 import { createCosmosViteConfig } from './createCosmosViteConfig.js';
 import { openInEditorGuardPlugin } from './openInEditorGuardPlugin.js';
 import { reactCosmosViteRollupPlugin } from './reactCosmosViteRollupPlugin.js';
+import { trackUpgradeListeners } from './trackUpgradeListeners.js';
 import { viteMiddlewarePlugin } from './viteMiddlewarePlugin.js';
 
 export async function viteDevServerPlugin(args: DevServerPluginArgs) {
@@ -38,6 +39,7 @@ async function attachViteServer(
   rendererUrl: string
 ): Promise<ViteDevServer> {
   const rendererPath = new URL(rendererUrl, 'http://localhost').pathname;
+  const trackedServer = trackUpgradeListeners(httpServer);
 
   const serverPromise = createServer({
     ...getBaseViteConfig(config, cosmosViteConfig),
@@ -45,7 +47,7 @@ async function attachViteServer(
     // HTML and the modules it loads, and passes on any other request.
     appType: 'custom',
     server: {
-      middlewareMode: { server: httpServer },
+      middlewareMode: { server: trackedServer.server },
       // Vite doesn't listen on this port in middleware mode, but its client
       // uses it to reach the server when the regular socket connection fails
       port: config.port,
@@ -57,6 +59,7 @@ async function attachViteServer(
         rootDir: config.rootDir,
         rendererPath,
         httpServer,
+        onServerCreate: trackedServer.removeListeners,
       }),
     ],
   });
