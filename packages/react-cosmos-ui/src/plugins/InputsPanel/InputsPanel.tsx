@@ -43,18 +43,36 @@ export function InputsPanel({
       </SidePanelHeader>
       <SidePanelBody>
         {Object.keys(inputs).map(inputName => (
-          <InputSlot
+          <InputsPanelItem
             key={inputName}
-            slotProps={{
-              inputName,
-              input: inputs[inputName],
-              onInputChange: input => onInputsChange({ [inputName]: input }),
-            }}
+            inputName={inputName}
+            input={inputs[inputName]}
+            onInputsChange={onInputsChange}
           />
         ))}
       </SidePanelBody>
     </SidePanelContainer>
   );
+}
+
+type InputsPanelItemProps = {
+  inputName: string;
+  input: InputFixtureState;
+  onInputsChange: (changedInputs: InputsFixtureState) => void;
+};
+
+function InputsPanelItem({
+  inputName,
+  input,
+  onInputsChange,
+}: InputsPanelItemProps) {
+  // Keeps the other inputs from rendering when one changes
+  const onInputChange = React.useCallback(
+    (changedInput: InputFixtureState) =>
+      onInputsChange({ [inputName]: changedInput }),
+    [inputName, onInputsChange]
+  );
+  return <InputSlot slotProps={{ inputName, input, onInputChange }} />;
 }
 
 function areInputsUnchanged(inputs: InputsFixtureState) {

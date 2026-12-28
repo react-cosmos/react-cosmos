@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import type { InputsFixtureState } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { ControlPanelRowSlotProps } from '../../slots/ControlPanelRowSlot.js';
@@ -20,17 +20,20 @@ namedPlug<ControlPanelRowSlotProps>(
     const { getFixtureState, setFixtureState } = slotProps;
 
     const fixtureState = getFixtureState<InputsFixtureState>('inputs');
+    const onInputsChange = useCallback(
+      (changedInputs: InputsFixtureState) =>
+        setFixtureState<InputsFixtureState>('inputs', prevInputs => ({
+          ...prevInputs,
+          ...changedInputs,
+        })),
+      [setFixtureState]
+    );
 
     return (
       <InputsPanel
         fixtureState={fixtureState}
         actionOrder={actionOrder}
-        onInputsChange={changedInputs =>
-          setFixtureState<InputsFixtureState>('inputs', prevInputs => ({
-            ...prevInputs,
-            ...changedInputs,
-          }))
-        }
+        onInputsChange={onInputsChange}
       />
     );
   }
