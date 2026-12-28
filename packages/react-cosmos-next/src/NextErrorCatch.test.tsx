@@ -82,7 +82,21 @@ it('recovers when the fixture state changes', () => {
   expect(screen.getByText('works')).toBeInTheDocument();
 });
 
-it('leaves Next.js errors to Next.js', () => {
+it.each(['NEXT_HTTP_ERROR_FALLBACK;404', 'NEXT_NOT_FOUND'])(
+  'shows when the fixture is not found (%s)',
+  digest => {
+    render(
+      <NextErrorCatch options={{}}>
+        <Throw error={Object.assign(new Error(digest), { digest })} />
+      </NextErrorCatch>
+    );
+    expect(
+      screen.getByText(/^Fixture called notFound\(\)/)
+    ).toBeInTheDocument();
+  }
+);
+
+it('leaves redirects to Next.js', () => {
   const error = Object.assign(new Error('redirect'), {
     digest: 'NEXT_REDIRECT;replace;/login;307;',
   });
