@@ -3,6 +3,7 @@ import React from 'react';
 import type {
   FixtureId,
   FixtureList,
+  FixtureParamValues,
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
@@ -15,11 +16,20 @@ type Props = {
   rendererConnect: RendererConnect;
   locked: boolean;
   selectedFixture: SelectedFixture | null;
-  selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
+  selectFixture(
+    fixtureId: FixtureId,
+    initialFixtureState: FixtureState,
+    fixtureParams?: FixtureParamValues
+  ): void;
+  // Only supported by renderers that render fixtures on the server
+  setFixtureParams?(fixtureParams: FixtureParamValues): void;
   unselectFixture(): void;
   reloadRenderer(): void;
 };
+const noop = () => {};
+
 export function RendererProvider(props: Props) {
+  const { setFixtureParams = noop } = props;
   const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
 
   const value = React.useMemo(() => {
@@ -29,6 +39,7 @@ export function RendererProvider(props: Props) {
       locked: props.locked,
       selectedFixture: props.selectedFixture,
       selectFixture: props.selectFixture,
+      setFixtureParams,
       unselectFixture: props.unselectFixture,
       reloadRenderer: props.reloadRenderer,
       lazyItems,
@@ -43,6 +54,7 @@ export function RendererProvider(props: Props) {
     props.selectFixture,
     props.selectedFixture,
     props.unselectFixture,
+    setFixtureParams,
   ]);
 
   return (

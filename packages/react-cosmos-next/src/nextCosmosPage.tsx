@@ -23,6 +23,7 @@ export function nextCosmosPage(args: {
         moduleWrappers={args.moduleWrappers}
         params={await props.params}
         searchParams={searchParams}
+        paramsEnabled={args.readSearchParams === true}
       />
     );
   };

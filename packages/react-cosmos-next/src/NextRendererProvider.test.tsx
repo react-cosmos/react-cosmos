@@ -1,0 +1,143 @@
+import { act, render } from '@testing-library/react';
+import React from 'react';
+import type { FixtureId } from 'react-cosmos-core';
+import { encodeRendererUrlFixture } from 'react-cosmos-core';
+import { RendererContext } from 'react-cosmos-renderer/client';
+import { NextRendererProvider } from './NextRendererProvider.js';
+
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+
+const fixtureId: FixtureId = { path: 'one.js' };
+const fixturePath = `/cosmos/${encodeRendererUrlFixture(fixtureId)}`;
+
+let renderer: React.ContextType<typeof RendererContext>;
+
+function ContextReader() {
+  renderer = React.useContext(RendererContext);
+  return null;
+}
+
+function getElement() {
+  return (
+    <NextRendererProvider
+      rendererConfig={{
+        rendererUrl: `${window.location.origin}/cosmos/<fixture>`,
+        webSocketUrl: null,
+      }}
+      selectedFixture={{ fixtureId, initialFixtureState: {}, renderKey: 0 }}
+    >
+      <ContextReader />
+    </NextRendererProvider>
+  );
+}
+
+function load(query = '') {
+  window.history.replaceState({}, '', fixturePath + query);
+  const { rerender } = render(getElement());
+
+  // Next.js only updates the URL after the server responds
+  const finishNavigation = () => {
+    window.history.replaceState({}, '', router.replace.mock.lastCall![0]);
+    rerender(getElement());
+  };
+  return { finishNavigation };
+}
+
+function setYear(year?: number) {
+  act(() => renderer.setFixtureParams(year ? { year } : {}));
+}
+
+function getRequestedUrls() {
+  return router.replace.mock.calls.map(([href]) => {
+    const { pathname, searchParams } = new URL(href, window.location.origin);
+    return { pathname, query: Object.fromEntries(searchParams) };
+  });
+}
+
+const withYear = (year: number) => ({
+  pathname: fixturePath,
+  query: { fixtureParams: JSON.stringify({ year }) },
+});
+const withoutParams = { pathname: fixturePath, query: {} };
+
+afterEach(() => {
+  router.replace.mockReset();
+  window.history.replaceState({}, '', '/');
+});
+
+it('puts fixture params in the query string', () => {
+  load();
+  setYear(2025);
+  expect(getRequestedUrls()).toEqual([withYear(2025)]);
+});
+
+it('keeps other query params', () => {
+  load('?locked=true&custom=1');
+  setYear(2025);
+  expect(getRequestedUrls()[0].query).toEqual({
+    locked: 'true',
+    custom: '1',
+    fixtureParams: '{"year":2025}',
+  });
+});
+
+it('removes fixture params when all values are default', () => {
+  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  setYear();
+  expect(getRequestedUrls()).toEqual([withoutParams]);
+});
+
+it('ignores values that are already in the URL', () => {
+  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  setYear(2025);
+  expect(router.replace).not.toHaveBeenCalled();
+});
+
+it('ignores values that were already requested', () => {
+  load();
+  setYear(2025);
+  setYear(2025);
+  expect(router.replace).toHaveBeenCalledTimes(1);
+});
+
+it('returns to the values in the URL while other values are loading', () => {
+  load();
+  setYear(2025);
+  setYear();
+  expect(getRequestedUrls()).toEqual([withYear(2025), withoutParams]);
+});
+
+it('compares values with the URL again after loading', () => {
+  const { finishNavigation } = load();
+  setYear(2025);
+  finishNavigation();
+  setYear(2025);
+  expect(router.replace).toHaveBeenCalledTimes(1);
+  setYear();
+  expect(getRequestedUrls()).toEqual([withYear(2025), withoutParams]);
+});
+
+it('includes fixture params when selecting a fixture', () => {
+  load();
+  const nextId = { path: 'two.js' };
+  act(() => renderer.selectFixture(nextId, {}, { year: 2025 }));
+  expect(getRequestedUrls()).toEqual([
+    {
+      pathname: `/cosmos/${encodeRendererUrlFixture(nextId)}`,
+      query: { fixtureParams: '{"year":2025}' },
+    },
+  ]);
+});
+
+it('removes fixture params when unselecting the fixture', () => {
+  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  act(() => renderer.unselectFixture());
+  expect(getRequestedUrls()).toEqual([
+    { pathname: '/cosmos/index', query: {} },
+  ]);
+});

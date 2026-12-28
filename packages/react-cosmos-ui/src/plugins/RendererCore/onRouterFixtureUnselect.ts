@@ -3,7 +3,11 @@ import { postUnselectFixtureRequest } from './shared/postRequest.js';
 
 export function onRouterFixtureUnselect(context: RendererCoreContext) {
   context.setState(
-    prevState => ({ ...prevState, fixtureState: {} }),
+    prevState => ({
+      ...prevState,
+      fixtureState: {},
+      fixtureParams: {},
+    }),
     () => {
       const { connectedRendererIds } = context.getState();
       connectedRendererIds.forEach(rendererId => {

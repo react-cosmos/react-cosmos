@@ -25,6 +25,7 @@ namedPlug<RendererActionSlotProps>(
       if (rendererUrl) {
         const fixtureUrl = createWebRendererUrl(rendererUrl, {
           fixtureId,
+          fixtureParams: rendererCore.getFixtureParamValues(),
           locked: true,
         });
         // noopener is required to prevent reuse of sessionStorage from the
@@ -33,7 +34,7 @@ namedPlug<RendererActionSlotProps>(
         // https://stackoverflow.com/a/73821739
         window.open(fixtureUrl, '_blank', 'noopener=true');
       }
-    }, [fixtureId, rendererUrl]);
+    }, [fixtureId, rendererCore, rendererUrl]);
 
     React.useEffect(() => {
       return core.registerCommands({ goFullScreen: onSelect });

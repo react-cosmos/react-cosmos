@@ -5,6 +5,7 @@ import type { RouterSpec } from '../../Router/spec.js';
 import type { RendererCoreContext, State } from '../shared/index.js';
 import {
   postSelectFixtureRequest,
+  postSetFixtureParamsRequest,
   postSetFixtureStateRequest,
 } from '../shared/postRequest.js';
 
@@ -47,6 +48,15 @@ export function receiveRendererReadyResponse(
         fixtureState
       );
     } else if (rendererFixtureId) {
+      const fixtureParamValues = router.getFixtureParams();
+      if (Object.keys(fixtureParamValues).length > 0) {
+        postSetFixtureParamsRequest(
+          context,
+          rendererId,
+          rendererFixtureId,
+          fixtureParamValues
+        );
+      }
       if (Object.keys(globalFixtureState).length > 0) {
         postSetFixtureStateRequest(
           context,

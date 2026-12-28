@@ -1,11 +1,26 @@
 import type { ComponentType, ReactNode } from 'react';
 import React, { isValidElement } from 'react';
 import type { ReactFixture } from 'react-cosmos-core';
+import type { FixtureParamsCollector } from '../fixtureParams/createFixtureParams.js';
+import { ParamsFixture } from '../fixtureParams/ParamsFixture.js';
 
 export function createFixtureNode(
   fixture: ReactFixture,
-  fixtureProps?: Record<string, unknown>
+  fixtureProps?: Record<string, unknown>,
+  paramsCollector?: FixtureParamsCollector
 ): React.ReactNode {
+  if (paramsCollector) {
+    if (typeof fixture === 'function' && !isClientReference(fixture))
+      return (
+        <ParamsFixture
+          Component={fixture}
+          fixtureProps={fixtureProps}
+          collector={paramsCollector}
+        />
+      );
+    paramsCollector.report();
+  }
+
   // Warning: In a React Server Components setup this function is called on the
   // server. When a fixture module uses the 'use client' directive, the fixture
   // export will be a Promise wrapper (imbued with magical properties methinks).
@@ -16,6 +31,15 @@ export function createFixtureNode(
     fixture
   ) : (
     <FixtureElement Component={fixture} fixtureProps={fixtureProps} />
+  );
+}
+
+// Functions can't be passed from the server to Client fixtures, which can use
+// fixture inputs instead of params
+function isClientReference(fixture: {}) {
+  return (
+    '$$typeof' in fixture &&
+    fixture.$$typeof === Symbol.for('react.client.reference')
   );
 }
 

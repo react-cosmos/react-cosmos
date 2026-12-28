@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import type { FixtureList } from 'react-cosmos-core';
+import { isEqual } from 'react-cosmos-core';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
 
 type Props = {
@@ -14,6 +15,7 @@ export function RendererSync({ children, fixtures }: Props) {
     locked,
     selectedFixture,
     selectFixture,
+    setFixtureParams,
     unselectFixture,
     reloadRenderer,
     lazyItems,
@@ -81,8 +83,8 @@ export function RendererSync({ children, fixtures }: Props) {
           msg.type === 'selectFixture' &&
           msg.payload.rendererId === rendererId
         ) {
-          const { fixtureId, fixtureState } = msg.payload;
-          selectFixture(fixtureId, fixtureState);
+          const { fixtureId, fixtureState, fixtureParams } = msg.payload;
+          selectFixture(fixtureId, fixtureState, fixtureParams);
         } else if (
           !locked &&
           msg.type === 'unselectFixture' &&
@@ -92,6 +94,20 @@ export function RendererSync({ children, fixtures }: Props) {
         }
       }),
     [locked, rendererConnect, rendererId, selectFixture, unselectFixture]
+  );
+
+  React.useEffect(
+    () =>
+      rendererConnect.onMessage(msg => {
+        if (
+          msg.type === 'setFixtureParams' &&
+          msg.payload.rendererId === rendererId &&
+          isEqual(msg.payload.fixtureId, selectedFixtureId)
+        ) {
+          setFixtureParams(msg.payload.fixtureParams);
+        }
+      }),
+    [rendererConnect, rendererId, selectedFixtureId, setFixtureParams]
   );
 
   return children;

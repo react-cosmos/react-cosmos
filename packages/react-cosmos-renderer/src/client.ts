@@ -8,6 +8,7 @@ export * from './fixture/useFixtureSelect/useFixtureSelect.js';
 export * from './fixture/useFixtureSelect/useSelect.js';
 export * from './fixture/useFixtureState.js';
 export * from './fixture/Viewport.js';
+export * from './fixtureParams/useUpdateFixtureParams.js';
 export * from './fixtureLoaders/ClientFixtureLoader.js';
 export * from './rendererConnect/RendererContext.js';
 export * from './rendererConnect/RendererProvider.js';

@@ -1,0 +1,262 @@
+import { waitFor } from '@testing-library/dom';
+import type {
+  FixtureId,
+  FixtureParamsState,
+  FixtureParamValues,
+} from 'react-cosmos-core';
+import { loadPlugins, resetPlugins } from 'react-plugin';
+import {
+  getRendererCoreMethods,
+  getRouterMethods,
+  mockCore,
+  mockNotifications,
+  onRendererCore,
+} from '../../../testHelpers/pluginMocks.js';
+import {
+  getUrlParams,
+  popUrlParams,
+  pushUrlParams,
+  resetUrlParams,
+} from '../../../testHelpers/urlParams.js';
+import { register as registerRouter } from '../../Router/index.js';
+import { register } from '../index.js';
+import { mockRendererReady } from '../testHelpers/index.js';
+
+beforeEach(() => {
+  register();
+  registerRouter();
+});
+
+afterEach(() => {
+  resetPlugins();
+  resetUrlParams();
+});
+
+const fixtureId: FixtureId = { path: 'ein.js' };
+
+function select(options: string[], currentValue = options[0]) {
+  return {
+    type: 'select' as const,
+    options,
+    defaultValue: options[0],
+    currentValue,
+  };
+}
+
+const currency = select(['EUR', 'USD']);
+
+function mockParams(
+  fixtureParams: FixtureParamsState,
+  rendererId = 'primary',
+  id = fixtureId
+) {
+  getRendererCoreMethods().receiveResponse({
+    type: 'fixtureParamsChange',
+    payload: { rendererId, fixtureId: id, fixtureParams },
+  });
+}
+
+function setCurrency(value: string) {
+  getRendererCoreMethods().setFixtureParams(prev => ({
+    ...prev,
+    currency: { ...currency, currentValue: value },
+  }));
+}
+
+function load(fixtureParams?: FixtureParamValues) {
+  pushUrlParams({
+    fixture: JSON.stringify(fixtureId),
+    ...(fixtureParams && { fixtureParams: JSON.stringify(fixtureParams) }),
+  });
+  mockCore();
+  mockNotifications();
+  const { request } = onRendererCore();
+  loadPlugins();
+  mockRendererReady('primary', fixtureId);
+  mockRendererReady('secondary', fixtureId);
+  return request;
+}
+
+const getParams = () => getRendererCoreMethods().getFixtureParams();
+
+it('posts changed values to all renderers', async () => {
+  const request = load();
+  mockParams({ currency });
+  await waitFor(() => expect(getParams()).toEqual({ currency }));
+
+  setCurrency('USD');
+  await waitFor(() =>
+    expect(getParams()).toEqual({ currency: select(['EUR', 'USD'], 'USD') })
+  );
+  for (const rendererId of ['primary', 'secondary'])
+    await waitFor(() =>
+      expect(request).toBeCalledWith(expect.any(Object), {
+        type: 'setFixtureParams',
+        payload: { rendererId, fixtureId, fixtureParams: { currency: 'USD' } },
+      })
+    );
+});
+
+it('keeps values for params that support them', async () => {
+  load();
+  mockParams({ currency });
+  await waitFor(() => expect(getParams()).toEqual({ currency }));
+  setCurrency('USD');
+
+  const other = select(['RON', 'GBP']);
+  mockParams({ currency: other });
+  await waitFor(() => expect(getParams()).toEqual({ currency: other }));
+
+  mockParams({ currency });
+  await waitFor(() =>
+    expect(getParams()).toEqual({ currency: select(['EUR', 'USD'], 'USD') })
+  );
+});
+
+it('forgets values reset to their default', async () => {
+  load();
+  mockParams({ currency });
+  await waitFor(() => expect(getParams()).toEqual({ currency }));
+  setCurrency('USD');
+  const values = () => getRendererCoreMethods().getFixtureParamValues();
+  await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
+  setCurrency('EUR');
+  await waitFor(() => expect(values()).toEqual({}));
+});
+
+it('ignores other renderers and fixtures', async () => {
+  load();
+  mockParams({ a: currency }, 'secondary');
+  mockParams({ b: currency }, 'primary', { path: 'zwei.js' });
+  mockParams({ c: currency });
+  await waitFor(() => expect(getParams()).toEqual({ c: currency }));
+});
+
+it('only carries over shared values', async () => {
+  load();
+  const shared = { ...currency, shared: true };
+  mockParams({ currency: shared, other: currency });
+  await waitFor(() => expect(getParams()).toHaveProperty('other'));
+  getRendererCoreMethods().setFixtureParams(prev => ({
+    ...prev,
+    currency: { ...shared, currentValue: 'USD' },
+    other: { ...currency, currentValue: 'USD' },
+  }));
+  const values = () => getRendererCoreMethods().getFixtureParamValues();
+  await waitFor(() =>
+    expect(values()).toEqual({ currency: 'USD', other: 'USD' })
+  );
+
+  getRouterMethods().selectFixture({ path: 'zwei.js' });
+  await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
+});
+
+it('applies updates requested by fixtures', async () => {
+  load();
+  mockParams({ currency });
+  await waitFor(() => expect(getParams()).toEqual({ currency }));
+  const update = (fixtureParams: FixtureParamValues) =>
+    getRendererCoreMethods().receiveResponse({
+      type: 'updateFixtureParams',
+      payload: { rendererId: 'secondary', fixtureId, fixtureParams },
+    });
+  const values = () => getRendererCoreMethods().getFixtureParamValues();
+
+  update({ currency: 'USD', unknown: 'x' });
+  await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
+  update({ currency: 'EUR' });
+  await waitFor(() => expect(values()).toEqual({}));
+});
+
+it('resets declared params when reselecting the fixture', async () => {
+  const request = load();
+  const shared = { ...currency, shared: true };
+  const values = () => getRendererCoreMethods().getFixtureParamValues();
+  const setAll = () =>
+    getRendererCoreMethods().setFixtureParams((prev = {}) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([name, param]) => [
+          name,
+          { ...param, currentValue: 'USD' } as typeof param,
+        ])
+      )
+    );
+
+  mockParams({ elsewhere: shared });
+  await waitFor(() => expect(getParams()).toHaveProperty('elsewhere'));
+  setAll();
+  mockParams({ currency: shared, other: currency });
+  await waitFor(() => expect(getParams()).toHaveProperty('other'));
+  setAll();
+  await waitFor(() => expect(Object.keys(values())).toHaveLength(3));
+
+  getRouterMethods().selectFixture(fixtureId);
+  await waitFor(() => expect(values()).toEqual({}));
+  expect(getUrlParams()).toEqual({ fixture: JSON.stringify(fixtureId) });
+  expect(request).toHaveBeenLastCalledWith(
+    expect.any(Object),
+    expect.objectContaining({ type: 'selectFixture' })
+  );
+
+  getRouterMethods().selectFixture({ path: 'zwei.js' });
+  await waitFor(() => expect(values()).toEqual({ elsewhere: 'USD' }));
+});
+
+it('stores values in the URL without adding history entries', async () => {
+  load();
+  mockParams({ currency });
+  await waitFor(() => expect(getParams()).toEqual({ currency }));
+  const { length } = history;
+  setCurrency('USD');
+  await waitFor(() =>
+    expect(getUrlParams()).toEqual({
+      fixture: JSON.stringify(fixtureId),
+      fixtureParams: JSON.stringify({ currency: 'USD' }),
+    })
+  );
+  expect(history).toHaveLength(length);
+});
+
+it('restores and shares values from the URL', async () => {
+  const request = load({ currency: 'USD' });
+  await waitFor(() =>
+    expect(request).toBeCalledWith(expect.any(Object), {
+      type: 'setFixtureParams',
+      payload: {
+        rendererId: 'primary',
+        fixtureId,
+        fixtureParams: { currency: 'USD' },
+      },
+    })
+  );
+  mockParams({ currency: { ...currency, shared: true } });
+  await waitFor(() =>
+    expect(getParams().currency).toHaveProperty('currentValue', 'USD')
+  );
+  getRouterMethods().selectFixture({ path: 'zwei.js' });
+  await waitFor(() =>
+    expect(getUrlParams()).toEqual({
+      fixture: JSON.stringify({ path: 'zwei.js' }),
+      fixtureParams: JSON.stringify({ currency: 'USD' }),
+    })
+  );
+});
+
+it('posts values when navigating through the browser history', async () => {
+  const request = load();
+  popUrlParams({
+    fixture: JSON.stringify(fixtureId),
+    fixtureParams: JSON.stringify({ currency: 'USD' }),
+  });
+  await waitFor(() =>
+    expect(request).toHaveBeenLastCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        type: 'setFixtureParams',
+        payload: expect.objectContaining({
+          fixtureParams: { currency: 'USD' },
+        }),
+      })
+    )
+  );
+});

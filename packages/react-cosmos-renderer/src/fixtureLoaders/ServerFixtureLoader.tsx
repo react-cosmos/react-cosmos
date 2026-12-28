@@ -2,7 +2,11 @@
 /// <reference types="react/experimental" />
 
 import React, { Suspense } from 'react';
-import type { ReactDecorator, UserModuleWrappers } from 'react-cosmos-core';
+import type {
+  FixtureParamValues,
+  ReactDecorator,
+  UserModuleWrappers,
+} from 'react-cosmos-core';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { AsyncModuleLoader } from '../moduleLoaders/AsyncModuleLoader.js';
 import { defaultRenderMessage } from './defaultRenderMessage.js';
@@ -25,6 +29,9 @@ type Props = {
   renderMessage?: (msg: string) => React.ReactNode;
   selectedFixture: SelectedFixture | null;
   fixtureProps?: Record<string, unknown>;
+  fixtureParams?: FixtureParamValues;
+  // False in static exports, where fixtures can't be rendered again
+  fixtureParamsEditable?: boolean;
 };
 export function ServerFixtureLoader({
   moduleWrappers,
@@ -32,6 +39,8 @@ export function ServerFixtureLoader({
   renderMessage = defaultRenderMessage,
   selectedFixture,
   fixtureProps,
+  fixtureParams,
+  fixtureParamsEditable,
 }: Props) {
   return (
     <FixtureLoaderConnect
@@ -51,6 +60,8 @@ export function ServerFixtureLoader({
                 {...selected}
                 globalDecorators={globalDecorators}
                 fixtureProps={fixtureProps}
+                fixtureParams={fixtureParams}
+                fixtureParamsEditable={fixtureParamsEditable}
                 lazy={moduleWrappers.lazy}
                 renderMessage={renderMessage}
               />

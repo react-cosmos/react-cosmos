@@ -1,7 +1,12 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
-import type { FixtureId, RendererConfig } from 'react-cosmos-core';
+import type {
+  FixtureId,
+  FixtureParamValues,
+  FixtureState,
+  RendererConfig,
+} from 'react-cosmos-core';
 import { createWebRendererUrl } from 'react-cosmos-core';
 import {
   GlobalErrorHandler,
@@ -29,17 +34,54 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
+  // The URL is only updated after the server responds. Until then, new values
+  // have to be compared with the requested ones.
+  const pendingQueryRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (searchParams.toString() === pendingQueryRef.current)
+      pendingQueryRef.current = null;
+  }, [searchParams]);
+
   const selectFixture = React.useCallback(
-    (fixtureId: FixtureId) => {
+    (
+      fixtureId: FixtureId,
+      _: FixtureState,
+      fixtureParams?: FixtureParamValues
+    ) => {
       if (rendererUrl) {
+        pendingQueryRef.current = null;
         router.replace(
           trimHtmlExtension(
-            createWebRendererUrl(rendererUrl, { fixtureId, detached })
+            createWebRendererUrl(rendererUrl, {
+              fixtureId,
+              fixtureParams,
+              detached,
+            })
           )
         );
       }
     },
     [detached, rendererUrl, router]
+  );
+
+  // Only the query string changes, which makes Next.js render the fixture on the
+  // server without losing the client state of the current page
+  const setFixtureParams = React.useCallback(
+    (fixtureParams: FixtureParamValues) => {
+      const params = new URLSearchParams(window.location.search);
+      const currentQuery = pendingQueryRef.current ?? params.toString();
+
+      params.delete('fixtureParams');
+      if (Object.keys(fixtureParams).length > 0)
+        params.set('fixtureParams', JSON.stringify(fixtureParams));
+
+      const query = params.toString();
+      if (query !== currentQuery) {
+        pendingQueryRef.current = query;
+        router.replace(`${window.location.pathname}?${query}`);
+      }
+    },
+    [router]
   );
 
   const unselectFixture = React.useCallback(() => {
@@ -63,6 +105,7 @@ export function NextRendererProvider({
       locked={locked}
       selectedFixture={selectedFixture}
       selectFixture={selectFixture}
+      setFixtureParams={setFixtureParams}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >

@@ -1,8 +1,10 @@
+import { parseFixtureParams } from '../fixtureState/fixtureParams.js';
 import { buildQueryString, parseQueryString } from '../utils/queryString.js';
 import type { RendererParams } from './rendererParams.js';
 
 export type RendererSearchParams = {
   fixtureId?: string;
+  fixtureParams?: string;
   locked?: string;
   detached?: string;
 };
@@ -24,6 +26,10 @@ function encodeRendererSearchParams(params: RendererParams) {
     stringParams.fixtureId = JSON.stringify(params.fixtureId);
   }
 
+  if (params.fixtureParams && Object.keys(params.fixtureParams).length > 0) {
+    stringParams.fixtureParams = JSON.stringify(params.fixtureParams);
+  }
+
   if (params.locked) {
     stringParams.locked = 'true';
   }
@@ -40,6 +46,10 @@ function decodeRendererSearchParams(stringParams: RendererSearchParams) {
 
   if (stringParams.fixtureId) {
     params.fixtureId = JSON.parse(stringParams.fixtureId);
+  }
+
+  if (stringParams.fixtureParams) {
+    params.fixtureParams = parseFixtureParams(stringParams.fixtureParams);
   }
 
   if (stringParams.locked) {

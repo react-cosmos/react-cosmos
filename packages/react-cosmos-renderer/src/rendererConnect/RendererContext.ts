@@ -2,6 +2,7 @@ import React from 'react';
 import type {
   FixtureId,
   FixtureList,
+  FixtureParamValues,
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
@@ -12,7 +13,12 @@ export type RendererContextValue = {
   rendererConnect: RendererConnect;
   locked: boolean;
   selectedFixture: SelectedFixture | null;
-  selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
+  selectFixture(
+    fixtureId: FixtureId,
+    initialFixtureState: FixtureState,
+    fixtureParams?: FixtureParamValues
+  ): void;
+  setFixtureParams(fixtureParams: FixtureParamValues): void;
   unselectFixture(): void;
   reloadRenderer(): void;
   lazyItems: FixtureList;
@@ -28,6 +34,7 @@ export const RendererContext = React.createContext<RendererContextValue>({
   locked: false,
   selectedFixture: null,
   selectFixture: () => {},
+  setFixtureParams: () => {},
   unselectFixture: () => {},
   reloadRenderer: () => {},
   lazyItems: {},

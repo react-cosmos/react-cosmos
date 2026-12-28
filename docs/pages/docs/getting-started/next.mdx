@@ -61,8 +61,8 @@ This is your Cosmos Renderer.
 
 <Callout type="info">
   By default, `nextCosmosPage` does not access `searchParams` to keep routes
-  eligible for static rendering. If your fixtures need search params, opt in
-  with `readSearchParams`:
+  eligible for static rendering. If your fixtures need search params or [fixture
+  params](#fixture-params), opt in with `readSearchParams`:
 
 ```jsx
 export default nextCosmosPage({ ...cosmosImports, readSearchParams: true });
@@ -99,6 +99,76 @@ You can import both Server and Client components in your fixtures, which run on 
 ### Limitations
 
 - Only [Component Fixtures](/docs/fixtures/fixture-modules.md#component-fixtures) fixtures can be exported from a fixture module with the `'use client'` descriptor. That's because Client fixture modules are passed _as is_ to the Server render tree and their exports are expected to be components by design. While [Node Fixtures](/docs/fixtures/fixture-modules.md#node-fixtures) and [Multi-Fixtures](/docs/fixtures/fixture-modules.md#multi-fixtures) cannot be used in Client fixtures, all Cosmos fixture formats are supported in Server fixtures.
+
+## Fixture Params
+
+[Fixture inputs](/docs/fixtures/fixture-inputs.md) are client state, so Server fixtures can't read them. Fixture params are controls for Server fixtures. Changing one in the Cosmos UI renders the fixture again on the server with the new value.
+
+First set `readSearchParams` in your renderer page:
+
+```jsx filename="src/app/cosmos/[fixture]/page.tsx"
+export default nextCosmosPage({ ...cosmosImports, readSearchParams: true });
+```
+
+Then use the `params` prop in a fixture:
+
+```tsx filename="src/Orders.fixture.tsx"
+import type { FixtureParams } from 'react-cosmos-next';
+
+export default async ({ params }: { params: FixtureParams }) => {
+  const currency = params.select('currency', { options: ['EUR', 'USD'] });
+  const year = params.number('year', { defaultValue: 2026, min: 2020 });
+
+  const orders = await getOrders({ currency, year });
+  return <Orders orders={orders} />;
+};
+```
+
+The controls show up in the _Params_ panel. These are the available types:
+
+| Method    | Options                        | Value                      |
+| --------- | ------------------------------ | -------------------------- |
+| `select`  | `options`, `defaultValue?`     | One of the options         |
+| `string`  | `defaultValue`                 | String                     |
+| `boolean` | `defaultValue`                 | Boolean                    |
+| `number`  | `defaultValue`, `min?`, `max?` | Number                     |
+| `date`    | `defaultValue`, `min?`, `max?` | ISO date like `2026-01-31` |
+
+Param values are stored in the Cosmos UI URL, so you can reload the page or share a link without losing them. Click on the selected fixture again to reset them.
+
+### Shared params
+
+Param values are forgotten when you select another fixture. Set `shared: true` to carry a value over to other fixtures that declare a param with the same name:
+
+```tsx
+params.select('currency', { options: ['EUR', 'USD'], shared: true });
+```
+
+### Changing params from a fixture
+
+Client components can change params with the `useUpdateFixtureParams` hook. For example, to sort a table on the server by clicking on its header:
+
+```tsx filename="src/SortButton.tsx"
+'use client';
+import { useUpdateFixtureParams } from 'react-cosmos/client';
+
+export function SortByPrice() {
+  const updateFixtureParams = useUpdateFixtureParams();
+  return (
+    <button onClick={() => updateFixtureParams({ sort: 'price' })}>
+      Price
+    </button>
+  );
+}
+```
+
+The fixture has to declare the params you change, `sort` in this case.
+
+### Limitations
+
+- Params have to be declared by the fixture function. Pass their values down as props to other components.
+- Fixtures with the `'use client'` directive don't receive `params`. Use [fixture inputs](/docs/fixtures/fixture-inputs.md) instead.
+- Static exports can't render fixtures again, so params always have their default value and the _Params_ panel is hidden. Next.js can't export pages with `readSearchParams` enabled. If you need both, enable it conditionally: `readSearchParams: process.env.NODE_ENV === 'development'`.
 
 ## Static Export
 

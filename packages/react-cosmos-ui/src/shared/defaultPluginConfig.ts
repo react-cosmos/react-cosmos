@@ -3,7 +3,7 @@ export const DEFAULT_PLUGIN_CONFIG = {
     globalActionOrder: ['remoteRenderer'],
     globalOrder: ['fixtureSearch', 'notifications'],
     navPanelRowOrder: ['fixtureSearch', 'fixtureBookmarks', 'fixtureTree'],
-    controlPanelRowOrder: ['inputs', 'props', 'classState'],
+    controlPanelRowOrder: ['params', 'inputs', 'props', 'classState'],
     fixtureActionOrder: ['bookmarkFixture'],
     rendererActionOrder: ['openFixture', 'fullScreen', 'responsivePreview'],
   },

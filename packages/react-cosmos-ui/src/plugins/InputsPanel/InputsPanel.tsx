@@ -15,12 +15,14 @@ import { InputSlot } from '../../slots/InputSlot.js';
 import type { SetInputsFixtureState } from './shared.js';
 
 type Props = {
+  title?: string;
   fixtureState: InputsFixtureState | undefined;
   actionOrder: string[];
   onFixtureStateChange: SetInputsFixtureState;
 };
 
 export function InputsPanel({
+  title = 'Inputs',
   fixtureState,
   actionOrder,
   onFixtureStateChange,
@@ -36,7 +38,7 @@ export function InputsPanel({
   return (
     <SidePanelContainer>
       <SidePanelHeader>
-        <SidePanelTitle label="Inputs" />
+        <SidePanelTitle label={title} />
         <SidePanelActions>
           <IconButton32
             title="Reset to default values"

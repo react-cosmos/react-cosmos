@@ -7,6 +7,7 @@ export {
   useFixtureInput,
   useFixtureSelect,
   useFixtureState,
+  useUpdateFixtureParams,
   useSelect,
   useValue,
 } from 'react-cosmos-renderer/client';

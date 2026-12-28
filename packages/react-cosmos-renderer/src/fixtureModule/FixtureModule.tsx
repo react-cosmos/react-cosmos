@@ -1,6 +1,7 @@
 import React from 'react';
 import type {
   FixtureId,
+  FixtureParamValues,
   FixtureState,
   ReactDecorator,
   ReactDecoratorModule,
@@ -22,6 +23,9 @@ type Props = {
   fixtureId: FixtureId;
   initialFixtureState?: FixtureState;
   fixtureProps?: Record<string, unknown>;
+  fixtureParams?: FixtureParamValues;
+  // False in static exports, where fixtures can't be rendered again
+  fixtureParamsEditable?: boolean;
   renderKey: number;
   lazy: boolean;
   renderMessage: (msg: string) => React.ReactNode;
@@ -33,6 +37,8 @@ export function FixtureModule({
   fixtureId,
   initialFixtureState,
   fixtureProps,
+  fixtureParams,
+  fixtureParamsEditable,
   renderKey,
   lazy,
   renderMessage,
@@ -69,9 +75,12 @@ export function FixtureModule({
       lazy={lazy}
     >
       <DecoratedFixture
+        fixtureId={fixtureId}
         fixture={fixture}
         fixtureOptions={options}
         fixtureProps={fixtureProps}
+        fixtureParams={fixtureParams}
+        fixtureParamsEditable={fixtureParamsEditable}
         userDecoratorModules={decoratorModules}
         globalDecorators={globalDecorators}
       />

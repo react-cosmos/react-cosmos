@@ -70,8 +70,12 @@ export function NumberInput({
       // sign or a dot.
       return setRawValue(input);
 
+    // Numbers under the min value are also allowed while typing. Eg. When the
+    // min value is 2000, typing 2024 starts with 2.
+    if (parsed < minValue) return setRawValue(input);
+
     const trimmed = trim(parsed);
-    // Unless the value exceeds the [min,max] bounds and needs to be trimmed,
+    // Unless the value exceeds the max value and needs to be trimmed,
     // preserve the raw value as is. This allows transitioning from integers to
     // floats. Eg. A "1." raw value is just "1" when parsed, but the dot has
     // to be preserved to be able to input the decimals.
