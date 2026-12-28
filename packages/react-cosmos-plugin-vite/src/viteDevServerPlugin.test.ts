@@ -5,7 +5,7 @@ import path from 'node:path';
 import express from 'express';
 import type { CosmosConfigInput } from 'react-cosmos';
 import { createCosmosConfig } from 'react-cosmos';
-import { mockConsole } from 'react-cosmos/vitest.js';
+import { hasIPv6Loopback, mockConsole } from 'react-cosmos/vitest.js';
 import WebSocket, { WebSocketServer } from 'ws';
 import { viteConfigPlugin } from './viteConfigPlugin.js';
 import { viteDevServerPlugin } from './viteDevServerPlugin.js';
@@ -456,6 +456,29 @@ describe('renderer served by its own server', () => {
       `http://localhost:${port}/src/Marker.fixture.ts`
     );
     expect(fixture.text).toContain('one');
+  });
+
+  // Vite listens on 127.0.0.1, so it can bind a port that's taken on ::1
+  it('fails when the Vite port is taken on another localhost address', async ctx => {
+    if (!(await hasIPv6Loopback())) return ctx.skip();
+
+    const port = await findFreePort();
+    const otherServer = http.createServer();
+    await new Promise<void>(resolve =>
+      otherServer.listen(port, '::1', resolve)
+    );
+    cleanups.push(
+      () => new Promise(resolve => otherServer.close(() => resolve(undefined)))
+    );
+
+    const rootDir = await createProject('one');
+    const server = await createCosmosServer(rootDir, { vite: { port } });
+    await mockConsole(async ({ expectLog }) => {
+      expectLog(viteConfigLog(rootDir));
+      await expect(server.startPlugin()).rejects.toThrow(
+        `Port ${port} is already in use`
+      );
+    });
   });
 
   it('frees the Vite port on cleanup', async () => {

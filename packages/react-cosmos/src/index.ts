@@ -10,6 +10,7 @@ export * from './cosmosPlugin/findCosmosPluginConfigs.js';
 export * from './cosmosPlugin/pluginConfigs.js';
 export * from './cosmosPlugin/types.js';
 export * from './devServer/httpsCreds.js';
+export * from './devServer/isPortInUse.js';
 export * from './getFixtures/getFixtures.js';
 export * from './shared/openFileGuard.js';
 export * from './shared/playgroundUrl.js';
