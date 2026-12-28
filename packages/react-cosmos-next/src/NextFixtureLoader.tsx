@@ -1,11 +1,13 @@
 import React, { Suspense, useMemo } from 'react';
 import type {
+  DecoratorProps,
   FixtureId,
   RendererConfig,
   UserModuleWrappers,
 } from 'react-cosmos-core';
 import { decodeRendererUrlFixture } from 'react-cosmos-core';
 import { ServerFixtureLoader } from 'react-cosmos-renderer';
+import { NextErrorCatch } from './NextErrorCatch.js';
 import { NextRendererProvider } from './NextRendererProvider.js';
 import type { NextCosmosParams } from './nextTypes.js';
 
@@ -44,6 +46,7 @@ export function NextFixtureLoader({
       >
         <ServerFixtureLoader
           moduleWrappers={moduleWrappers}
+          globalDecorators={globalDecorators}
           renderMessage={renderMessage}
           selectedFixture={selectedFixture}
           fixtureProps={fixtureProps}
@@ -52,6 +55,13 @@ export function NextFixtureLoader({
     </Suspense>
   );
 }
+
+// Fixture options aren't passed down because they might not be serializable
+function ErrorDecorator({ children }: DecoratorProps) {
+  return <NextErrorCatch options={{}}>{children}</NextErrorCatch>;
+}
+
+const globalDecorators = [ErrorDecorator];
 
 function getFixtureIdFromPageParams(
   params: NextCosmosParams

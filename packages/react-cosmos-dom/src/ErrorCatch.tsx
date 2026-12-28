@@ -1,6 +1,6 @@
 import React from 'react';
 import type { DecoratorProps } from 'react-cosmos-core';
-import { areNodesEqual, isEqual } from 'react-cosmos-core';
+import { isEqual } from 'react-cosmos-core';
 import type { FixtureContextValue } from 'react-cosmos-renderer/client';
 import { FixtureContext } from 'react-cosmos-renderer/client';
 
@@ -36,12 +36,14 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
     // update
     if (
       this.state.error &&
-      (fixtureChanged(this.props.children, prevProps.children) ||
+      (this.props.children !== prevProps.children ||
         fixtureStateChanged(
           this.context.fixtureState,
           this.prevContext?.fixtureState
         ))
     ) {
+      // The conditions above prevent an update loop
+      // eslint-disable-next-line react/no-did-update-set-state
       this.setState({ error: null });
     }
 
@@ -63,10 +65,6 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
       </>
     );
   }
-}
-
-function fixtureChanged(f1: React.ReactNode, f2: React.ReactNode) {
-  return !areNodesEqual(f1, f2, true);
 }
 
 function fixtureStateChanged(fS1: object, fS2?: object) {
