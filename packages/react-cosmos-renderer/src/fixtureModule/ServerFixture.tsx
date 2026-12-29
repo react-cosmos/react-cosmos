@@ -1,52 +1,52 @@
 import React from 'react';
 import type {
-  FixtureParamsState,
-  FixtureParamValues,
+  ServerInputsFixtureState,
+  ServerInputValues,
   ReactFixture,
 } from 'react-cosmos-core';
 import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
-import { FixtureParamsSync } from '../fixtureParams/FixtureParamsSync.js';
-import { ParamsFixture } from '../fixtureParams/ParamsFixture.js';
+import { FixtureWithInputs } from '../serverInputs/FixtureWithInputs.js';
+import { ServerInputsSync } from '../serverInputs/ServerInputsSync.js';
 import { createFixtureNode } from './createFixtureNode.js';
 
 type Props = {
   fixture: ReactFixture;
   fixtureProps?: Record<string, unknown>;
-  fixtureParams: FixtureParamValues;
+  inputValues: ServerInputValues;
 };
-export function ServerFixture({ fixture, fixtureProps, fixtureParams }: Props) {
-  // Params are only known after the fixture runs, so the client receives them as
+export function ServerFixture({ fixture, fixtureProps, inputValues }: Props) {
+  // Inputs are only known after the fixture runs, so the client receives them as
   // a promise. It's created inside the decorators because a decorator can hide
   // the fixture, which then never runs.
-  let declareParams!: (params: FixtureParamsState) => void;
-  const declaredParams = new Promise<FixtureParamsState>(resolve => {
-    declareParams = resolve;
+  let declareInputs!: (inputs: ServerInputsFixtureState) => void;
+  const declaredInputs = new Promise<ServerInputsFixtureState>(resolve => {
+    declareInputs = resolve;
   });
 
-  const acceptsParams =
+  const acceptsInputs =
     typeof fixture === 'function' && !isClientReference(fixture);
-  if (!acceptsParams) declareParams({});
+  if (!acceptsInputs) declareInputs({});
 
   return (
-    <FixtureParamsSync declaredParams={declaredParams}>
+    <ServerInputsSync declaredInputs={declaredInputs}>
       <FixtureCapture decoratorId="root">
-        {acceptsParams ? (
-          <ParamsFixture
+        {acceptsInputs ? (
+          <FixtureWithInputs
             Component={fixture}
             fixtureProps={fixtureProps}
-            fixtureParams={fixtureParams}
-            declareParams={declareParams}
+            inputValues={inputValues}
+            declareInputs={declareInputs}
           />
         ) : (
           createFixtureNode(fixture, fixtureProps)
         )}
       </FixtureCapture>
-    </FixtureParamsSync>
+    </ServerInputsSync>
   );
 }
 
 // Functions can't be passed from the server to Client fixtures, which can use
-// fixture inputs instead of params
+// the client input hooks instead
 function isClientReference(fixture: {}) {
   return (
     '$$typeof' in fixture &&

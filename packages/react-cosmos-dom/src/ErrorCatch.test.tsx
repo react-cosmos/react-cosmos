@@ -5,7 +5,7 @@ import type { FixtureState } from 'react-cosmos-core';
 import { FixtureContext } from 'react-cosmos-renderer/client';
 import { ErrorCatch } from './ErrorCatch.js';
 
-it('only retries when fixture state other than params changes', () => {
+it('only retries when fixture state other than server inputs changes', () => {
   const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
   let failing = true;
   function Fixture() {
@@ -27,9 +27,9 @@ it('only retries when fixture state other than params changes', () => {
 
   const { rerender } = render(getElement({}));
   failing = false;
-  rerender(getElement({ params: {} }));
+  rerender(getElement({ serverInputs: {} }));
   expect(screen.queryByText('Works')).toBeNull();
-  rerender(getElement({ params: {}, inputs: {} }));
+  rerender(getElement({ serverInputs: {}, inputs: {} }));
   expect(screen.getByText('Works')).toBeInTheDocument();
   consoleError.mockRestore();
 });

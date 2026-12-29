@@ -9,8 +9,8 @@ import {
 } from '../shared/postRequest.js';
 import {
   getInitialFixtureState,
-  saveSharedParams,
-} from '../shared/sharedParams.js';
+  saveSharedInputs,
+} from '../shared/sharedInputs.js';
 
 export function receiveRendererReadyResponse(
   context: RendererCoreContext,
@@ -32,7 +32,7 @@ export function receiveRendererReadyResponse(
 
     return rendererId === primaryRendererId
       ? {
-          ...saveSharedParams(prevState),
+          ...saveSharedInputs(prevState),
           connectedRendererIds,
           primaryRendererId,
           fixtureState: globalFixtureState,

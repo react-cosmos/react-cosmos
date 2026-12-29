@@ -1,6 +1,6 @@
 import { act, render, waitFor } from '@testing-library/react';
 import React from 'react';
-import type { FixtureId, FixtureParamsState } from 'react-cosmos-core';
+import type { FixtureId, ServerInputsFixtureState } from 'react-cosmos-core';
 import { encodeRendererUrlFixture } from 'react-cosmos-core';
 import { RendererContext } from 'react-cosmos-renderer/client';
 import { NextRendererProvider } from './NextRendererProvider.js';
@@ -55,12 +55,12 @@ function delayNavigation() {
     });
 }
 
-function createYear(currentValue = 2020): FixtureParamsState {
+function createYear(currentValue = 2020): ServerInputsFixtureState {
   return { year: { type: 'number', defaultValue: 2020, currentValue } };
 }
 
 function setYear(year?: number) {
-  act(() => renderer.setFixtureParams!(createYear(year)));
+  act(() => renderer.setServerInputs!(createYear(year)));
 }
 
 function getRequestedUrls() {
@@ -72,16 +72,16 @@ function getRequestedUrls() {
 
 const withYear = (year: number) => ({
   pathname: fixturePath,
-  query: { params: JSON.stringify({ year }) },
+  query: { inputs: JSON.stringify({ year }) },
 });
-const withoutParams = { pathname: fixturePath, query: {} };
+const withoutInputs = { pathname: fixturePath, query: {} };
 
 afterEach(() => {
   router.replace.mockReset();
   window.history.replaceState({}, '', '/');
 });
 
-it('puts fixture params in the query string', () => {
+it('puts server inputs in the query string', () => {
   load();
   setYear(2025);
   expect(getRequestedUrls()).toEqual([withYear(2025)]);
@@ -97,29 +97,29 @@ it('keeps other query params', () => {
   expect(getRequestedUrls()[0].query).toEqual({
     locked: 'true',
     custom: '1',
-    params: '{"year":2025}',
+    inputs: '{"year":2025}',
   });
 });
 
-it('removes fixture params when all values are default', () => {
-  load(`?params=${encodeURIComponent('{"year":2025}')}`);
+it('removes server inputs when all values are default', () => {
+  load(`?inputs=${encodeURIComponent('{"year":2025}')}`);
   setYear();
-  expect(getRequestedUrls()).toEqual([withoutParams]);
+  expect(getRequestedUrls()).toEqual([withoutInputs]);
 });
 
 it('ignores values that are already in the URL', () => {
-  load(`?params=${encodeURIComponent('{"year":2025}')}`);
+  load(`?inputs=${encodeURIComponent('{"year":2025}')}`);
   setYear(2025);
   expect(router.replace).not.toHaveBeenCalled();
 });
 
 it('keeps shared values that the fixture does not declare', () => {
-  load(`?params=${encodeURIComponent('{"currency":"USD","year":2025}')}`);
+  load(`?inputs=${encodeURIComponent('{"currency":"USD","year":2025}')}`);
   setYear(2025);
   expect(router.replace).not.toHaveBeenCalled();
   setYear(2026);
   expect(getRequestedUrls()[0].query).toEqual({
-    params: '{"currency":"USD","year":2026}',
+    inputs: '{"currency":"USD","year":2026}',
   });
 });
 
@@ -150,28 +150,36 @@ it('throttles requests when the server responds quickly', async () => {
 
 it('requests the same values again after resetting them', async () => {
   const finishNavigation = delayNavigation();
-  load(`?params=${encodeURIComponent('{"year":2025}')}`);
+  load(`?inputs=${encodeURIComponent('{"year":2025}')}`);
   act(() => renderer.selectFixture(fixtureId, {}));
   setYear(2025);
   await finishNavigation();
   await finishNavigation();
-  expect(getRequestedUrls()).toEqual([withoutParams, withYear(2025)]);
+  expect(getRequestedUrls()).toEqual([withoutInputs, withYear(2025)]);
 });
 
-it('includes fixture params when selecting a fixture', () => {
+it('includes server inputs when selecting a fixture', () => {
   load();
   const nextId = { path: 'two.js' };
-  act(() => renderer.selectFixture(nextId, { params: createYear(2025) }));
+  act(() => renderer.selectFixture(nextId, { serverInputs: createYear(2025) }));
   expect(getRequestedUrls()).toEqual([
     {
       pathname: `/cosmos/${encodeRendererUrlFixture(nextId)}`,
-      query: { params: '{"year":2025}' },
+      query: { inputs: '{"year":2025}' },
     },
   ]);
 });
 
-it('removes fixture params when unselecting the fixture', () => {
-  load(`?params=${encodeURIComponent('{"year":2025}')}`);
+it('changes the render key when selecting the same fixture', () => {
+  load();
+  setYear(2025);
+  expect(renderer.selectedFixture?.renderKey).toBe(0);
+  act(() => renderer.selectFixture(fixtureId, {}));
+  expect(renderer.selectedFixture?.renderKey).toBe(1);
+});
+
+it('removes server inputs when unselecting the fixture', () => {
+  load(`?inputs=${encodeURIComponent('{"year":2025}')}`);
   act(() => renderer.unselectFixture());
   expect(getRequestedUrls()).toEqual([
     { pathname: '/cosmos/index', query: {} },

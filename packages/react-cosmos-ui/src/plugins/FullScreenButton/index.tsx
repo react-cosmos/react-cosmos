@@ -1,5 +1,5 @@
 import React from 'react';
-import { createWebRendererUrl, getFixtureParamValues } from 'react-cosmos-core';
+import { createWebRendererUrl, getServerInputValues } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { RendererActionSlotProps } from '../../slots/RendererActionSlot.js';
 import type { CoreSpec } from '../Core/spec.js';
@@ -25,8 +25,8 @@ namedPlug<RendererActionSlotProps>(
       if (rendererUrl) {
         const fixtureUrl = createWebRendererUrl(rendererUrl, {
           fixtureId,
-          fixtureParams: getFixtureParamValues(
-            rendererCore.getFixtureState('params')
+          inputValues: getServerInputValues(
+            rendererCore.getFixtureState('serverInputs')
           ),
           locked: true,
         });

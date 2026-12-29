@@ -43,10 +43,10 @@ it('renders blank state', async () => {
   await findByText(/no inputs/i);
 });
 
-it('hides blank state when the fixture has params', async () => {
+it('hides blank state when the fixture has server inputs', async () => {
   mockStorage();
   const { queryByText } = loadTestPlugins({
-    params: {
+    serverInputs: {
       year: { type: 'number', defaultValue: 2026, currentValue: 2026 },
     },
   });

@@ -1,7 +1,7 @@
 import React from 'react';
 import type {
   FixtureId,
-  FixtureParamValues,
+  ServerInputValues,
   FixtureState,
   ReactDecorator,
   ReactDecoratorModule,
@@ -13,7 +13,7 @@ import {
   pickSerializableValues,
   stringifyFixtureId,
 } from 'react-cosmos-core';
-import { FixtureParamsRequester } from '../fixtureParams/FixtureParamsRequester.js';
+import { ServerInputsRequester } from '../serverInputs/ServerInputsRequester.js';
 import { DecoratedFixture } from './DecoratedFixture.js';
 import { FixtureProvider } from './FixtureProvider.js';
 
@@ -24,7 +24,7 @@ type Props = {
   fixtureId: FixtureId;
   initialFixtureState?: FixtureState;
   fixtureProps?: Record<string, unknown>;
-  fixtureParams?: FixtureParamValues;
+  inputValues?: ServerInputValues;
   renderKey: number;
   lazy: boolean;
   renderMessage: (msg: string) => React.ReactNode;
@@ -36,7 +36,7 @@ export function FixtureModule({
   fixtureId,
   initialFixtureState,
   fixtureProps,
-  fixtureParams,
+  inputValues,
   renderKey,
   lazy,
   renderMessage,
@@ -72,12 +72,12 @@ export function FixtureModule({
       fixtureOptions={serializableOptions}
       lazy={lazy}
     >
-      {fixtureParams && <FixtureParamsRequester />}
+      {inputValues && <ServerInputsRequester />}
       <DecoratedFixture
         fixture={fixture}
         fixtureOptions={options}
         fixtureProps={fixtureProps}
-        fixtureParams={fixtureParams}
+        inputValues={inputValues}
         userDecoratorModules={decoratorModules}
         globalDecorators={globalDecorators}
       />

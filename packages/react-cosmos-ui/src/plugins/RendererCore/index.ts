@@ -25,7 +25,7 @@ const { on, register, onLoad } = createPlugin<RendererCoreSpec>({
     fixtures: {},
     fixtureState: {},
     globalFixtureState: {},
-    sharedParams: {},
+    sharedInputs: {},
   },
   methods: {
     getRendererUrl,

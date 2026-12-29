@@ -71,27 +71,44 @@ it('only changes the edited input', () => {
 });
 
 it('resets all inputs', () => {
-  const fixtureState = createFsState('bar', 'blue');
+  const createState = (name: string, color: string, year: number) => ({
+    ...createFsState(name, color),
+    serverInputs: {
+      year: { type: 'number', defaultValue: 2026, currentValue: year },
+    },
+  });
+  const fixtureState = createState('bar', 'blue', 2025);
   const { getByTitle } = loadTestPlugins(fixtureState);
 
   fireEvent.click(getByTitle('Reset to default values'));
-  expect(fixtureState).toEqual(createFsState('foo', 'red'));
+  expect(fixtureState).toEqual(createState('foo', 'red', 2026));
 });
 
-it('only changes params to numbers in range', () => {
-  const createParams = (currentValue: number): FixtureState => ({
-    params: {
-      year: { type: 'number', min: 2020, defaultValue: 2026, currentValue },
+it('lists server inputs first and changes them separately', () => {
+  const createState = (year: number, name: string): FixtureState => ({
+    ...createFsState(name, 'red'),
+    serverInputs: {
+      year: {
+        type: 'number',
+        min: 2020,
+        defaultValue: 2026,
+        currentValue: year,
+      },
     },
   });
-  const fixtureState = createParams(2026);
-  const { getByText, getByLabelText } = loadTestPlugins(fixtureState);
-  getByText('Params');
+  const fixtureState = createState(2026, 'foo');
+  const { getByLabelText, getByText } = loadTestPlugins(fixtureState);
+  const year = getByLabelText('year');
+  expect(year.compareDocumentPosition(getByText('name'))).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING
+  );
 
-  fireEvent.change(getByLabelText('year'), { target: { value: '202' } });
-  expect(getByLabelText('year')).toHaveValue('202');
-  expect(fixtureState).toEqual(createParams(2026));
+  // Numbers out of range aren't set while typing
+  fireEvent.change(year, { target: { value: '202' } });
+  expect(year).toHaveValue('202');
+  expect(fixtureState).toEqual(createState(2026, 'foo'));
 
-  fireEvent.change(getByLabelText('year'), { target: { value: '2025' } });
-  expect(fixtureState).toEqual(createParams(2025));
+  fireEvent.change(year, { target: { value: '2025' } });
+  fireEvent.change(getByLabelText('name'), { target: { value: 'bar' } });
+  expect(fixtureState).toEqual(createState(2025, 'bar'));
 });

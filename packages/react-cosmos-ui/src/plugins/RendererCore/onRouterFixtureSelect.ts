@@ -3,15 +3,15 @@ import type { RendererCoreContext } from './shared/index.js';
 import { postSelectFixtureRequest } from './shared/postRequest.js';
 import {
   getInitialFixtureState,
-  saveSharedParams,
-} from './shared/sharedParams.js';
+  saveSharedInputs,
+} from './shared/sharedInputs.js';
 
 export function onRouterFixtureSelect(
   context: RendererCoreContext,
   fixtureId: FixtureId
 ) {
   context.setState(
-    prevState => ({ ...saveSharedParams(prevState), fixtureState: {} }),
+    prevState => ({ ...saveSharedInputs(prevState), fixtureState: {} }),
     () => {
       const state = context.getState();
       state.connectedRendererIds.forEach(rendererId => {

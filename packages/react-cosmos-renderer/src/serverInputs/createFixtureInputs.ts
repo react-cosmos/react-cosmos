@@ -1,19 +1,19 @@
 import type {
-  FixtureParamsState,
-  FixtureParamState,
-  FixtureParamValue,
-  FixtureParamValues,
+  ServerInputsFixtureState,
+  ServerInputFixtureState,
+  ServerInputValue,
+  ServerInputValues,
 } from 'react-cosmos-core';
 import {
   createValue,
-  getFixtureParamValue,
-  setFixtureParamValue,
+  getServerInputValue,
+  setServerInputValue,
 } from 'react-cosmos-core';
 import type { UseSelectArgs } from '../fixture/useFixtureSelect/shared.js';
 import { getDefaultSelectValue } from '../fixture/useFixtureSelect/shared.js';
 
 type SharedArgs = {
-  // Carry the value over to other fixtures that declare the same param
+  // Carry the value over to other fixtures that declare the same input
   shared?: boolean;
 };
 
@@ -21,7 +21,7 @@ type StandardArgs<T> = SharedArgs & { defaultValue: T };
 
 type RangeArgs<T> = StandardArgs<T> & { min?: T; max?: T };
 
-export type FixtureParams = {
+export type FixtureInputs = {
   select<Option extends string>(
     name: string,
     args: UseSelectArgs<Option> & SharedArgs
@@ -33,20 +33,20 @@ export type FixtureParams = {
   date(name: string, args: RangeArgs<string>): string;
 };
 
-export function createFixtureParams(values: FixtureParamValues) {
-  const declared: FixtureParamsState = {};
+export function createFixtureInputs(values: ServerInputValues) {
+  const declared: ServerInputsFixtureState = {};
   let finished = false;
 
-  function declare<T extends FixtureParamValue>(
+  function declare<T extends ServerInputValue>(
     name: string,
-    param: FixtureParamState
+    input: ServerInputFixtureState
   ) {
     if (finished)
       throw new Error(
-        `Fixture param "${name}" was declared too late. Declare params in the fixture function and pass their values down as props.`
+        `Fixture input "${name}" was declared too late. Declare inputs in the fixture function and pass their values down as props.`
       );
-    declared[name] = setFixtureParamValue(param, values[name]);
-    return getFixtureParamValue(declared[name]) as T;
+    declared[name] = setServerInputValue(input, values[name]);
+    return getServerInputValue(declared[name]) as T;
   }
 
   function declareStandard<T extends string | boolean>(
@@ -62,7 +62,7 @@ export function createFixtureParams(values: FixtureParamValues) {
     });
   }
 
-  const params: FixtureParams = {
+  const inputs: FixtureInputs = {
     select: <Option extends string>(
       name: string,
       args: UseSelectArgs<Option> & SharedArgs
@@ -88,7 +88,7 @@ export function createFixtureParams(values: FixtureParamValues) {
   };
 
   return {
-    params,
+    inputs,
     finish() {
       finished = true;
       return declared;

@@ -1,6 +1,6 @@
 import type {
   FixtureList,
-  FixtureParamsState,
+  ServerInputsFixtureState,
   FixtureState,
   FixtureStateChange,
   MessageType,
@@ -29,7 +29,7 @@ export type RendererCoreSpec = {
     fixtureState: FixtureState;
     globalFixtureState: FixtureState;
     // Carried over to the next selected fixtures
-    sharedParams: FixtureParamsState;
+    sharedInputs: ServerInputsFixtureState;
   };
   methods: {
     getRendererUrl(): null | string;

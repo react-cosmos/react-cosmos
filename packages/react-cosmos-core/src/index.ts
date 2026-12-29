@@ -2,7 +2,7 @@ export * from './fixtureState/classState.js';
 export * from './fixtureState/classStateTypes.js';
 export * from './fixtureState/createValues.js';
 export * from './fixtureState/extendWithValues.js';
-export * from './fixtureState/fixtureParams.js';
+export * from './fixtureState/serverInputs.js';
 export * from './fixtureState/fixtureState.js';
 export * from './fixtureState/inputsTypes.js';
 export * from './fixtureState/props.js';

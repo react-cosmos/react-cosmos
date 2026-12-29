@@ -13,57 +13,86 @@ import {
 import { InputsActionSlot } from '../../slots/InputsActionSlot.js';
 import { InputSlot } from '../../slots/InputSlot.js';
 
+export type InputsStateName = 'serverInputs' | 'inputs';
+
+type OnInputsChange = (
+  name: InputsStateName,
+  changedInputs: InputsFixtureState
+) => void;
+
 type Props = {
-  title: string;
-  fixtureState: InputsFixtureState | undefined;
+  serverInputs?: InputsFixtureState;
+  inputs?: InputsFixtureState;
   actionOrder: string[];
-  onInputsChange: (changedInputs: InputsFixtureState) => void;
+  onInputsChange: OnInputsChange;
 };
 
 export function InputsPanel({
-  title,
-  fixtureState,
+  serverInputs = {},
+  inputs = {},
   actionOrder,
   onInputsChange,
 }: Props) {
-  const inputs = fixtureState ?? {};
-  if (Object.keys(inputs).length === 0) return null;
+  const allInputs = { ...serverInputs, ...inputs };
+  if (Object.keys(allInputs).length === 0) return null;
+
+  const renderInputs = (
+    stateName: InputsStateName,
+    inputsState: InputsFixtureState
+  ) =>
+    Object.keys(inputsState).map(inputName => (
+      <InputsPanelItem
+        key={`${stateName}-${inputName}`}
+        stateName={stateName}
+        inputName={inputName}
+        input={inputsState[inputName]}
+        onInputsChange={onInputsChange}
+      />
+    ));
+
+  const onReset = () => {
+    if (!areInputsUnchanged(serverInputs))
+      onInputsChange('serverInputs', mapValues(serverInputs, resetInput));
+    if (!areInputsUnchanged(inputs))
+      onInputsChange('inputs', mapValues(inputs, resetInput));
+  };
 
   return (
     <SidePanelContainer>
       <SidePanelHeader>
-        <SidePanelTitle label={title} />
+        <SidePanelTitle label="Inputs" />
         <SidePanelActions>
           <IconButton32
             title="Reset to default values"
             icon={<RotateCcwIcon />}
-            disabled={areInputsUnchanged(inputs)}
-            onClick={() => onInputsChange(mapValues(inputs, resetInput))}
+            disabled={
+              areInputsUnchanged(serverInputs) && areInputsUnchanged(inputs)
+            }
+            onClick={onReset}
           />
-          <InputsActionSlot slotProps={{ inputs }} plugOrder={actionOrder} />
+          <InputsActionSlot
+            slotProps={{ inputs: allInputs }}
+            plugOrder={actionOrder}
+          />
         </SidePanelActions>
       </SidePanelHeader>
       <SidePanelBody>
-        {Object.keys(inputs).map(inputName => (
-          <InputsPanelItem
-            key={inputName}
-            inputName={inputName}
-            input={inputs[inputName]}
-            onInputsChange={onInputsChange}
-          />
-        ))}
+        {renderInputs('serverInputs', serverInputs)}
+        {renderInputs('inputs', inputs)}
       </SidePanelBody>
     </SidePanelContainer>
   );
 }
 
 type InputsPanelItemProps = {
+  stateName: InputsStateName;
   inputName: string;
   input: InputFixtureState;
-  onInputsChange: (changedInputs: InputsFixtureState) => void;
+  onInputsChange: OnInputsChange;
 };
 
 function InputsPanelItem({
+  stateName,
   inputName,
   input,
   onInputsChange,
@@ -71,8 +100,8 @@ function InputsPanelItem({
   // Lets ValueInputTree skip rendering when another input changes
   const onInputChange = React.useCallback(
     (changedInput: InputFixtureState) =>
-      onInputsChange({ [inputName]: changedInput }),
-    [inputName, onInputsChange]
+      onInputsChange(stateName, { [inputName]: changedInput }),
+    [inputName, onInputsChange, stateName]
   );
   return <InputSlot slotProps={{ inputName, input, onInputChange }} />;
 }

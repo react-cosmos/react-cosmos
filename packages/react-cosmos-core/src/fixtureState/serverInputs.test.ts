@@ -1,11 +1,11 @@
-import {
-  getFixtureParamValues,
-  mergeFixtureParams,
-  parseFixtureParams,
-  resolveFixtureParam,
-  setFixtureParamValue,
-} from './fixtureParams.js';
 import type { InputFixtureState } from './inputsTypes.js';
+import {
+  getServerInputValues,
+  mergeServerInputs,
+  parseServerInputs,
+  resolveServerInput,
+  setServerInputValue,
+} from './serverInputs.js';
 
 const select: InputFixtureState = {
   type: 'select',
@@ -47,60 +47,60 @@ it.each([
   [boolean, true, true],
   [boolean, 'true', false],
   [boolean, null, false],
-])('resolves %o with %o', (param, value, expected) => {
-  expect(resolveFixtureParam(param, value)).toBe(expected);
+])('resolves %o with %o', (input, value, expected) => {
+  expect(resolveServerInput(input, value)).toBe(expected);
 });
 
 it('only returns values that differ from their defaults', () => {
-  const params = { select, boolean: setFixtureParamValue(boolean, true) };
-  expect(getFixtureParamValues(params)).toEqual({ boolean: true });
+  const inputs = { select, boolean: setServerInputValue(boolean, true) };
+  expect(getServerInputValues(inputs)).toEqual({ boolean: true });
 });
 
-describe('merging declared params', () => {
-  const changed = setFixtureParamValue(number, 5);
+describe('merging declared inputs', () => {
+  const changed = setServerInputValue(number, 5);
 
-  it('uses declared values of new params', () => {
-    expect(mergeFixtureParams({ number: changed })).toEqual({
+  it('uses declared values of new inputs', () => {
+    expect(mergeServerInputs({ number: changed })).toEqual({
       number: changed,
     });
   });
 
   it('keeps values changed since the last request', () => {
-    expect(mergeFixtureParams({ number }, { number: changed })).toEqual({
+    expect(mergeServerInputs({ number }, { number: changed })).toEqual({
       number: changed,
     });
-    expect(mergeFixtureParams({ number: changed }, { number })).toEqual({
+    expect(mergeServerInputs({ number: changed }, { number })).toEqual({
       number,
     });
   });
 
   it('uses new defaults, options and limits', () => {
     const next = { ...number, max: 4, defaultValue: 2, currentValue: 2 };
-    expect(mergeFixtureParams({ number: next }, { number })).toEqual({
+    expect(mergeServerInputs({ number: next }, { number })).toEqual({
       number: next,
     });
-    expect(mergeFixtureParams({ number: next }, { number: changed })).toEqual({
+    expect(mergeServerInputs({ number: next }, { number: changed })).toEqual({
       number: next,
     });
   });
 
-  it('removes params that are no longer declared', () => {
-    expect(mergeFixtureParams({ select }, { select, number })).toEqual({
+  it('removes inputs that are no longer declared', () => {
+    expect(mergeServerInputs({ select }, { select, number })).toEqual({
       select,
     });
   });
 
-  it('returns the previous params when nothing changed', () => {
-    const prevParams = { number };
-    expect(mergeFixtureParams({ number: { ...number } }, prevParams)).toBe(
-      prevParams
+  it('returns the previous inputs when nothing changed', () => {
+    const prevInputs = { number };
+    expect(mergeServerInputs({ number: { ...number } }, prevInputs)).toBe(
+      prevInputs
     );
   });
 });
 
 it.each([undefined, ['{}'], 'oops', 'null', '1'])(
-  'ignores malformed params %o',
+  'ignores malformed inputs %o',
   value => {
-    expect(parseFixtureParams(value)).toEqual({});
+    expect(parseServerInputs(value)).toEqual({});
   }
 );

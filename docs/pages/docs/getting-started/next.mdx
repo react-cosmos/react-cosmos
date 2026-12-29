@@ -61,8 +61,8 @@ This is your Cosmos Renderer.
 
 <Callout type="info">
   By default, `nextCosmosPage` does not access `searchParams` to keep routes
-  eligible for static rendering. If your fixtures need search params or [fixture
-  params](#fixture-params), opt in with `readSearchParams`:
+  eligible for static rendering. If your fixtures need search params or [server
+  inputs](#server-inputs), opt in with `readSearchParams`:
 
 ```jsx
 export default nextCosmosPage({ ...cosmosImports, readSearchParams: true });
@@ -100,9 +100,9 @@ You can import both Server and Client components in your fixtures, which run on 
 
 - Only [Component Fixtures](/docs/fixtures/fixture-modules.md#component-fixtures) fixtures can be exported from a fixture module with the `'use client'` descriptor. That's because Client fixture modules are passed _as is_ to the Server render tree and their exports are expected to be components by design. While [Node Fixtures](/docs/fixtures/fixture-modules.md#node-fixtures) and [Multi-Fixtures](/docs/fixtures/fixture-modules.md#multi-fixtures) cannot be used in Client fixtures, all Cosmos fixture formats are supported in Server fixtures.
 
-## Fixture Params
+## Server Inputs
 
-[Fixture inputs](/docs/fixtures/fixture-inputs.md) are client state, so Server fixtures can't read them. Fixture params are controls for Server fixtures. Changing one in the Cosmos UI renders the fixture again on the server with the new value.
+The hooks for [fixture inputs](/docs/fixtures/fixture-inputs.md) only work on the client. Server fixtures receive an `inputs` prop instead. Changing one of these inputs in the Cosmos UI renders the fixture again on the server with the new value.
 
 First set `readSearchParams` in your renderer page:
 
@@ -110,21 +110,21 @@ First set `readSearchParams` in your renderer page:
 export default nextCosmosPage({ ...cosmosImports, readSearchParams: true });
 ```
 
-Then use the `params` prop in a fixture:
+Then use the `inputs` prop in a fixture:
 
 ```tsx filename="src/Orders.fixture.tsx"
-import type { FixtureParams } from 'react-cosmos-next';
+import type { FixtureInputs } from 'react-cosmos-next';
 
-export default async ({ params }: { params: FixtureParams }) => {
-  const currency = params.select('currency', { options: ['EUR', 'USD'] });
-  const year = params.number('year', { defaultValue: 2026, min: 2020 });
+export default async ({ inputs }: { inputs: FixtureInputs }) => {
+  const currency = inputs.select('currency', { options: ['EUR', 'USD'] });
+  const year = inputs.number('year', { defaultValue: 2026, min: 2020 });
 
   const orders = await getOrders({ currency, year });
   return <Orders orders={orders} />;
 };
 ```
 
-The controls show up in the _Params_ panel. These are the available types:
+The controls show up in the _Inputs_ panel, together with inputs from Client components. These are the available types:
 
 | Method    | Options                        | Value                      |
 | --------- | ------------------------------ | -------------------------- |
@@ -134,44 +134,44 @@ The controls show up in the _Params_ panel. These are the available types:
 | `number`  | `defaultValue`, `min?`, `max?` | Number                     |
 | `date`    | `defaultValue`, `min?`, `max?` | ISO date like `2026-01-31` |
 
-Like fixture inputs, params are reset when you reload the Cosmos UI. Clicking on the selected fixture again also resets them, except for shared params. To keep a set of values, open the fixture in full screen and bookmark that page, because its URL includes them.
+Like all fixture inputs, they're reset when you reload the Cosmos UI or click on the selected fixture again. To keep a set of values, open the fixture in full screen and bookmark that page. Its URL includes the values of server inputs, but not of inputs from Client components.
 
-### Shared params
+### Shared inputs
 
-Param values are forgotten when you select another fixture. Set `shared: true` to carry a value over to other fixtures that declare a param with the same name:
+Values are forgotten when you select another fixture. Set `shared: true` to carry a value over to other fixtures that declare an input with the same name:
 
 ```tsx
-params.select('currency', { options: ['EUR', 'USD'], shared: true });
+inputs.select('currency', { options: ['EUR', 'USD'], shared: true });
 ```
 
-Set `shared: true` in every fixture that uses the param. Without it, a fixture can still receive a shared value, but it doesn't carry over its own changes.
+Set `shared: true` in every fixture that uses the input. Without it, a fixture can still receive a shared value, but it doesn't carry over its own changes.
 
-### Using params in Client components
+### Using server inputs in Client components
 
-Client components can read and change params with the `useFixtureParams` hook. For example, to sort a table on the server by clicking on its header:
+Client components can read and change server inputs with the `useServerInputs` hook. For example, to sort a table on the server by clicking on its header:
 
 ```tsx filename="src/PriceHeader.tsx"
 'use client';
-import { useFixtureParams } from 'react-cosmos/client';
+import { useServerInputs } from 'react-cosmos/client';
 
 export function PriceHeader() {
-  const [params, updateParams] = useFixtureParams<{ desc: boolean }>();
+  const [inputs, updateInputs] = useServerInputs<{ desc: boolean }>();
   return (
-    <button onClick={() => updateParams({ desc: !params.desc })}>
-      Price {params.desc ? '↓' : '↑'}
+    <button onClick={() => updateInputs({ desc: !inputs.desc })}>
+      Price {inputs.desc ? '↓' : '↑'}
     </button>
   );
 }
 ```
 
-The hook works in components rendered by a Server fixture, but not in decorators. The fixture has to declare the params, `desc` in this case. The values change right away, before the server renders the fixture again.
+The hook works in components rendered by a Server fixture, but not in decorators. The fixture has to declare the inputs, `desc` in this case. The values change right away, before the server renders the fixture again.
 
 ### Limitations
 
-- Params have to be declared by the fixture function. Pass their values down as props to other components.
-- Declare params before calling `React.use`. Params declared after it don't show up in the _Params_ panel.
-- Fixtures with the `'use client'` directive don't receive `params`. Use [fixture inputs](/docs/fixtures/fixture-inputs.md) instead.
-- Static exports can't render fixtures again, so params always have their default value and the _Params_ panel is hidden. Next.js can't export pages with `readSearchParams` enabled. If you need both, enable it conditionally: `readSearchParams: process.env.NODE_ENV === 'development'`.
+- Inputs have to be declared by the fixture function. Pass their values down as props to other components.
+- Declare inputs before calling `React.use`. Inputs declared after it don't show up in the _Inputs_ panel.
+- Fixtures with the `'use client'` directive don't receive `inputs`. Use the hooks for [fixture inputs](/docs/fixtures/fixture-inputs.md) instead.
+- Static exports can't render fixtures again, so server inputs always have their default value and don't show up in the _Inputs_ panel. Next.js can't export pages with `readSearchParams` enabled. If you need both, enable it conditionally: `readSearchParams: process.env.NODE_ENV === 'development'`.
 
 ## Static Export
 

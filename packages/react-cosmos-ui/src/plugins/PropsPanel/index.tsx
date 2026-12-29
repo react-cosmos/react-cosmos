@@ -117,8 +117,8 @@ function shouldShowBlankState(getFixtureState: GetFixtureState) {
   const hasInputs = inputs && Object.keys(inputs).length > 0;
   if (hasInputs) return false;
 
-  const params = getFixtureState<InputsFixtureState>('params');
-  if (params && Object.keys(params).length > 0) return false;
+  const serverInputs = getFixtureState<InputsFixtureState>('serverInputs');
+  if (serverInputs && Object.keys(serverInputs).length > 0) return false;
 
   return true;
 }

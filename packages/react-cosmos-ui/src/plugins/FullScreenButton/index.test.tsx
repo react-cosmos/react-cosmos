@@ -24,7 +24,7 @@ it('renders fullscreen button', async () => {
   mockRendererCore({
     getRendererUrl: () => `/_renderer.html`,
     getFixtureState: (context, name) =>
-      name === 'params' && {
+      name === 'serverInputs' && {
         year: { type: 'number', defaultValue: 2026, currentValue: 2025 },
         month: { type: 'number', defaultValue: 1, currentValue: 1 },
       },
@@ -36,7 +36,7 @@ it('renders fullscreen button', async () => {
 
   const stringifiedFixtureId = encodeURIComponent(JSON.stringify(fixtureId));
   expect(windowOpenMock.value).toBeCalledWith(
-    `/_renderer.html?fixtureId=${stringifiedFixtureId}&params=%7B%22year%22%3A2025%7D&locked=true`,
+    `/_renderer.html?fixtureId=${stringifiedFixtureId}&inputs=%7B%22year%22%3A2025%7D&locked=true`,
     '_blank',
     'noopener=true'
   );

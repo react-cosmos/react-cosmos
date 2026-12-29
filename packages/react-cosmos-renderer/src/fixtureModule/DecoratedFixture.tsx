@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import type {
-  FixtureParamValues,
+  ServerInputValues,
   ReactDecorator,
   ReactDecoratorModule,
   ReactFixture,
@@ -15,7 +15,7 @@ type Props = {
   fixtureOptions: {};
   fixtureProps?: Record<string, unknown>;
   // Only provided when fixtures are rendered on the server
-  fixtureParams?: FixtureParamValues;
+  inputValues?: ServerInputValues;
   userDecoratorModules: ReactDecoratorModule[];
   globalDecorators?: ReactDecorator[];
 };
@@ -23,7 +23,7 @@ export function DecoratedFixture({
   fixture,
   fixtureOptions,
   fixtureProps,
-  fixtureParams,
+  inputValues,
   userDecoratorModules,
   globalDecorators = [],
 }: Props) {
@@ -33,11 +33,11 @@ export function DecoratedFixture({
       ...userDecoratorModules.map(m => m.default).flat(),
     ];
     return decorateFixture(
-      fixtureParams ? (
+      inputValues ? (
         <ServerFixture
           fixture={fixture}
           fixtureProps={fixtureProps}
-          fixtureParams={fixtureParams}
+          inputValues={inputValues}
         />
       ) : (
         <FixtureCapture decoratorId="root">
@@ -51,7 +51,7 @@ export function DecoratedFixture({
     fixture,
     fixtureOptions,
     fixtureProps,
-    fixtureParams,
+    inputValues,
     globalDecorators,
     userDecoratorModules,
   ]);

@@ -1,10 +1,10 @@
-import { parseFixtureParams } from '../fixtureState/fixtureParams.js';
+import { parseServerInputs } from '../fixtureState/serverInputs.js';
 import { buildQueryString, parseQueryString } from '../utils/queryString.js';
 import type { RendererParams } from './rendererParams.js';
 
 export type RendererSearchParams = {
   fixtureId?: string;
-  params?: string;
+  inputs?: string;
   locked?: string;
   detached?: string;
 };
@@ -26,8 +26,8 @@ function encodeRendererSearchParams(params: RendererParams) {
     stringParams.fixtureId = JSON.stringify(params.fixtureId);
   }
 
-  if (params.fixtureParams && Object.keys(params.fixtureParams).length > 0) {
-    stringParams.params = JSON.stringify(params.fixtureParams);
+  if (params.inputValues && Object.keys(params.inputValues).length > 0) {
+    stringParams.inputs = JSON.stringify(params.inputValues);
   }
 
   if (params.locked) {
@@ -48,8 +48,8 @@ function decodeRendererSearchParams(stringParams: RendererSearchParams) {
     params.fixtureId = JSON.parse(stringParams.fixtureId);
   }
 
-  if (stringParams.params) {
-    params.fixtureParams = parseFixtureParams(stringParams.params);
+  if (stringParams.inputs) {
+    params.inputValues = parseServerInputs(stringParams.inputs);
   }
 
   if (stringParams.locked) {

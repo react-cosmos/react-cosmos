@@ -3,11 +3,11 @@ import { useSearchParams } from 'next/navigation';
 import React from 'react';
 import type {
   FixtureId,
-  FixtureParamsState,
+  ServerInputsFixtureState,
   FixtureState,
   RendererConfig,
 } from 'react-cosmos-core';
-import { createWebRendererUrl, getFixtureParamValues } from 'react-cosmos-core';
+import { createWebRendererUrl, getServerInputValues } from 'react-cosmos-core';
 import {
   GlobalErrorHandler,
   useDomRendererConnect,
@@ -36,15 +36,21 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  const { navigate, setFixtureParams } = useNextNavigation();
+  const { renderKey, navigate, setServerInputs } = useNextNavigation();
+  const keyedFixture = React.useMemo(
+    () => selectedFixture && { ...selectedFixture, renderKey },
+    [renderKey, selectedFixture]
+  );
 
   const selectFixture = React.useCallback(
-    (fixtureId: FixtureId, { params }: FixtureState) => {
+    (fixtureId: FixtureId, { serverInputs }: FixtureState) => {
       if (rendererUrl) {
         navigate(
           createWebRendererUrl(rendererUrl, {
             fixtureId,
-            fixtureParams: getFixtureParamValues(params as FixtureParamsState),
+            inputValues: getServerInputValues(
+              serverInputs as ServerInputsFixtureState
+            ),
             detached,
           })
         );
@@ -70,9 +76,9 @@ export function NextRendererProvider({
       rendererId={rendererId}
       rendererConnect={rendererConnect}
       locked={locked}
-      selectedFixture={selectedFixture}
+      selectedFixture={keyedFixture}
       selectFixture={selectFixture}
-      setFixtureParams={readSearchParams ? setFixtureParams : undefined}
+      setServerInputs={readSearchParams ? setServerInputs : undefined}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >

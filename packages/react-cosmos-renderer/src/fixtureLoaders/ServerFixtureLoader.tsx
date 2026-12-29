@@ -3,7 +3,7 @@
 
 import React, { Suspense } from 'react';
 import type {
-  FixtureParamValues,
+  ServerInputValues,
   ReactDecorator,
   UserModuleWrappers,
 } from 'react-cosmos-core';
@@ -11,6 +11,7 @@ import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { AsyncModuleLoader } from '../moduleLoaders/AsyncModuleLoader.js';
 import { defaultRenderMessage } from './defaultRenderMessage.js';
 import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
+import { ResetOnSelect } from './ResetOnSelect.js';
 import type { SelectedFixture } from './SelectedFixture.js';
 
 // This fixture loader is designed for React Server Components setups.
@@ -29,7 +30,7 @@ type Props = {
   renderMessage?: (msg: string) => React.ReactNode;
   selectedFixture: SelectedFixture | null;
   fixtureProps?: Record<string, unknown>;
-  fixtureParams?: FixtureParamValues;
+  inputValues?: ServerInputValues;
 };
 export function ServerFixtureLoader({
   moduleWrappers,
@@ -37,7 +38,7 @@ export function ServerFixtureLoader({
   renderMessage = defaultRenderMessage,
   selectedFixture,
   fixtureProps,
-  fixtureParams,
+  inputValues,
 }: Props) {
   return (
     <FixtureLoaderConnect
@@ -48,21 +49,23 @@ export function ServerFixtureLoader({
         // The suspense boundary allows the rendererReady response to be sent
         // before loading the fixture modules.
         <Suspense>
-          <AsyncModuleLoader
-            moduleWrappers={moduleWrappers}
-            fixturePath={selected.fixtureId.path}
-            renderModules={modules => (
-              <FixtureModule
-                {...modules}
-                {...selected}
-                globalDecorators={globalDecorators}
-                fixtureProps={fixtureProps}
-                fixtureParams={fixtureParams}
-                lazy={moduleWrappers.lazy}
-                renderMessage={renderMessage}
-              />
-            )}
-          />
+          <ResetOnSelect>
+            <AsyncModuleLoader
+              moduleWrappers={moduleWrappers}
+              fixturePath={selected.fixtureId.path}
+              renderModules={modules => (
+                <FixtureModule
+                  {...modules}
+                  {...selected}
+                  globalDecorators={globalDecorators}
+                  fixtureProps={fixtureProps}
+                  inputValues={inputValues}
+                  lazy={moduleWrappers.lazy}
+                  renderMessage={renderMessage}
+                />
+              )}
+            />
+          </ResetOnSelect>
         </Suspense>
       )}
     />

@@ -67,9 +67,12 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
   }
 }
 
-// Params only have an effect once the server renders the fixture again, which
+// Server inputs only have an effect once the server renders the fixture again, which
 // changes the children. Rendering the same failed fixture before that would crash
-// the page, because params are also added to the fixture state after it fails.
+// the page, because server inputs are also added to the fixture state after it fails.
 function fixtureStateChanged(fS1: FixtureState, fS2: FixtureState = {}) {
-  return !isEqual({ ...fS1, params: null }, { ...fS2, params: null });
+  return !isEqual(
+    { ...fS1, serverInputs: null },
+    { ...fS2, serverInputs: null }
+  );
 }

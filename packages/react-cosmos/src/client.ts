@@ -5,7 +5,7 @@ export {
   Viewport,
   useCosmosNotification,
   useFixtureInput,
-  useFixtureParams,
+  useServerInputs,
   useFixtureSelect,
   useFixtureState,
   useSelect,

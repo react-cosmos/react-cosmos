@@ -1,13 +1,13 @@
 import { useRouter } from 'next/navigation';
 import React from 'react';
-import type { FixtureParamsState } from 'react-cosmos-core';
+import type { ServerInputsFixtureState } from 'react-cosmos-core';
 import {
-  getFixtureParamValues,
+  getServerInputValues,
   isEqual,
-  parseFixtureParams,
+  parseServerInputs,
 } from 'react-cosmos-core';
 
-// Selecting a fixture navigates right away. Fixture params only change the query
+// Selecting a fixture navigates right away. Server inputs only change the query
 // string and wait for the current navigation to finish, after which only the
 // latest ones are requested.
 export function useNextNavigation() {
@@ -15,9 +15,8 @@ export function useNextNavigation() {
 
   // Next.js only updates the URL after the server responds
   const [navigating, startNavigation] = React.useTransition();
-  const [nextParams, setNextParams] = React.useState<FixtureParamsState | null>(
-    null
-  );
+  const [nextInputs, setNextInputs] =
+    React.useState<ServerInputsFixtureState | null>(null);
 
   // Each request can run queries on the server, so fast ones are also limited
   const [throttled, setThrottled] = React.useState(false);
@@ -28,36 +27,40 @@ export function useNextNavigation() {
   }, [throttled]);
 
   React.useEffect(() => {
-    if (!nextParams || navigating || throttled) return;
-    setNextParams(null);
+    if (!nextInputs || navigating || throttled) return;
+    setNextInputs(null);
 
     const url = new URL(window.location.href);
-    const prevValues = parseFixtureParams(url.searchParams.get('params'));
+    const prevValues = parseServerInputs(url.searchParams.get('inputs'));
     // Shared values that this fixture doesn't declare can stay in the URL
     const values = { ...prevValues };
-    Object.keys(nextParams).forEach(name => delete values[name]);
-    Object.assign(values, getFixtureParamValues(nextParams));
+    Object.keys(nextInputs).forEach(name => delete values[name]);
+    Object.assign(values, getServerInputValues(nextInputs));
     if (isEqual(values, prevValues)) return;
 
     if (Object.keys(values).length > 0)
-      url.searchParams.set('params', JSON.stringify(values));
-    else url.searchParams.delete('params');
+      url.searchParams.set('inputs', JSON.stringify(values));
+    else url.searchParams.delete('inputs');
 
     // Only the query string changes, which makes Next.js render the fixture on
     // the server without losing the client state of the current page
     startNavigation(() => router.replace(url.href, { scroll: false }));
     setThrottled(true);
-  }, [navigating, nextParams, router, throttled]);
+  }, [navigating, nextInputs, router, throttled]);
 
+  // Selecting the same fixture again has to reset its client state, but only when
+  // the server responds
+  const [renderKey, setRenderKey] = React.useState(0);
   const navigate = React.useCallback(
     (href: string) => {
-      setNextParams(null);
+      setNextInputs(null);
+      startNavigation(() => setRenderKey(prevKey => prevKey + 1));
       startNavigation(() => router.replace(trimHtmlExtension(href)));
     },
     [router]
   );
 
-  return { navigate, setFixtureParams: setNextParams };
+  return { renderKey, navigate, setServerInputs: setNextInputs };
 }
 
 function trimHtmlExtension(href: string) {

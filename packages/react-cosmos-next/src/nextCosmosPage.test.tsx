@@ -1,7 +1,7 @@
 import React from 'react';
 import type { UserModuleWrappers } from 'react-cosmos-core';
 import { encodeRendererUrlFixture } from 'react-cosmos-core';
-import type { FixtureParams } from 'react-cosmos-renderer';
+import type { FixtureInputs } from 'react-cosmos-renderer';
 import { renderToReadableStream } from 'react-dom/server.edge';
 import { nextCosmosPage } from './nextCosmosPage.js';
 
@@ -10,9 +10,9 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-async function YearFixture({ params }: { params: FixtureParams }) {
+async function YearFixture({ inputs }: { inputs: FixtureInputs }) {
   await Promise.resolve();
-  const year = params.number('year', { defaultValue: 2026, min: 2021 });
+  const year = inputs.number('year', { defaultValue: 2026, min: 2021 });
   return <p>{`Year ${year}`}</p>;
 }
 
@@ -42,9 +42,9 @@ async function renderPage(
   return new Response(stream).text();
 }
 
-const query = (params: string | string[]) => Promise.resolve({ params });
+const query = (inputs: string | string[]) => Promise.resolve({ inputs });
 
-it('renders the fixture with param values from the query string', async () => {
+it('renders the fixture with input values from the query string', async () => {
   expect(await renderPage(true, query('{"year":2023}'))).toContain('Year 2023');
 });
 
@@ -67,8 +67,8 @@ it('finishes rendering when a decorator hides the fixture', async () => {
 
 it('supports fixtures that suspend', async () => {
   const data = Promise.resolve('data');
-  function SuspendingFixture({ params }: { params: FixtureParams }) {
-    const year = params.number('year', { defaultValue: 2026 });
+  function SuspendingFixture({ inputs }: { inputs: FixtureInputs }) {
+    const year = inputs.number('year', { defaultValue: 2026 });
     return <p>{`Year ${year} ${React.use(data)}`}</p>;
   }
   const fixtures = { 'year.js': { module: { default: SuspendingFixture } } };
