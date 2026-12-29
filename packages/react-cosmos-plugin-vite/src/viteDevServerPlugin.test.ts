@@ -5,7 +5,11 @@ import path from 'node:path';
 import express from 'express';
 import type { CosmosConfigInput } from 'react-cosmos';
 import { createCosmosConfig } from 'react-cosmos';
-import { hasIPv6Loopback, mockConsole } from 'react-cosmos/vitest.js';
+import {
+  findTestPort,
+  hasIPv6Loopback,
+  mockConsole,
+} from 'react-cosmos/vitest.js';
 import WebSocket, { WebSocketServer } from 'ws';
 import { viteConfigPlugin } from './viteConfigPlugin.js';
 import { viteDevServerPlugin } from './viteDevServerPlugin.js';
@@ -211,14 +215,6 @@ async function expectOpenInEditorGuard(baseUrl: string) {
   expect(await res.text()).toContain('required query param "file" is missing');
 }
 
-async function findFreePort() {
-  const server = http.createServer();
-  await new Promise<void>(resolve => server.listen(0, resolve));
-  const { port } = server.address() as net.AddressInfo;
-  await new Promise(resolve => server.close(resolve));
-  return port;
-}
-
 describe('renderer served by the Cosmos server', () => {
   it('serves renderer HTML', async () => {
     const { url } = await startCosmosServer(await createProject('one'));
@@ -331,7 +327,7 @@ describe('renderer served by the Cosmos server', () => {
     // The port the browser reaches the Cosmos server on when a proxy or a
     // container exposes it under a different number. Nothing listens on it in
     // this test, and the socket itself stays on the Cosmos server.
-    const clientPort = await findFreePort();
+    const clientPort = await findTestPort();
     const rootDir = await createProject(
       'one',
       `hmr: { clientPort: ${clientPort} }`
@@ -346,7 +342,7 @@ describe('renderer served by the Cosmos server', () => {
   });
 
   it('keeps hot reloading socket port from the Vite config', async () => {
-    const socketPort = await findFreePort();
+    const socketPort = await findTestPort();
     const rootDir = await createProject('one', `hmr: { port: ${socketPort} }`);
     const { url } = await startCosmosServer(rootDir);
 
@@ -420,7 +416,7 @@ describe('renderer served by the Cosmos server', () => {
 
 describe('renderer served by its own server', () => {
   it('serves renderer on the Vite port', async () => {
-    const port = await findFreePort();
+    const port = await findTestPort();
     const { url } = await startCosmosServer(await createProject('one'), {
       vite: { port },
     });
@@ -433,13 +429,13 @@ describe('renderer served by its own server', () => {
   });
 
   it('only opens files in the code editor for pages on the same origin', async () => {
-    const port = await findFreePort();
+    const port = await findTestPort();
     await startCosmosServer(await createProject('one'), { vite: { port } });
     await expectOpenInEditorGuard(`http://localhost:${port}`);
   });
 
   it('fails when the Vite port is taken', async () => {
-    const port = await findFreePort();
+    const port = await findTestPort();
     await startCosmosServer(await createProject('one'), { vite: { port } });
 
     const rootDir2 = await createProject('two');
@@ -462,7 +458,7 @@ describe('renderer served by its own server', () => {
   it('fails when the Vite port is taken on another localhost address', async ctx => {
     if (!(await hasIPv6Loopback())) return ctx.skip();
 
-    const port = await findFreePort();
+    const port = await findTestPort();
     const otherServer = http.createServer();
     await new Promise<void>(resolve =>
       otherServer.listen(port, '::1', resolve)
@@ -482,7 +478,7 @@ describe('renderer served by its own server', () => {
   });
 
   it('frees the Vite port on cleanup', async () => {
-    const port = await findFreePort();
+    const port = await findTestPort();
     const { stop } = await startCosmosServer(await createProject('one'), {
       vite: { port },
     });
