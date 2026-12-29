@@ -56,7 +56,7 @@ export function NextFixtureLoader({
           renderMessage={renderMessage}
           selectedFixture={selectedFixture}
           fixtureProps={fixtureProps}
-          fixtureParams={parseFixtureParams(searchParams['fixtureParams'])}
+          fixtureParams={parseFixtureParams(searchParams['params'])}
         />
       </NextRendererProvider>
     </Suspense>

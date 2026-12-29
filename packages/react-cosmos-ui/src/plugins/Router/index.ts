@@ -152,6 +152,7 @@ function setUrlParams(context: RouterContext, nextUrlParams: PlaygroundParams) {
     context.setState(stateUpdater, () => {
       pushUrlParams(context.getState().urlParams);
       emitFixtureChangeEvent(context, fixtureChanged);
+      if (!fixtureChanged) context.emit('fixtureParamsChange');
     });
   }
 }

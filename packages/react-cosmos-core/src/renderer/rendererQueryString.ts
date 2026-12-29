@@ -4,7 +4,7 @@ import type { RendererParams } from './rendererParams.js';
 
 export type RendererSearchParams = {
   fixtureId?: string;
-  fixtureParams?: string;
+  params?: string;
   locked?: string;
   detached?: string;
 };
@@ -27,7 +27,7 @@ function encodeRendererSearchParams(params: RendererParams) {
   }
 
   if (params.fixtureParams && Object.keys(params.fixtureParams).length > 0) {
-    stringParams.fixtureParams = JSON.stringify(params.fixtureParams);
+    stringParams.params = JSON.stringify(params.fixtureParams);
   }
 
   if (params.locked) {
@@ -48,8 +48,8 @@ function decodeRendererSearchParams(stringParams: RendererSearchParams) {
     params.fixtureId = JSON.parse(stringParams.fixtureId);
   }
 
-  if (stringParams.fixtureParams) {
-    params.fixtureParams = parseFixtureParams(stringParams.fixtureParams);
+  if (stringParams.params) {
+    params.fixtureParams = parseFixtureParams(stringParams.params);
   }
 
   if (stringParams.locked) {

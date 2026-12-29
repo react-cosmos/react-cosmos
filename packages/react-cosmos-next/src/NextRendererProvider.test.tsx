@@ -68,7 +68,7 @@ function getRequestedUrls() {
 
 const withYear = (year: number) => ({
   pathname: fixturePath,
-  query: { fixtureParams: JSON.stringify({ year }) },
+  query: { params: JSON.stringify({ year }) },
 });
 const withoutParams = { pathname: fixturePath, query: {} };
 
@@ -93,18 +93,18 @@ it('keeps other query params', () => {
   expect(getRequestedUrls()[0].query).toEqual({
     locked: 'true',
     custom: '1',
-    fixtureParams: '{"year":2025}',
+    params: '{"year":2025}',
   });
 });
 
 it('removes fixture params when all values are default', () => {
-  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  load(`?params=${encodeURIComponent('{"year":2025}')}`);
   setYear();
   expect(getRequestedUrls()).toEqual([withoutParams]);
 });
 
 it('ignores values that are already in the URL', () => {
-  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  load(`?params=${encodeURIComponent('{"year":2025}')}`);
   setYear(2025);
   expect(router.replace).not.toHaveBeenCalled();
 });
@@ -123,7 +123,7 @@ it('only requests the latest values after the server responds', async () => {
 
 it('requests the same values again after resetting them', async () => {
   const finishNavigation = delayNavigation();
-  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  load(`?params=${encodeURIComponent('{"year":2025}')}`);
   act(() => renderer.selectFixture(fixtureId, {}));
   setYear(2025);
   await finishNavigation();
@@ -138,13 +138,13 @@ it('includes fixture params when selecting a fixture', () => {
   expect(getRequestedUrls()).toEqual([
     {
       pathname: `/cosmos/${encodeRendererUrlFixture(nextId)}`,
-      query: { fixtureParams: '{"year":2025}' },
+      query: { params: '{"year":2025}' },
     },
   ]);
 });
 
 it('removes fixture params when unselecting the fixture', () => {
-  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  load(`?params=${encodeURIComponent('{"year":2025}')}`);
   act(() => renderer.unselectFixture());
   expect(getRequestedUrls()).toEqual([
     { pathname: '/cosmos/index', query: {} },

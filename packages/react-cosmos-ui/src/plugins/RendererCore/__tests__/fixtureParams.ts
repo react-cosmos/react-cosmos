@@ -64,7 +64,7 @@ function setCurrency(value: string) {
 function load(fixtureParams?: FixtureParamValues) {
   pushUrlParams({
     fixture: JSON.stringify(fixtureId),
-    ...(fixtureParams && { fixtureParams: JSON.stringify(fixtureParams) }),
+    ...(fixtureParams && { params: JSON.stringify(fixtureParams) }),
   });
   mockCore();
   mockNotifications();
@@ -197,7 +197,7 @@ it('resets declared params when reselecting the fixture', async () => {
     expect.any(Object),
     expect.objectContaining({ type: 'selectFixture' })
   );
-  // Locked renderers ignore selectFixture
+  // Resetting params is also a params change
   expect(request).toHaveBeenLastCalledWith(expect.any(Object), {
     type: 'setFixtureParams',
     payload: { rendererId: 'secondary', fixtureId, fixtureParams: {} },
@@ -216,7 +216,7 @@ it('stores values in the URL without adding history entries', async () => {
   await waitFor(() =>
     expect(getUrlParams()).toEqual({
       fixture: JSON.stringify(fixtureId),
-      fixtureParams: JSON.stringify({ currency: 'USD' }),
+      params: JSON.stringify({ currency: 'USD' }),
     })
   );
   expect(history).toHaveLength(length);
@@ -242,7 +242,7 @@ it('restores and shares values from the URL', async () => {
   await waitFor(() =>
     expect(getUrlParams()).toEqual({
       fixture: JSON.stringify({ path: 'zwei.js' }),
-      fixtureParams: JSON.stringify({ currency: 'USD' }),
+      params: JSON.stringify({ currency: 'USD' }),
     })
   );
 });
@@ -271,7 +271,7 @@ it('posts values when navigating through the browser history', async () => {
   const request = load();
   popUrlParams({
     fixture: JSON.stringify(fixtureId),
-    fixtureParams: JSON.stringify({ currency: 'USD' }),
+    params: JSON.stringify({ currency: 'USD' }),
   });
   await waitFor(() =>
     expect(request).toHaveBeenLastCalledWith(

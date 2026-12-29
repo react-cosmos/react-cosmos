@@ -83,10 +83,10 @@ export function NextRendererProvider({
     const url = new URL(window.location.href);
     const value =
       Object.keys(nextParams).length > 0 ? JSON.stringify(nextParams) : null;
-    if (url.searchParams.get('fixtureParams') === value) return;
+    if (url.searchParams.get('params') === value) return;
 
-    if (value) url.searchParams.set('fixtureParams', value);
-    else url.searchParams.delete('fixtureParams');
+    if (value) url.searchParams.set('params', value);
+    else url.searchParams.delete('params');
 
     // Only the query string changes, which makes Next.js render the fixture on
     // the server without losing the client state of the current page

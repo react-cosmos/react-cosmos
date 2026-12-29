@@ -4,7 +4,7 @@ import type { PlaygroundParams } from './playgroundParams.js';
 
 type SearchParams = {
   fixture?: string;
-  fixtureParams?: string;
+  params?: string;
 };
 
 export function buildPlaygroundQueryString(params: PlaygroundParams) {
@@ -23,7 +23,7 @@ function encodePlaygroundSearchParams(params: PlaygroundParams) {
   }
 
   if (params.fixtureParams && Object.keys(params.fixtureParams).length > 0) {
-    stringParams.fixtureParams = JSON.stringify(params.fixtureParams);
+    stringParams.params = JSON.stringify(params.fixtureParams);
   }
 
   return stringParams;
@@ -36,7 +36,7 @@ function decodePlaygroundSearchParams(stringParams: SearchParams) {
     params.fixture = JSON.parse(stringParams.fixture);
   }
 
-  const fixtureParams = parseFixtureParams(stringParams.fixtureParams);
+  const fixtureParams = parseFixtureParams(stringParams.params);
   if (Object.keys(fixtureParams).length > 0) {
     params.fixtureParams = fixtureParams;
   }

@@ -42,8 +42,7 @@ async function renderPage(
   return new Response(stream).text();
 }
 
-const query = (fixtureParams: string | string[]) =>
-  Promise.resolve({ fixtureParams });
+const query = (params: string | string[]) => Promise.resolve({ params });
 
 it('renders the fixture with param values from the query string', async () => {
   expect(await renderPage(true, query('{"year":2023}'))).toContain('Year 2023');

@@ -32,7 +32,7 @@ it('renders fullscreen button', async () => {
 
   const stringifiedFixtureId = encodeURIComponent(JSON.stringify(fixtureId));
   expect(windowOpenMock.value).toBeCalledWith(
-    `/_renderer.html?fixtureId=${stringifiedFixtureId}&fixtureParams=%7B%22year%22%3A2025%7D&locked=true`,
+    `/_renderer.html?fixtureId=${stringifiedFixtureId}&params=%7B%22year%22%3A2025%7D&locked=true`,
     '_blank',
     'noopener=true'
   );
