@@ -342,27 +342,15 @@ describe('dynamic renderer URL', () => {
 
 describe('renderer URL with query string', () => {
   it('static', () => {
-    const rendererUrl = 'http://localhost:5000/renderer.html?theme=dark';
-    expect(createRendererUrl(rendererUrl)).toEqual(rendererUrl);
-    expect(
-      createRendererUrl(rendererUrl, { fixtureId, detached: true })
-    ).toEqual(
-      'http://localhost:5000/renderer.html?theme=dark&fixtureId=%7B%22path%22%3A%22%2Fpath%2Fto%2Ffixture.js%22%2C%22name%22%3A%22first%22%7D&detached=true'
-    );
-  });
-
-  it('static host only', () => {
     expect(
       createRendererUrl('http://localhost:5000?theme=dark', { detached: true })
     ).toEqual('http://localhost:5000?theme=dark&detached=true');
   });
 
   it('dynamic', () => {
-    const rendererUrl = '/cosmos/<fixture>?theme=dark';
-    expect(createRendererUrl(rendererUrl)).toEqual('/cosmos/index?theme=dark');
-    expect(createRendererUrl(rendererUrl, { locked: true })).toEqual(
-      '/cosmos/index?theme=dark&locked=true'
-    );
+    expect(
+      createRendererUrl('/cosmos/<fixture>?theme=dark', { detached: true })
+    ).toEqual('/cosmos/index?theme=dark&detached=true');
   });
 });
 

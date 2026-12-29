@@ -42,7 +42,8 @@ export function createRendererUrl(
     const queryString = buildRendererQueryString(params);
     if (!queryString) return rendererUrl;
 
-    return appendQueryString(rendererUrl, queryString);
+    const baseUrl = hostOnlyUrl(rendererUrl) ? rendererUrl + '/' : rendererUrl;
+    return appendQueryString(baseUrl, queryString);
   }
 }
 
@@ -96,14 +97,19 @@ function replaceFixtureVar(rendererUrl: string, fixture: string) {
 }
 
 function appendQueryString(url: string, queryString: string) {
-  if (url.includes('?')) return url + queryString.replace('?', '&');
-  return (hostOnlyUrl(url) ? url + '/' : url) + queryString;
+  return (
+    url + (url.includes('?') ? queryString.replace('?', '&') : queryString)
+  );
 }
 
 function hostOnlyUrl(url: string) {
   try {
-    const { protocol, pathname } = new URL(url);
-    return (protocol === 'http:' || protocol === 'https:') && pathname === '/';
+    const { protocol, pathname, search } = new URL(url);
+    return (
+      (protocol === 'http:' || protocol === 'https:') &&
+      pathname === '/' &&
+      !search
+    );
   } catch {
     return false;
   }
