@@ -37,17 +37,16 @@ jobs:
       # https://github.com/npm/cli/issues/10078
       # The version is one patch ahead of the last release, or the
       # "nextVersion" from the root package.json when it's further ahead
-      # Canaries are prereleases of "nextVersion", which peer ranges like ">=7"
-      # don't match, so the plugins' ranges are widened to accept them. The
-      # change is amended into the last commit because Lerna needs a clean tree
-      # and a separate commit would change the canary versions. The SHA is read
-      # first so the preid points to the pushed commit
+      # Minor and major canaries are prereleases of "nextVersion", which peer
+      # ranges like ">=7" don't match, so the plugins' ranges are widened to
+      # accept them. The change is amended into the last commit because Lerna
+      # needs a clean tree and a separate commit would change the versions
       - run: |
-          SHA=$(git rev-parse --short HEAD)
+          SHA=$(git rev-parse --short HEAD) # The preid uses the pushed commit
           BUMP=$(npx tsx ./scripts/canaryBump.ts)
           echo "Canary bump: ${BUMP:?missing}"
-          NEXT=$(node -p "require('./package.json').nextVersion ?? ''")
-          if [ -n "$NEXT" ]; then
+          if [ "$BUMP" != patch ]; then
+            NEXT=$(node -p "require('./package.json').nextVersion")
             npm pkg set "peerDependencies.react-cosmos=>=$NEXT-0" \
               -w react-cosmos-plugin-vite -w react-cosmos-plugin-webpack
             git add packages/*/package.json
