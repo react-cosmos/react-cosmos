@@ -3,7 +3,6 @@ type Bump = 'major' | 'minor' | 'patch';
 // Canary versions are one patch ahead of the last release, unless the root
 // package.json declares a "nextVersion" that's a minor or a major ahead
 export function getCanaryBump(current: string, next?: string): Bump {
-  const [major, minor, patch] = parseVersion(current);
   if (!next) return 'patch';
 
   if (!/^\d+\.\d+\.\d+$/.test(next)) {
@@ -11,17 +10,12 @@ export function getCanaryBump(current: string, next?: string): Bump {
   }
 
   // Also the case once the next version (or a prerelease of it) is released
-  if (compareVersions(parseVersion(next), [major, minor, patch]) <= 0) {
+  if (compareVersions(parseVersion(next), parseVersion(current)) <= 0) {
     return 'patch';
   }
 
-  const candidates: Record<Bump, string> = {
-    major: `${major + 1}.0.0`,
-    minor: `${major}.${minor + 1}.0`,
-    patch: `${major}.${minor}.${patch + 1}`,
-  };
-  const bumps = Object.keys(candidates) as Bump[];
-  const bump = bumps.find(b => candidates[b] === next);
+  const bumps: Bump[] = ['major', 'minor', 'patch'];
+  const bump = bumps.find(b => bumpVersion(current, b) === next);
   if (!bump) {
     throw new Error(
       `nextVersion ${next} isn't the next major, minor or patch after ${current}`
@@ -29,6 +23,19 @@ export function getCanaryBump(current: string, next?: string): Bump {
   }
 
   return bump;
+}
+
+// The release that canary versions are a prerelease of (eg. 8.0.0 for
+// 8.0.0-canary.<sha>.0)
+export function getCanaryRelease(current: string, next?: string) {
+  return bumpVersion(current, getCanaryBump(current, next));
+}
+
+function bumpVersion(version: string, bump: Bump) {
+  const [major, minor, patch] = parseVersion(version);
+  if (bump === 'major') return `${major + 1}.0.0`;
+  if (bump === 'minor') return `${major}.${minor + 1}.0`;
+  return `${major}.${minor}.${patch + 1}`;
 }
 
 function parseVersion(version: string) {

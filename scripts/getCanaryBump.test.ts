@@ -1,4 +1,4 @@
-import { getCanaryBump } from './getCanaryBump.js';
+import { getCanaryBump, getCanaryRelease } from './getCanaryBump.js';
 
 it('returns patch without a next version', () => {
   expect(getCanaryBump('7.5.1')).toBe('patch');
@@ -30,4 +30,11 @@ it('fails when the next version is not a plain version', () => {
   const error = 'expected x.y.z';
   expect(() => getCanaryBump('7.5.1', '8.0.0-beta.1')).toThrow(error);
   expect(() => getCanaryBump('7.5.1', 'major')).toThrow(error);
+});
+
+it('returns the release that canaries are a prerelease of', () => {
+  expect(getCanaryRelease('7.5.1')).toBe('7.5.2');
+  expect(getCanaryRelease('7.5.1', '8.0.0')).toBe('8.0.0');
+  expect(getCanaryRelease('8.0.0', '8.0.0')).toBe('8.0.1');
+  expect(getCanaryRelease('8.0.0-alpha.0', '8.0.0')).toBe('8.0.1');
 });
