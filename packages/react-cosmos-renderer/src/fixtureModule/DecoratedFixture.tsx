@@ -8,6 +8,7 @@ import type {
 } from 'react-cosmos-core';
 import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
 import { createParamsCollector } from '../fixtureParams/createParamsCollector.js';
+import { FixtureParamsProvider } from '../fixtureParams/FixtureParamsProvider.js';
 import { FixtureParamsSync } from '../fixtureParams/FixtureParamsSync.js';
 import { createFixtureNode } from './createFixtureNode.js';
 import { decorateFixture } from './decorateFixture.js';
@@ -51,7 +52,11 @@ export function DecoratedFixture({
     // around the fixture to catch its errors, which can be caused by a param
     // value that the user has to be able to change.
     return decorateFixture(
-      <>
+      <FixtureParamsProvider
+        fixtureId={fixtureId}
+        fixtureParams={collector.values}
+        declared={collector.declared}
+      >
         {decorateFixture(fixtureNode, fixtureOptions, globalDecorators)}
         <Suspense>
           <FixtureParamsSync
@@ -59,7 +64,7 @@ export function DecoratedFixture({
             declared={collector.declared}
           />
         </Suspense>
-      </>,
+      </FixtureParamsProvider>,
       fixtureOptions,
       decorators
     );

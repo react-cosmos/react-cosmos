@@ -5,9 +5,9 @@ export {
   Viewport,
   useCosmosNotification,
   useFixtureInput,
+  useFixtureParams,
   useFixtureSelect,
   useFixtureState,
-  useUpdateFixtureParams,
   useSelect,
   useValue,
 } from 'react-cosmos-renderer/client';
