@@ -42,7 +42,7 @@ Vitest hides console output from passing tests when it detects an agent, so chec
 
 ## Canary versions
 
-Every push to `main` publishes a canary one patch ahead of the last release (e.g. `7.5.2-canary.<sha>.0`). A PR that starts a minor or a major sets `nextVersion` in the root `package.json` (e.g. `"nextVersion": "8.0.0"`), and canaries are published under that version from then on. The field can stay after the release, because a version that's already released is ignored.
+Every push to `main` publishes a canary one patch ahead of the last release (e.g. `7.5.2-canary-<sha>`). A PR that starts a minor or a major sets `nextVersion` in the root `package.json` (e.g. `"nextVersion": "8.0.0"`), and canaries are published under that version from then on. The field can stay after the release, because a version that's already released is ignored.
 
 ## Cross-package source linking
 
