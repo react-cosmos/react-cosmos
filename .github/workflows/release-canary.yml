@@ -37,18 +37,17 @@ jobs:
       # https://github.com/npm/cli/issues/10078
       # The version is one patch ahead of the last release, or the
       # "nextVersion" from the root package.json when it's further ahead
-      # Peer ranges on Cosmos packages are widened to accept the canaries. The
-      # change is amended into the commit being published, because Lerna needs
-      # a clean working tree and looks for changes in the last commit. The
-      # amended commit is never pushed.
+      # Cosmos peer ranges are widened to accept the canaries, amended into the
+      # last commit because Lerna needs a clean tree and a separate commit would
+      # change the canary versions. The SHA is read first so the preid points to
+      # the pushed commit
       - run: |
           SHA=$(git rev-parse --short HEAD)
           BUMP=$(npx tsx ./scripts/canaryBump.ts)
           echo "Canary bump: ${BUMP:?missing}"
           npx tsx ./scripts/canaryPeerRanges.ts
-          git -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --amend --no-edit --all
+          git add packages/*/package.json
+          git -c user.name=ci -c user.email=ci@localhost commit --amend --no-edit
           npx lerna publish $BUMP \
             --canary \
             --concurrency 1 \

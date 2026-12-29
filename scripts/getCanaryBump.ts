@@ -25,17 +25,24 @@ export function getCanaryBump(current: string, next?: string): Bump {
   return bump;
 }
 
-// The release that canary versions are a prerelease of (eg. 8.0.0 for
+// The release that canaries are a prerelease of (8.0.0 for
 // 8.0.0-canary.<sha>.0)
 export function getCanaryRelease(current: string, next?: string) {
   return bumpVersion(current, getCanaryBump(current, next));
 }
 
+// Like semver.inc, a bump from a prerelease of that same release returns the
+// release (eg. a patch bump turns 8.0.0-alpha.0 into 8.0.0)
 function bumpVersion(version: string, bump: Bump) {
   const [major, minor, patch] = parseVersion(version);
-  if (bump === 'major') return `${major + 1}.0.0`;
-  if (bump === 'minor') return `${major}.${minor + 1}.0`;
-  return `${major}.${minor}.${patch + 1}`;
+  const pre = version.includes('-');
+  if (bump === 'major') {
+    return `${pre && minor === 0 && patch === 0 ? major : major + 1}.0.0`;
+  }
+  if (bump === 'minor') {
+    return `${major}.${pre && patch === 0 ? minor : minor + 1}.0`;
+  }
+  return `${major}.${minor}.${pre ? patch : patch + 1}`;
 }
 
 function parseVersion(version: string) {

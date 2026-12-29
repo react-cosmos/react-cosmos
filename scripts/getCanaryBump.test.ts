@@ -36,5 +36,9 @@ it('returns the release that canaries are a prerelease of', () => {
   expect(getCanaryRelease('7.5.1')).toBe('7.5.2');
   expect(getCanaryRelease('7.5.1', '8.0.0')).toBe('8.0.0');
   expect(getCanaryRelease('8.0.0', '8.0.0')).toBe('8.0.1');
-  expect(getCanaryRelease('8.0.0-alpha.0', '8.0.0')).toBe('8.0.1');
+});
+
+it('returns the release from a prerelease of it', () => {
+  expect(getCanaryRelease('8.0.0-alpha.0', '8.0.0')).toBe('8.0.0');
+  expect(getCanaryRelease('7.6.0-alpha.0', '8.0.0')).toBe('8.0.0');
 });
