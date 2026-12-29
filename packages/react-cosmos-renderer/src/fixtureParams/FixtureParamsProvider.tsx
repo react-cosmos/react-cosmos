@@ -25,7 +25,8 @@ export function FixtureParamsProvider({
   fixtureParams,
   declared,
 }: Props) {
-  const { rendererId, rendererConnect } = React.useContext(RendererContext);
+  const { rendererId, rendererConnect, setFixtureParams } =
+    React.useContext(RendererContext);
 
   // These can be newer than the params used to render the fixture on the server
   const [requestedParams, setRequestedParams] = React.useState(fixtureParams);
@@ -33,13 +34,14 @@ export function FixtureParamsProvider({
     () =>
       rendererConnect.onMessage(msg => {
         if (
+          setFixtureParams &&
           msg.type === 'setFixtureParams' &&
           msg.payload.rendererId === rendererId &&
           isEqual(msg.payload.fixtureId, fixtureId)
         )
           setRequestedParams(msg.payload.fixtureParams);
       }),
-    [fixtureId, rendererConnect, rendererId]
+    [fixtureId, rendererConnect, rendererId, setFixtureParams]
   );
 
   const value = React.useMemo(

@@ -25,7 +25,6 @@ type Props = {
   unselectFixture(): void;
   reloadRenderer(): void;
 };
-
 export function RendererProvider(props: Props) {
   const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
 

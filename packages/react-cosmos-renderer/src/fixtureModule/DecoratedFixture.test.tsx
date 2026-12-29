@@ -1,6 +1,10 @@
 import { act, render, screen } from '@testing-library/react';
 import React from 'react';
-import type { DecoratorProps, ReactFixture } from 'react-cosmos-core';
+import type {
+  DecoratorProps,
+  ReactDecoratorModule,
+  ReactFixture,
+} from 'react-cosmos-core';
 import type { FixtureParams } from '../fixtureParams/createFixtureParams.js';
 import { RendererProvider } from '../rendererConnect/RendererProvider.js';
 import { DecoratedFixture } from './DecoratedFixture.js';
@@ -40,7 +44,7 @@ class ErrorDecorator extends React.Component<DecoratorProps> {
 }
 
 const globalDecorators = [ErrorDecorator];
-const userDecoratorModules: [] = [];
+let userDecoratorModules: ReactDecoratorModule[] = [];
 const fixtureParams = {};
 const fixtureOptions = {};
 
@@ -94,6 +98,25 @@ it('posts declared params when the fixture fails', async () => {
   await load(FailingFixture as ReactFixture, () => {});
   expect(screen.getByText('Failed')).toBeInTheDocument();
   expectDeclaredParams(declaredYear);
+  consoleError.mockRestore();
+});
+
+it('lets user decorators catch fixture errors', async () => {
+  const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+  class UserDecorator extends ErrorDecorator {
+    render() {
+      return this.state.failed ? 'Handled' : this.props.children;
+    }
+  }
+  userDecoratorModules = [{ default: UserDecorator }];
+  await load(
+    () => {
+      throw new Error('failed');
+    },
+    () => {}
+  );
+  expect(screen.getByText('Handled')).toBeInTheDocument();
+  userDecoratorModules = [];
   consoleError.mockRestore();
 });
 

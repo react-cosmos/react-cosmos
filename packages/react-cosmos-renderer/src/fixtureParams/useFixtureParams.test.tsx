@@ -40,7 +40,12 @@ async function load(change = {}) {
     const context = React.useContext(RendererContext);
     return (
       <RendererContext.Provider
-        value={{ ...context, rendererId, rendererConnect }}
+        value={{
+          ...context,
+          rendererId,
+          rendererConnect,
+          setFixtureParams: () => {},
+        }}
       >
         {children}
       </RendererContext.Provider>
@@ -78,12 +83,10 @@ it('returns all params and the latest requested values', async () => {
 it('requests changed params', async () => {
   const { getResponses } = await load({ desc: true });
   fireEvent.click(getButton());
-  expect(getResponses()).toEqual([
-    {
-      type: 'updateFixtureParams',
-      payload: { rendererId, fixtureId, fixtureParams: { desc: true } },
-    },
-  ]);
+  expect(getResponses()).toContainEqual({
+    type: 'updateFixtureParams',
+    payload: { rendererId, fixtureId, fixtureParams: { desc: true } },
+  });
 });
 
 it.each([{ desc: 'yes' }, { unknown: 1 }])(

@@ -1,6 +1,5 @@
 import type {
   FixtureId,
-  FixtureParamValues,
   FixtureState,
   RendererId,
   RendererRequest,
@@ -69,12 +68,15 @@ export function postSetFixtureStateRequest(
 export function postSetFixtureParamsRequest(
   context: RendererCoreContext,
   rendererId: RendererId,
-  fixtureId: FixtureId,
-  fixtureParams: FixtureParamValues
+  fixtureId: FixtureId
 ) {
   postRendererRequest(context, {
     type: 'setFixtureParams',
-    payload: { rendererId, fixtureId, fixtureParams },
+    payload: {
+      rendererId,
+      fixtureId,
+      fixtureParams: getFixtureParams(context),
+    },
   });
 }
 

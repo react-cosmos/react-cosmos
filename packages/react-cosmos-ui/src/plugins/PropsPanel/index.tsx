@@ -16,7 +16,10 @@ import {
 } from '../../components/ValueInputTree/index.js';
 import type { TreeExpansion } from '../../shared/treeExpansion.js';
 import type { ControlPanelRowSlotProps } from '../../slots/ControlPanelRowSlot.js';
-import type { GetFixtureState } from '../RendererCore/spec.js';
+import type {
+  GetFixtureState,
+  RendererCoreSpec,
+} from '../RendererCore/spec.js';
 import type { StorageSpec } from '../Storage/spec.js';
 import { BlankState } from './BlankState.js';
 import { PropsPanel } from './PropsPanel/index.js';
@@ -62,9 +65,14 @@ namedPlug<ControlPanelRowSlotProps>(
 namedPlug<ControlPanelRowSlotProps>(
   'controlPanelRow',
   'blankState',
-  ({ slotProps }) => {
+  ({ pluginContext, slotProps }) => {
     const { getFixtureState } = slotProps;
-    return shouldShowBlankState(getFixtureState) ? <BlankState /> : null;
+    const { getDeclaredParams } =
+      pluginContext.getMethodsOf<RendererCoreSpec>('rendererCore');
+    const hasParams = Object.keys(getDeclaredParams()).length > 0;
+    return !hasParams && shouldShowBlankState(getFixtureState) ? (
+      <BlankState />
+    ) : null;
   }
 );
 

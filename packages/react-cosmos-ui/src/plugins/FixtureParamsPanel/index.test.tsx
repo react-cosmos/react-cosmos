@@ -37,3 +37,30 @@ it('sets the changed param', () => {
     year: 2025,
   });
 });
+
+it('only sets numbers in range while typing', () => {
+  const { setFixtureParams } = mockRendererCore({
+    getDeclaredParams: () => ({
+      year: {
+        type: 'number',
+        min: 2020,
+        defaultValue: 2026,
+        currentValue: 2026,
+      },
+    }),
+  });
+  loadPlugins();
+  const { getByLabelText } = render(
+    <ControlPanelRowSlot
+      slotProps={{
+        fixtureId: { path: 'foo.js' },
+        getFixtureState: () => undefined,
+        setFixtureState: () => {},
+      }}
+      plugOrder={[]}
+    />
+  );
+  fireEvent.change(getByLabelText('year'), { target: { value: '202' } });
+  expect(getByLabelText('year')).toHaveValue('202');
+  expect(setFixtureParams).not.toHaveBeenCalled();
+});

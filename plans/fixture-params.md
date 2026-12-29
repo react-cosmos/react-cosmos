@@ -78,9 +78,9 @@ request, and only the latest ones are requested. The cost is that the last value
 starts later when a query is slow.
 
 **Params are reported from inside the decorators.** A decorator can decide not to
-render the fixture, so nothing outside can wait for it. An error boundary around the
-fixture keeps params in the panel when it fails, because the cause can be a param
-value that has to be changed back.
+render the fixture, so nothing outside can wait for it. They're also
+reported when the fixture fails, because the cause can be a param value that has to
+be changed back. The error is passed on, so decorators can still handle it.
 
 **One hook for reading and changing.** A hook that only changes params would leave
 the client with values from the last server render, and two quick clicks on a sort
@@ -96,7 +96,7 @@ rows. The cost is that every change runs the fixture's queries again.
 ## Limits
 
 - Params have to be declared by the fixture function. Declaring them in a nested
-  component throws an error that explains what to do.
+  component of an async fixture throws an error that explains what to do.
 - Params declared after `React.use` get their value, but don't show up in the panel.
   React has no official way to tell a suspended fixture from a failed one.
 - `useFixtureParams` returns no params in decorators and `'use client'` fixtures.

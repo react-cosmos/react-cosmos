@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import type {
   FixtureId,
   FixtureParamValues,
@@ -44,27 +44,25 @@ export function DecoratedFixture({
         {createFixtureNode(fixture, fixtureProps, collector)}
       </FixtureCapture>
     );
-    if (!collector)
-      return decorateFixture(fixtureNode, fixtureOptions, decorators);
-
-    // Params are reported from inside the decorators because the fixture never
-    // runs if a decorator doesn't render it. The global decorators also go
-    // around the fixture to catch its errors, which can be caused by a param
-    // value that the user has to be able to change.
     return decorateFixture(
-      <FixtureParamsProvider
-        fixtureId={fixtureId}
-        fixtureParams={collector.values}
-        declared={collector.declared}
-      >
-        {decorateFixture(fixtureNode, fixtureOptions, globalDecorators)}
-        <Suspense>
+      collector ? (
+        // Params are reported from inside the decorators because the fixture
+        // never runs if a decorator doesn't render it
+        <FixtureParamsProvider
+          fixtureId={fixtureId}
+          fixtureParams={collector.values}
+          declared={collector.declared}
+        >
           <FixtureParamsSync
             fixtureId={fixtureId}
             declared={collector.declared}
-          />
-        </Suspense>
-      </FixtureParamsProvider>,
+          >
+            {fixtureNode}
+          </FixtureParamsSync>
+        </FixtureParamsProvider>
+      ) : (
+        fixtureNode
+      ),
       fixtureOptions,
       decorators
     );

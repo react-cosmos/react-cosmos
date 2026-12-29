@@ -34,7 +34,7 @@ export type SelectFixtureRequest = {
     rendererId: RendererId;
     fixtureId: FixtureId;
     fixtureState: FixtureState;
-    // Missing when connected to a Cosmos UI older than this renderer
+    // Missing when all params have their default value
     fixtureParams?: FixtureParamValues;
   };
 };

@@ -133,7 +133,7 @@ it('ignores other renderers and fixtures', async () => {
 });
 
 it('only carries over shared values', async () => {
-  load();
+  const request = load();
   const shared = { ...currency, shared: true };
   mockParams({ currency: shared, other: currency });
   await waitFor(() => expect(getParams()).toHaveProperty('other'));
@@ -145,6 +145,16 @@ it('only carries over shared values', async () => {
 
   getRouterMethods().selectFixture({ path: 'zwei.js' });
   await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
+  expect(getParams()).toEqual({});
+  expect(request).toHaveBeenCalledWith(expect.any(Object), {
+    type: 'selectFixture',
+    payload: {
+      rendererId: 'primary',
+      fixtureId: { path: 'zwei.js' },
+      fixtureState: {},
+      fixtureParams: { currency: 'USD' },
+    },
+  });
 });
 
 it('applies updates requested by fixtures', async () => {
@@ -161,8 +171,8 @@ it('applies updates requested by fixtures', async () => {
   update({ currency: 'USD', unknown: 'x' });
   await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
   update({ currency: 'invalid' });
-  update({ currency: 'USD' });
-  await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
+  await setTimeout(50);
+  expect(values()).toEqual({ currency: 'USD' });
   update({ currency: 'EUR' });
   await waitFor(() => expect(values()).toEqual({}));
 });
@@ -245,6 +255,16 @@ it('posts default values to a renderer that has other values', async () => {
       payload: { rendererId: 'primary', fixtureId, fixtureParams: {} },
     })
   );
+});
+
+it('keeps the values of renderers when no fixture is selected', async () => {
+  mockCore();
+  mockNotifications();
+  const { request } = onRendererCore();
+  loadPlugins();
+  mockRendererReady('primary', fixtureId);
+  await setTimeout(50);
+  expect(request).not.toHaveBeenCalled();
 });
 
 it('posts values when navigating through the browser history', async () => {
