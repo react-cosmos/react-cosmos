@@ -1,3 +1,5 @@
+import { isEqual } from '../utils/isEqual.js';
+import { mapValues } from '../utils/mapValues.js';
 import type { InputFixtureState } from './inputsTypes.js';
 
 export type FixtureParamValue = string | number | boolean;
@@ -32,15 +34,26 @@ export function resolveFixtureParam(
   return isValidValue(param, defaultValue, value) ? value : defaultValue;
 }
 
-export function applyFixtureParamValues(
-  params: FixtureParamsState,
-  values: FixtureParamValues
+// Params are declared again after each server render. The user might've changed
+// their values in the meantime, so those are kept as long as they still fit.
+export function mergeFixtureParams(
+  declared: FixtureParamsState,
+  prevParams: FixtureParamsState = {}
 ): FixtureParamsState {
+  const prevValues = getFixtureParamValues(prevParams);
+  const params = mapValues(declared, (param, name) =>
+    name in prevParams ? setFixtureParamValue(param, prevValues[name]) : param
+  );
+  return isEqual(params, prevParams) ? prevParams : params;
+}
+
+export function getFixtureParamValues(
+  params: FixtureParamsState = {}
+): FixtureParamValues {
   return Object.fromEntries(
-    Object.entries(params).map(([name, param]) => [
-      name,
-      withCurrentValue(param, resolveFixtureParam(param, values[name])),
-    ])
+    Object.entries(params)
+      .map(([name, param]) => [name, getFixtureParamValue(param)] as const)
+      .filter(([n, v]) => v !== getDefaultFixtureParamValue(params[n]))
   );
 }
 
@@ -60,10 +73,11 @@ function getPrimitive(value: { type: string; data?: unknown }) {
   return value.data as FixtureParamValue;
 }
 
-function withCurrentValue(
+export function setFixtureParamValue(
   param: FixtureParamState,
-  value: FixtureParamValue
+  newValue: unknown
 ): FixtureParamState {
+  const value = resolveFixtureParam(param, newValue);
   return {
     ...param,
     currentValue:

@@ -3,7 +3,7 @@ import React from 'react';
 import type {
   FixtureId,
   FixtureList,
-  FixtureParamValues,
+  FixtureParamsState,
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
@@ -16,12 +16,8 @@ type Props = {
   rendererConnect: RendererConnect;
   locked: boolean;
   selectedFixture: SelectedFixture | null;
-  selectFixture(
-    fixtureId: FixtureId,
-    initialFixtureState: FixtureState,
-    fixtureParams?: FixtureParamValues
-  ): void;
-  setFixtureParams?(fixtureParams: FixtureParamValues): void;
+  selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
+  setFixtureParams?(params: FixtureParamsState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
 };

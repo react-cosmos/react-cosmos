@@ -74,9 +74,6 @@ export function mockRouter(methods: MethodsOf<RouterSpec> = {}) {
     getSelectedFixtureId: vi.fn(),
     selectFixture: vi.fn(),
     unselectFixture: vi.fn(),
-    getFixtureParams: () => ({}),
-    setFixtureParams: vi.fn(),
-    shareFixtureParams: vi.fn(),
     ...methods,
   };
   mockMethodsOf<RouterSpec>('router', allMethods);
@@ -132,9 +129,6 @@ export function mockRendererCore(methods: MethodsOf<RendererCoreSpec> = {}) {
     getAllFixtureState: vi.fn(),
     getFixtureState: vi.fn(),
     setFixtureState: vi.fn(),
-    getDeclaredParams: vi.fn(),
-    getFixtureParams: vi.fn(),
-    setFixtureParams: vi.fn(),
     setGlobalFixtureState: vi.fn(),
     ...methods,
   };
@@ -179,7 +173,6 @@ export function onRouter(events: EventsOf<RouterSpec> = {}) {
     fixtureSelect: vi.fn(),
     fixtureReselect: vi.fn(),
     fixtureUnselect: vi.fn(),
-    fixtureParamsChange: vi.fn(),
     ...events,
   };
   on<RouterSpec>('router', allEvents);

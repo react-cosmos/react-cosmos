@@ -21,11 +21,6 @@ export function pushUrlParams(urlParams: PlaygroundParams) {
   history.pushState({}, '', createRelativeUrlWithQuery(query));
 }
 
-export function replaceUrlParams(urlParams: PlaygroundParams) {
-  const query = buildPlaygroundQueryString(urlParams);
-  history.replaceState({}, '', createRelativeUrlWithQuery(query));
-}
-
 export function subscribeToLocationChanges(
   userHandler: (urlParams: PlaygroundParams) => unknown
 ) {

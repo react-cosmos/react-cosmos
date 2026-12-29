@@ -1,7 +1,6 @@
 import type {
   FixtureList,
   FixtureParamsState,
-  FixtureParamValues,
   FixtureState,
   FixtureStateChange,
   MessageType,
@@ -29,8 +28,8 @@ export type RendererCoreSpec = {
     fixtures: FixtureList;
     fixtureState: FixtureState;
     globalFixtureState: FixtureState;
-    // Params declared by the selected fixture
-    declaredParams: FixtureParamsState;
+    // Carried over to the next selected fixtures
+    sharedParams: FixtureParamsState;
   };
   methods: {
     getRendererUrl(): null | string;
@@ -44,9 +43,6 @@ export type RendererCoreSpec = {
     getAllFixtureState(): FixtureState;
     getFixtureState: GetFixtureState;
     setFixtureState: SetFixtureStateByName;
-    getDeclaredParams(): FixtureParamsState;
-    getFixtureParams(): FixtureParamValues;
-    setFixtureParams(changes: FixtureParamValues): void;
     setGlobalFixtureState<T>(name: string, state: T): void;
   };
   events: {

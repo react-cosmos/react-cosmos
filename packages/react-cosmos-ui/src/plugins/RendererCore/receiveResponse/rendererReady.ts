@@ -5,9 +5,12 @@ import type { RouterSpec } from '../../Router/spec.js';
 import type { RendererCoreContext, State } from '../shared/index.js';
 import {
   postSelectFixtureRequest,
-  postSetFixtureParamsRequest,
   postSetFixtureStateRequest,
 } from '../shared/postRequest.js';
+import {
+  getInitialFixtureState,
+  saveSharedParams,
+} from '../shared/sharedParams.js';
 
 export function receiveRendererReadyResponse(
   context: RendererCoreContext,
@@ -22,15 +25,19 @@ export function receiveRendererReadyResponse(
   function stateUpdater(prevState: State) {
     // The first announced renderer becomes the primary one
     const primaryRendererId = prevState.primaryRendererId || rendererId;
-    const { connectedRendererIds, fixtureState } = prevState;
+    const connectedRendererIds = addToSet(
+      prevState.connectedRendererIds,
+      rendererId
+    );
 
-    return {
-      ...prevState,
-      connectedRendererIds: addToSet(connectedRendererIds, rendererId),
-      primaryRendererId,
-      fixtureState:
-        rendererId === primaryRendererId ? globalFixtureState : fixtureState,
-    };
+    return rendererId === primaryRendererId
+      ? {
+          ...saveSharedParams(prevState),
+          connectedRendererIds,
+          primaryRendererId,
+          fixtureState: globalFixtureState,
+        }
+      : { ...prevState, connectedRendererIds };
   }
 
   function afterStateChanged() {
@@ -40,17 +47,16 @@ export function receiveRendererReadyResponse(
     const routerFixtureId = router.getSelectedFixtureId();
 
     if (routerFixtureId && !isEqual(routerFixtureId, rendererFixtureId)) {
-      const { fixtureState } = context.getState();
+      const state = context.getState();
       postSelectFixtureRequest(
         context,
         rendererId,
         routerFixtureId,
-        fixtureState
+        rendererId === state.primaryRendererId
+          ? getInitialFixtureState(state)
+          : state.fixtureState
       );
     } else if (rendererFixtureId) {
-      if (routerFixtureId) {
-        postSetFixtureParamsRequest(context, rendererId, rendererFixtureId);
-      }
       if (Object.keys(globalFixtureState).length > 0) {
         postSetFixtureStateRequest(
           context,

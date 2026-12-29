@@ -5,12 +5,14 @@ import { applyFixtureStateChange, fixtureStateByName } from 'react-cosmos-core';
 import { loadPlugins, resetPlugins } from 'react-plugin';
 import { ControlPanelRowSlot } from '../../slots/ControlPanelRowSlot.js';
 import { mockStorage } from '../../testHelpers/pluginMocks.js';
+import { register as registerNumberInput } from '../NumberInput/index.js';
 import { register as registerSelectInput } from '../SelectInput/index.js';
 import { register as registerStandardInput } from '../StandardInput/index.js';
 import { register } from './index.js';
 
 beforeEach(() => {
   register();
+  registerNumberInput();
   registerSelectInput();
   registerStandardInput();
   mockStorage();
@@ -74,4 +76,22 @@ it('resets all inputs', () => {
 
   fireEvent.click(getByTitle('Reset to default values'));
   expect(fixtureState).toEqual(createFsState('foo', 'red'));
+});
+
+it('only changes params to numbers in range', () => {
+  const createParams = (currentValue: number): FixtureState => ({
+    params: {
+      year: { type: 'number', min: 2020, defaultValue: 2026, currentValue },
+    },
+  });
+  const fixtureState = createParams(2026);
+  const { getByText, getByLabelText } = loadTestPlugins(fixtureState);
+  getByText('Params');
+
+  fireEvent.change(getByLabelText('year'), { target: { value: '202' } });
+  expect(getByLabelText('year')).toHaveValue('202');
+  expect(fixtureState).toEqual(createParams(2026));
+
+  fireEvent.change(getByLabelText('year'), { target: { value: '2025' } });
+  expect(fixtureState).toEqual(createParams(2025));
 });

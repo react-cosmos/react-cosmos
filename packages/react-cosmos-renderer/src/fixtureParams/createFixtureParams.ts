@@ -4,7 +4,11 @@ import type {
   FixtureParamValue,
   FixtureParamValues,
 } from 'react-cosmos-core';
-import { createValue, resolveFixtureParam } from 'react-cosmos-core';
+import {
+  createValue,
+  getFixtureParamValue,
+  setFixtureParamValue,
+} from 'react-cosmos-core';
 import type { UseSelectArgs } from '../fixture/useFixtureSelect/shared.js';
 import { getDefaultSelectValue } from '../fixture/useFixtureSelect/shared.js';
 
@@ -41,8 +45,8 @@ export function createFixtureParams(values: FixtureParamValues) {
       throw new Error(
         `Fixture param "${name}" was declared too late. Declare params in the fixture function and pass their values down as props.`
       );
-    declared[name] = param;
-    return resolveFixtureParam(param, values[name]) as T;
+    declared[name] = setFixtureParamValue(param, values[name]);
+    return getFixtureParamValue(declared[name]) as T;
   }
 
   function declareStandard<T extends string | boolean>(

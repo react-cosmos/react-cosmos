@@ -14,14 +14,14 @@ import { InputsActionSlot } from '../../slots/InputsActionSlot.js';
 import { InputSlot } from '../../slots/InputSlot.js';
 
 type Props = {
-  title?: string;
+  title: string;
   fixtureState: InputsFixtureState | undefined;
   actionOrder: string[];
   onInputsChange: (changedInputs: InputsFixtureState) => void;
 };
 
 export function InputsPanel({
-  title = 'Inputs',
+  title,
   fixtureState,
   actionOrder,
   onInputsChange,

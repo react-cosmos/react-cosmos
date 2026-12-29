@@ -1,5 +1,5 @@
 import React from 'react';
-import type { DecoratorProps } from 'react-cosmos-core';
+import type { DecoratorProps, FixtureState } from 'react-cosmos-core';
 import { isEqual } from 'react-cosmos-core';
 import type { FixtureContextValue } from 'react-cosmos-renderer/client';
 import { FixtureContext } from 'react-cosmos-renderer/client';
@@ -67,6 +67,9 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
   }
 }
 
-function fixtureStateChanged(fS1: object, fS2?: object) {
-  return !isEqual(fS1, fS2);
+// Params only have an effect once the server renders the fixture again, which
+// changes the children. Rendering the same failed fixture before that would crash
+// the page, because params are also added to the fixture state after it fails.
+function fixtureStateChanged(fS1: FixtureState, fS2: FixtureState = {}) {
+  return !isEqual({ ...fS1, params: null }, { ...fS2, params: null });
 }

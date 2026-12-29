@@ -122,13 +122,22 @@ export function FixtureProvider(props: Props) {
     [rendererConnect, rendererId]
   );
 
+  // While hydrating, React can compute the same state again on every render. Keep
+  // the same object when nothing changed, otherwise effects that depend on it and
+  // cause another render would never stop.
+  const fixtureStateRef = React.useRef(state.fixtureState);
+  if (!isEqual(fixtureStateRef.current, state.fixtureState)) {
+    fixtureStateRef.current = state.fixtureState;
+  }
+  const fixtureState = fixtureStateRef.current;
+
   const contextValue = React.useMemo(
     () => ({
-      fixtureState: state.fixtureState,
+      fixtureState,
       setFixtureState,
       changeFixture,
     }),
-    [changeFixture, setFixtureState, state.fixtureState]
+    [changeFixture, fixtureState, setFixtureState]
   );
 
   return (

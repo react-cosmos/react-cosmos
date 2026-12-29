@@ -23,7 +23,11 @@ it('renders fullscreen button', async () => {
   mockCore();
   mockRendererCore({
     getRendererUrl: () => `/_renderer.html`,
-    getFixtureParams: () => ({ year: 2025 }),
+    getFixtureState: (context, name) =>
+      name === 'params' && {
+        year: { type: 'number', defaultValue: 2026, currentValue: 2025 },
+        month: { type: 'number', defaultValue: 1, currentValue: 1 },
+      },
   });
   const windowOpenMock = mockWindowOpen();
 

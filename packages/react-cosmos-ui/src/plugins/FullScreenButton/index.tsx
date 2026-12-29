@@ -1,5 +1,5 @@
 import React from 'react';
-import { createWebRendererUrl } from 'react-cosmos-core';
+import { createWebRendererUrl, getFixtureParamValues } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { RendererActionSlotProps } from '../../slots/RendererActionSlot.js';
 import type { CoreSpec } from '../Core/spec.js';
@@ -25,7 +25,9 @@ namedPlug<RendererActionSlotProps>(
       if (rendererUrl) {
         const fixtureUrl = createWebRendererUrl(rendererUrl, {
           fixtureId,
-          fixtureParams: rendererCore.getFixtureParams(),
+          fixtureParams: getFixtureParamValues(
+            rendererCore.getFixtureState('params')
+          ),
           locked: true,
         });
         // noopener is required to prevent reuse of sessionStorage from the

@@ -2,18 +2,11 @@ import { setTimeout } from 'node:timers/promises';
 import { waitFor } from '@testing-library/dom';
 import { fireEvent, render } from '@testing-library/react';
 import React from 'react';
-import type {
-  FixtureParamsState,
-  FixtureState,
-  FixtureStateValues,
-} from 'react-cosmos-core';
+import type { FixtureState, FixtureStateValues } from 'react-cosmos-core';
 import { applyFixtureStateChange, fixtureStateByName } from 'react-cosmos-core';
 import { loadPlugins, resetPlugins } from 'react-plugin';
 import { ControlPanelRowSlot } from '../../slots/ControlPanelRowSlot.js';
-import {
-  mockRendererCore,
-  mockStorage,
-} from '../../testHelpers/pluginMocks.js';
+import { mockStorage } from '../../testHelpers/pluginMocks.js';
 import { register } from './index.js';
 import { PROPS_TREE_EXPANSION_STORAGE_KEY } from './shared.js';
 
@@ -23,11 +16,7 @@ afterEach(resetPlugins);
 
 const fixtureId = { path: 'foo.js' };
 
-function loadTestPlugins(
-  fixtureState: FixtureState,
-  declaredParams: FixtureParamsState = {}
-) {
-  mockRendererCore({ getDeclaredParams: () => declaredParams });
+function loadTestPlugins(fixtureState: FixtureState) {
   loadPlugins();
   return render(
     <ControlPanelRowSlot
@@ -56,8 +45,10 @@ it('renders blank state', async () => {
 
 it('hides blank state when the fixture has params', async () => {
   mockStorage();
-  const { queryByText } = loadTestPlugins(createFsState({}), {
-    year: { type: 'number', defaultValue: 2026, currentValue: 2026 },
+  const { queryByText } = loadTestPlugins({
+    params: {
+      year: { type: 'number', defaultValue: 2026, currentValue: 2026 },
+    },
   });
   await setTimeout(600);
   expect(queryByText(/no inputs/i)).toBeNull();

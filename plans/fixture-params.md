@@ -38,23 +38,46 @@ updateParams({ desc: !params.desc });
 ## How it works
 
 1. The fixture runs on the server and declares its params.
-2. The renderer sends them to the playground (`declaredParamsChange`).
-3. The user changes a param. The playground stores the value in its URL and sends
-   all values to the renderers (`setFixtureParams`).
-4. The renderer puts them in its `params` query param, and Next.js renders
-   the fixture again.
+2. The renderer adds them to the fixture state, under `params`. They have the same
+   shape as `inputs`, so the playground shows them with the same controls.
+3. The user changes a param, which changes the fixture state like any input.
+4. The renderer puts the values in its `params` query param, and Next.js renders the
+   fixture again.
 
-**The playground owns values, the fixture owns declarations.** Renderers can ask
-for a change (`updateFixtureParams`), but never send back current values, so there's
-nothing to reconcile. In the code, `fixtureParams` always means values and
-`declaredParams` means declarations.
+This uses the existing fixture state messages. In the code, `declaredParams` are the
+params from the last server render, and `fixtureParams` are only the values that
+differ from their defaults.
 
-Both sides use `resolveFixtureParam` to decide if a value fits a declaration, and
-fall back to the default. This covers values from another fixture, URLs edited by
-hand and options that no longer exist.
+`mergeFixtureParams` combines new declarations with values changed in the meantime.
+Values that don't fit fall back to the default. This covers values from another
+fixture, URLs edited by hand and options that no longer exist.
 
 Params stay in the panel when the fixture fails, so a value that caused the error can
 be changed back.
+
+## Where values live
+
+**In fixture state, next to inputs.** The alternative was the playground URL, next to
+the selected fixture.
+
+|                                | Fixture state       | Playground URL        |
+| ------------------------------ | ------------------- | --------------------- |
+| Reloading the playground       | Resets, like inputs | Keeps values          |
+| Playground links and Back      | Only the fixture    | Also the values       |
+| Full screen links              | Include the values  | Include the values    |
+| Changes made in full screen    | Stay in that window | Also update the panel |
+| Full screen without playground | Can change values   | Can't change values   |
+| Messages                       | No new ones         | Three new ones        |
+
+**All controls follow one rule.** Params and inputs look the same in the panel, so
+only one of them surviving a reload would be confusing.
+
+**Params belong in the URL of the renderer, not of the playground.** They decide what
+the renderer renders. The playground URL only says which fixture is selected. A set of
+values can be kept by bookmarking the full screen page.
+
+Keeping values after a reload is useful, and Storybook does it, but for all controls.
+That can be a separate feature, for inputs and params together.
 
 ## Decisions
 
@@ -71,9 +94,6 @@ request-scoped global state. The cost is that `'use client'` fixtures don't rece
 params, because functions can't be passed to the client. They can use fixture
 inputs.
 
-**Selecting and setting params are separate messages.** `selectFixture` starts
-over, while `setFixtureParams` updates the fixture in place.
-
 **One request at a time, at most every 300 ms.** Next.js doesn't cancel outdated
 requests, so changing a param quickly would run the fixture and its queries for every
 value. The first change is requested right away. The next ones wait, and only the
@@ -85,9 +105,8 @@ the client with values from the last server render, and two quick clicks on a so
 header would count as one.
 
 **Sharing is opt-in (`shared: true`).** A shared value carries over to the next
-fixtures that declare the same param, until it's changed or reset. The values in the
-URL count as changes too, so after going back in the browser, the value of that
-fixture is the one that carries over.
+fixtures that declare the same param, until it's changed or reset. Clicking on the
+selected fixture again resets its other params, but keeps the shared ones.
 
 Without `shared`, a value is forgotten when another fixture is selected. This is the
 default because the same name can mean different things, like "year" as a filter or as
@@ -103,7 +122,9 @@ rows. The cost is that every change runs the fixture's queries again.
 - Params declared after `React.use` get their value, but don't show up in the panel.
   React has no official way to tell a suspended fixture from a failed one.
 - `useFixtureParams` returns no params in decorators and `'use client'` fixtures.
-- Changing params needs a connected playground, also from the hook.
+- Changes made in a full screen window don't reach the playground, like inputs.
+- A shared value also reaches fixtures that declare the same param without `shared`.
+  Preventing this would need a second query param, because the server only gets values.
 - Params have their default value without `readSearchParams`, which includes static
   exports. A warning explains this in development.
 - Two playground tabs with the same fixture can overwrite each other's values in

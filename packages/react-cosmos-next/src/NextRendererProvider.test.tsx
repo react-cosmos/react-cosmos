@@ -1,6 +1,6 @@
 import { act, render, waitFor } from '@testing-library/react';
 import React from 'react';
-import type { FixtureId } from 'react-cosmos-core';
+import type { FixtureId, FixtureParamsState } from 'react-cosmos-core';
 import { encodeRendererUrlFixture } from 'react-cosmos-core';
 import { RendererContext } from 'react-cosmos-renderer/client';
 import { NextRendererProvider } from './NextRendererProvider.js';
@@ -55,8 +55,12 @@ function delayNavigation() {
     });
 }
 
+function createYear(currentValue = 2020): FixtureParamsState {
+  return { year: { type: 'number', defaultValue: 2020, currentValue } };
+}
+
 function setYear(year?: number) {
-  act(() => renderer.setFixtureParams!(year ? { year } : {}));
+  act(() => renderer.setFixtureParams!(createYear(year)));
 }
 
 function getRequestedUrls() {
@@ -109,6 +113,16 @@ it('ignores values that are already in the URL', () => {
   expect(router.replace).not.toHaveBeenCalled();
 });
 
+it('keeps shared values that the fixture does not declare', () => {
+  load(`?params=${encodeURIComponent('{"currency":"USD","year":2025}')}`);
+  setYear(2025);
+  expect(router.replace).not.toHaveBeenCalled();
+  setYear(2026);
+  expect(getRequestedUrls()[0].query).toEqual({
+    params: '{"currency":"USD","year":2026}',
+  });
+});
+
 it('only requests the latest values after the server responds', async () => {
   const finishNavigation = delayNavigation();
   load();
@@ -147,7 +161,7 @@ it('requests the same values again after resetting them', async () => {
 it('includes fixture params when selecting a fixture', () => {
   load();
   const nextId = { path: 'two.js' };
-  act(() => renderer.selectFixture(nextId, {}, { year: 2025 }));
+  act(() => renderer.selectFixture(nextId, { params: createYear(2025) }));
   expect(getRequestedUrls()).toEqual([
     {
       pathname: `/cosmos/${encodeRendererUrlFixture(nextId)}`,

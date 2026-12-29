@@ -134,7 +134,7 @@ The controls show up in the _Params_ panel. These are the available types:
 | `number`  | `defaultValue`, `min?`, `max?` | Number                     |
 | `date`    | `defaultValue`, `min?`, `max?` | ISO date like `2026-01-31` |
 
-Param values are stored in the Cosmos UI URL, so you can reload the page or share a link without losing them. Click on the selected fixture again to reset them.
+Like fixture inputs, params are reset when you reload the Cosmos UI. Clicking on the selected fixture again also resets them, except for shared params. To keep a set of values, open the fixture in full screen and bookmark that page, because its URL includes them.
 
 ### Shared params
 
@@ -143,6 +143,8 @@ Param values are forgotten when you select another fixture. Set `shared: true` t
 ```tsx
 params.select('currency', { options: ['EUR', 'USD'], shared: true });
 ```
+
+Set `shared: true` in every fixture that uses the param. Without it, a fixture can still receive a shared value, but it doesn't carry over its own changes.
 
 ### Using params in Client components
 
@@ -162,7 +164,7 @@ export function PriceHeader() {
 }
 ```
 
-The hook works in components rendered by a Server fixture, but not in decorators. The fixture has to declare the params, `desc` in this case. The values change right away, before the server renders the fixture again. Changing them requires the Cosmos UI to be open.
+The hook works in components rendered by a Server fixture, but not in decorators. The fixture has to declare the params, `desc` in this case. The values change right away, before the server renders the fixture again.
 
 ### Limitations
 

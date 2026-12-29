@@ -12,32 +12,38 @@ const { namedPlug, register } = createPlugin<InputsPanelSpec>({
   },
 });
 
-namedPlug<ControlPanelRowSlotProps>(
-  'controlPanelRow',
-  'inputs',
-  ({ pluginContext, slotProps }) => {
-    const { actionOrder } = pluginContext.getConfig();
-    const { getFixtureState, setFixtureState } = slotProps;
+plugPanel('inputs', 'Inputs');
+plugPanel('params', 'Params');
 
-    const fixtureState = getFixtureState<InputsFixtureState>('inputs');
-    const onInputsChange = useCallback(
-      (changedInputs: InputsFixtureState) =>
-        setFixtureState<InputsFixtureState>('inputs', prevInputs => ({
-          ...prevInputs,
-          ...changedInputs,
-        })),
-      [setFixtureState]
-    );
+function plugPanel(name: 'inputs' | 'params', title: string) {
+  namedPlug<ControlPanelRowSlotProps>(
+    'controlPanelRow',
+    name,
+    ({ pluginContext, slotProps }) => {
+      const { actionOrder } = pluginContext.getConfig();
+      const { getFixtureState, setFixtureState } = slotProps;
 
-    return (
-      <InputsPanel
-        fixtureState={fixtureState}
-        actionOrder={actionOrder}
-        onInputsChange={onInputsChange}
-      />
-    );
-  }
-);
+      const fixtureState = getFixtureState<InputsFixtureState>(name);
+      const onInputsChange = useCallback(
+        (changedInputs: InputsFixtureState) =>
+          setFixtureState<InputsFixtureState>(name, prevInputs => ({
+            ...prevInputs,
+            ...changedInputs,
+          })),
+        [setFixtureState]
+      );
+
+      return (
+        <InputsPanel
+          title={title}
+          fixtureState={fixtureState}
+          actionOrder={actionOrder}
+          onInputsChange={onInputsChange}
+        />
+      );
+    }
+  );
+}
 
 export { register };
 

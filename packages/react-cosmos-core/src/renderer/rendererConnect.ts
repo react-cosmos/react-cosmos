@@ -1,7 +1,3 @@
-import type {
-  FixtureParamsState,
-  FixtureParamValues,
-} from '../fixtureState/fixtureParams.js';
 import type { FixtureState } from '../fixtureState/types.js';
 import type {
   NotificationItem,
@@ -34,8 +30,6 @@ export type SelectFixtureRequest = {
     rendererId: RendererId;
     fixtureId: FixtureId;
     fixtureState: FixtureState;
-    // Missing when all params have their default value
-    fixtureParams?: FixtureParamValues;
   };
 };
 
@@ -57,24 +51,12 @@ export type SetFixtureStateRequest = {
   };
 };
 
-// Unlike fixture state, which lives in the renderer client, fixture params are
-// inputs for rendering the fixture on the server
-export type SetFixtureParamsRequest = {
-  type: 'setFixtureParams';
-  payload: {
-    rendererId: RendererId;
-    fixtureId: FixtureId;
-    fixtureParams: FixtureParamValues;
-  };
-};
-
 export type RendererRequest =
   | PingRenderersRequest
   | ReloadRendererRequest
   | SelectFixtureRequest
   | UnselectFixtureRequest
-  | SetFixtureStateRequest
-  | SetFixtureParamsRequest;
+  | SetFixtureStateRequest;
 
 export type RendererReadyResponse = {
   type: 'rendererReady';
@@ -131,28 +113,6 @@ export type FixtureStateChangeResponse = {
   };
 };
 
-// Sent after each server render with the params declared by the fixture
-export type DeclaredParamsChangeResponse = {
-  type: 'declaredParamsChange';
-  payload: {
-    rendererId: RendererId;
-    fixtureId: FixtureId;
-    declaredParams: FixtureParamsState;
-  };
-};
-
-// Sent when a fixture wants to change its own params. The Cosmos UI owns the
-// param values, so it's the one to apply the change and update all renderers.
-export type UpdateFixtureParamsResponse = {
-  type: 'updateFixtureParams';
-  payload: {
-    rendererId: RendererId;
-    fixtureId: FixtureId;
-    // Only includes the changed values
-    fixtureParams: FixtureParamValues;
-  };
-};
-
 export type PlaygroundCommandResponse = {
   type: 'playgroundCommand';
   payload: {
@@ -194,8 +154,6 @@ export type RendererResponse =
   | FixtureListUpdateResponse
   | FixtureChangeResponse
   | FixtureStateChangeResponse
-  | DeclaredParamsChangeResponse
-  | UpdateFixtureParamsResponse
   | PlaygroundCommandResponse
   | PushStickyNotificationResponse
   | RemoveStickyNotificationResponse

@@ -5,7 +5,6 @@ import './ClassStatePanel/index.js';
 import './Core/index.js';
 import './DateInput/index.js';
 import './FixtureBookmark/index.js';
-import './FixtureParamsPanel/index.js';
 import './FixtureSearch/index.js';
 import './FixtureTree/index.js';
 import './FullScreenButton/index.js';

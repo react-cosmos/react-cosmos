@@ -13,6 +13,7 @@ import {
   pickSerializableValues,
   stringifyFixtureId,
 } from 'react-cosmos-core';
+import { FixtureParamsRequester } from '../fixtureParams/FixtureParamsRequester.js';
 import { DecoratedFixture } from './DecoratedFixture.js';
 import { FixtureProvider } from './FixtureProvider.js';
 
@@ -71,8 +72,8 @@ export function FixtureModule({
       fixtureOptions={serializableOptions}
       lazy={lazy}
     >
+      {fixtureParams && <FixtureParamsRequester />}
       <DecoratedFixture
-        fixtureId={fixtureId}
         fixture={fixture}
         fixtureOptions={options}
         fixtureProps={fixtureProps}

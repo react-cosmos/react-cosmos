@@ -1,17 +1,21 @@
-import { createParamsCollector } from './createParamsCollector.js';
+import type { FixtureParamsState } from 'react-cosmos-core';
 import { ParamsFixture } from './ParamsFixture.js';
 
 type Fixture = (props: any) => any;
 
-function run(fixture: Fixture, values = {}) {
-  const collector = createParamsCollector(values);
+function run(fixture: Fixture, fixtureParams = {}) {
+  let declareParams!: (params: FixtureParamsState) => void;
+  const declared = new Promise<FixtureParamsState>(resolve => {
+    declareParams = resolve;
+  });
   const node = () =>
     ParamsFixture({
       Component: fixture,
       fixtureProps: { extra: 1 },
-      collector,
+      fixtureParams,
+      declareParams,
     });
-  return { node, collector };
+  return { node, declared };
 }
 
 it('passes param values and other props to the fixture', () => {
@@ -23,12 +27,12 @@ it('passes param values and other props to the fixture', () => {
 });
 
 it('reports params declared after async work', async () => {
-  const { node, collector } = run(async ({ params }) => {
+  const { node, declared } = run(async ({ params }) => {
     await Promise.resolve();
     return params.number('n', { defaultValue: 2, max: 3 });
   });
   expect(await node()).toBe(2);
-  expect(await collector.declared).toEqual({
+  expect(await declared).toEqual({
     n: { type: 'number', defaultValue: 2, currentValue: 2, max: 3 },
   });
 });
@@ -39,24 +43,24 @@ it('reports params when the fixture fails', async () => {
     throw new Error('sync');
   });
   expect(sync.node).toThrow('sync');
-  expect(Object.keys(await sync.collector.declared)).toEqual(['t']);
+  expect(Object.keys(await sync.declared)).toEqual(['t']);
 
   const async = run(async ({ params }) => {
     params.boolean('b', { defaultValue: true });
     throw new Error('async');
   });
   await expect(async.node()).rejects.toThrow('async');
-  expect(Object.keys(await async.collector.declared)).toEqual(['b']);
+  expect(Object.keys(await async.declared)).toEqual(['b']);
 });
 
 it('rejects params declared after the fixture returned', async () => {
   let params: any;
-  const { node, collector } = run(props => {
+  const { node, declared } = run(props => {
     params = props.params;
     return null;
   });
   node();
-  await collector.declared;
+  await declared;
   expect(() => params.string('t', { defaultValue: '' })).toThrow(
     'declared too late'
   );

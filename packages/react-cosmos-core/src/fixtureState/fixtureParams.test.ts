@@ -1,7 +1,9 @@
 import {
-  applyFixtureParamValues,
+  getFixtureParamValues,
+  mergeFixtureParams,
   parseFixtureParams,
   resolveFixtureParam,
+  setFixtureParamValue,
 } from './fixtureParams.js';
 import type { InputFixtureState } from './inputsTypes.js';
 
@@ -49,12 +51,50 @@ it.each([
   expect(resolveFixtureParam(param, value)).toBe(expected);
 });
 
-it('applies values to matching params', () => {
-  expect(
-    applyFixtureParamValues({ select, boolean }, { boolean: true, other: 'x' })
-  ).toEqual({
-    select,
-    boolean: { ...boolean, currentValue: { type: 'primitive', data: true } },
+it('only returns values that differ from their defaults', () => {
+  const params = { select, boolean: setFixtureParamValue(boolean, true) };
+  expect(getFixtureParamValues(params)).toEqual({ boolean: true });
+});
+
+describe('merging declared params', () => {
+  const changed = setFixtureParamValue(number, 5);
+
+  it('uses declared values of new params', () => {
+    expect(mergeFixtureParams({ number: changed })).toEqual({
+      number: changed,
+    });
+  });
+
+  it('keeps values changed since the last request', () => {
+    expect(mergeFixtureParams({ number }, { number: changed })).toEqual({
+      number: changed,
+    });
+    expect(mergeFixtureParams({ number: changed }, { number })).toEqual({
+      number,
+    });
+  });
+
+  it('uses new defaults, options and limits', () => {
+    const next = { ...number, max: 4, defaultValue: 2, currentValue: 2 };
+    expect(mergeFixtureParams({ number: next }, { number })).toEqual({
+      number: next,
+    });
+    expect(mergeFixtureParams({ number: next }, { number: changed })).toEqual({
+      number: next,
+    });
+  });
+
+  it('removes params that are no longer declared', () => {
+    expect(mergeFixtureParams({ select }, { select, number })).toEqual({
+      select,
+    });
+  });
+
+  it('returns the previous params when nothing changed', () => {
+    const prevParams = { number };
+    expect(mergeFixtureParams({ number: { ...number } }, prevParams)).toBe(
+      prevParams
+    );
   });
 });
 

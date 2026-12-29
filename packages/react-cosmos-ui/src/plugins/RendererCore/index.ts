@@ -3,12 +3,6 @@ import { fixtureStateByName } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { CoreSpec } from '../Core/spec.js';
 import type { RouterSpec } from '../Router/spec.js';
-import {
-  getDeclaredParams,
-  getFixtureParams,
-  setFixtureParams,
-} from './fixtureParams.js';
-import { onRouterFixtureParamsChange } from './onRouterFixtureParamsChange.js';
 import { onRouterFixtureReselect } from './onRouterFixtureReselect.js';
 import { onRouterFixtureSelect } from './onRouterFixtureSelect.js';
 import { onRouterFixtureUnselect } from './onRouterFixtureUnselect.js';
@@ -31,7 +25,7 @@ const { on, register, onLoad } = createPlugin<RendererCoreSpec>({
     fixtures: {},
     fixtureState: {},
     globalFixtureState: {},
-    declaredParams: {},
+    sharedParams: {},
   },
   methods: {
     getRendererUrl,
@@ -45,9 +39,6 @@ const { on, register, onLoad } = createPlugin<RendererCoreSpec>({
     getAllFixtureState,
     getFixtureState,
     setFixtureState,
-    getDeclaredParams,
-    getFixtureParams,
-    setFixtureParams,
     setGlobalFixtureState,
   },
 });
@@ -68,7 +59,6 @@ on<RouterSpec>('router', {
   fixtureSelect: onRouterFixtureSelect,
   fixtureReselect: onRouterFixtureReselect,
   fixtureUnselect: onRouterFixtureUnselect,
-  fixtureParamsChange: onRouterFixtureParamsChange,
 });
 
 export { register };
