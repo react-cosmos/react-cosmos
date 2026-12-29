@@ -185,7 +185,7 @@ testRenderer(
   }
 );
 
-const renderedNames: string[] = [];
+let renderedNames: string[] = [];
 function NameLogger({ name }: { name: string }) {
   renderedNames.push(name);
   return <>{name}</>;
@@ -200,7 +200,7 @@ testRenderer(
   async ({ rootText, update, selectFixture, getLastFixtureState }) => {
     selectFixture({ rendererId, fixtureId, fixtureState: {} });
     await getLastFixtureState();
-    renderedNames.length = 0;
+    renderedNames = [];
     update({
       rendererId,
       fixtures: wrapDefaultExport({ first: <NameLogger name="B" /> }),
@@ -218,7 +218,7 @@ testRenderer(
     fixtures: wrapDefaultExport({ first: <NameLogger name="B" /> }),
   },
   async ({ rootText, selectFixture }) => {
-    renderedNames.length = 0;
+    renderedNames = [];
     selectFixture({
       rendererId,
       fixtureId,
