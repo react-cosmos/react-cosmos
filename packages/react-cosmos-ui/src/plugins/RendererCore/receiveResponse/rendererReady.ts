@@ -47,7 +47,9 @@ export function receiveRendererReadyResponse(
         fixtureState
       );
     } else if (rendererFixtureId) {
-      // The fixture state was just reset if this is the primary renderer
+      // This replaces the renderer's fixture state, so it has to include inputs
+      // and not just global state. For the primary renderer they're the same,
+      // because its state was just reset.
       const { fixtureState } = context.getState();
       if (Object.keys(fixtureState).length > 0) {
         postSetFixtureStateRequest(
