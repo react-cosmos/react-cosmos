@@ -22,6 +22,6 @@
     "react-cosmos-plugin-open-fixture": "7.5.0",
     "react-cosmos-plugin-vite": "7.5.1",
     "react-dom": "19.2.8",
-    "vite": "8.2.1"
+    "vite": "8.4.5"
   }
 }
