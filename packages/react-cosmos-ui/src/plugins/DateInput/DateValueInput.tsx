@@ -35,7 +35,8 @@ export function DateValueInput({
         <Input
           id={id}
           type="date"
-          min={minValue}
+          // Typing a year goes through years like 0002 and 0020
+          min={minValue ?? '1000-01-01'}
           max={maxValue}
           value={draft ?? data}
           // Prevent password managers from adding a menu to this input

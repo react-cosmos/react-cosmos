@@ -167,6 +167,7 @@ The fixture has to declare the params you change, `sort` in this case.
 ### Limitations
 
 - Params have to be declared by the fixture function. Pass their values down as props to other components.
+- Declare params before calling `React.use`. Params declared after it don't show up in the _Params_ panel.
 - Fixtures with the `'use client'` directive don't receive `params`. Use [fixture inputs](/docs/fixtures/fixture-inputs.md) instead.
 - Static exports can't render fixtures again, so params always have their default value and the _Params_ panel is hidden. Next.js can't export pages with `readSearchParams` enabled. If you need both, enable it conditionally: `readSearchParams: process.env.NODE_ENV === 'development'`.
 

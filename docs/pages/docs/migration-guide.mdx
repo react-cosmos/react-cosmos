@@ -16,6 +16,10 @@ Vite plugin changes:
 - Vite's `server.https` option no longer applies to the renderer, unless `vite.port` is set. Use `https` from your Cosmos config instead.
 - Vite's hot reloading connection goes through the Cosmos port. If your Vite config sets `server.hmr.clientPort` (`server.ws.clientPort` since Vite 8.1) to reach the old renderer port through a proxy or a container, remove it or point it to the port the Cosmos server is exposed on.
 
+Next.js changes:
+
+- Server fixtures receive a `params` prop, which has functions. Fixtures that pass all their props to a Client component (eg. `<Page {...props} />`) have to leave it out, because functions can't be passed to the client.
+
 Server plugin changes:
 
 - The dev server port is now chosen when the server starts listening, after the `config` hooks run. The `config` hook receives the configured `port`, and the `devServer` hook receives the port in use.

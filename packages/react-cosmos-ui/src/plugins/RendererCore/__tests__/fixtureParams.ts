@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import { waitFor } from '@testing-library/dom';
 import type {
   FixtureId,
@@ -123,10 +124,12 @@ it('forgets values reset to their default', async () => {
 
 it('ignores other renderers and fixtures', async () => {
   load();
-  mockParams({ a: currency }, 'secondary');
-  mockParams({ b: currency }, 'primary', { path: 'zwei.js' });
-  mockParams({ c: currency });
-  await waitFor(() => expect(getParams()).toEqual({ c: currency }));
+  mockParams({ a: currency });
+  await waitFor(() => expect(getParams()).toEqual({ a: currency }));
+  mockParams({ b: currency }, 'secondary');
+  mockParams({ c: currency }, 'primary', { path: 'zwei.js' });
+  await setTimeout(50);
+  expect(getParams()).toEqual({ a: currency });
 });
 
 it('only carries over shared values', async () => {
