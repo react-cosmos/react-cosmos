@@ -114,3 +114,26 @@ testRenderer(
     });
   }
 );
+
+testRenderer(
+  'applies fixture state received before fixture is loaded',
+  { rendererId, fixtures, selectedFixtureId: fixtureId, lazy: true },
+  async ({ renderer, setFixtureState }) => {
+    setFixtureState({
+      rendererId,
+      fixtureId,
+      fixtureState: {
+        inputs: {
+          name: {
+            type: 'standard',
+            defaultValue: createValue('Fu Barr'),
+            currentValue: createValue('Fu Barr Bhaz'),
+          },
+        },
+      },
+    });
+    await waitFor(() =>
+      expect(renderer.getByRole('textbox')).toHaveValue('Fu Barr Bhaz')
+    );
+  }
+);
