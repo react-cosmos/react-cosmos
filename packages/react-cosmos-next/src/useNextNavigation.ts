@@ -28,7 +28,8 @@ export function useNextNavigation() {
 
   React.useEffect(() => {
     if (!nextInputs || navigating || throttled) return;
-    setNextInputs(null);
+    // Keep newer inputs that were set since the last render
+    setNextInputs(prev => (prev === nextInputs ? null : prev));
 
     const url = new URL(window.location.href);
     const prevValues = parseServerInputs(url.searchParams.get('inputs'));

@@ -22,7 +22,7 @@ function ContextReader() {
   return null;
 }
 
-function getElement() {
+function getElement(children?: React.ReactNode) {
   return (
     <NextRendererProvider
       rendererConfig={{
@@ -33,13 +33,14 @@ function getElement() {
       readSearchParams
     >
       <ContextReader />
+      {children}
     </NextRendererProvider>
   );
 }
 
-function load(query = '') {
+function load(query = '', children?: React.ReactNode) {
   window.history.replaceState({}, '', fixturePath + query);
-  render(getElement());
+  render(getElement(children));
 }
 
 // Next.js only updates the URL after the server responds
@@ -145,6 +146,28 @@ it('throttles requests when the server responds quickly', async () => {
   expect(getRequestedUrls()).toEqual([withYear(2025)]);
   await waitFor(() =>
     expect(getRequestedUrls()).toEqual([withYear(2025), withYear(2027)])
+  );
+});
+
+it('requests values that change while requesting previous ones', async () => {
+  let changeYear!: (year: number) => void;
+  // Fixture inputs are sent from an effect
+  function YearSetter() {
+    const [year, setState] = React.useState<number>();
+    React.useEffect(() => {
+      if (year) renderer.setServerInputs!(createYear(year));
+    }, [year]);
+    changeYear = setState;
+    return null;
+  }
+
+  load('', <YearSetter />);
+  act(() => {
+    renderer.setServerInputs!(createYear(2025));
+    changeYear(2026);
+  });
+  await waitFor(() =>
+    expect(getRequestedUrls()).toEqual([withYear(2025), withYear(2026)])
   );
 });
 
