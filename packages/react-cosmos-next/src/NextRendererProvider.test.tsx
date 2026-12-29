@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { FixtureId } from 'react-cosmos-core';
 import { encodeRendererUrlFixture } from 'react-cosmos-core';
@@ -117,8 +117,21 @@ it('only requests the latest values after the server responds', async () => {
   setYear(2027);
   expect(getRequestedUrls()).toEqual([withYear(2025)]);
   await finishNavigation();
+  await waitFor(() =>
+    expect(getRequestedUrls()).toEqual([withYear(2025), withYear(2027)])
+  );
   await finishNavigation();
-  expect(getRequestedUrls()).toEqual([withYear(2025), withYear(2027)]);
+});
+
+it('throttles requests when the server responds quickly', async () => {
+  load();
+  setYear(2025);
+  setYear(2026);
+  setYear(2027);
+  expect(getRequestedUrls()).toEqual([withYear(2025)]);
+  await waitFor(() =>
+    expect(getRequestedUrls()).toEqual([withYear(2025), withYear(2027)])
+  );
 });
 
 it('requests the same values again after resetting them', async () => {

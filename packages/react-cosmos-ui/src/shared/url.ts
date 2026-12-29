@@ -23,12 +23,7 @@ export function pushUrlParams(urlParams: PlaygroundParams) {
 
 export function replaceUrlParams(urlParams: PlaygroundParams) {
   const query = buildPlaygroundQueryString(urlParams);
-  try {
-    history.replaceState({}, '', createRelativeUrlWithQuery(query));
-  } catch {
-    // Safari throws when the URL is updated too often in a short time, which
-    // can happen when holding an arrow key inside a number input
-  }
+  history.replaceState({}, '', createRelativeUrlWithQuery(query));
 }
 
 export function subscribeToLocationChanges(

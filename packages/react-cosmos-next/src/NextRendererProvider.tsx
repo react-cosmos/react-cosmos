@@ -43,6 +43,14 @@ export function NextRendererProvider({
     null
   );
 
+  // Each request can run queries on the server, so fast ones are also limited
+  const [throttled, setThrottled] = React.useState(false);
+  React.useEffect(() => {
+    if (!throttled) return;
+    const timeoutId = setTimeout(() => setThrottled(false), 300);
+    return () => clearTimeout(timeoutId);
+  }, [throttled]);
+
   const navigate = React.useCallback(
     (href: string) => {
       setNextParams(null);
@@ -77,7 +85,7 @@ export function NextRendererProvider({
   }, [detached, navigate, rendererUrl]);
 
   React.useEffect(() => {
-    if (!nextParams || navigating) return;
+    if (!nextParams || navigating || throttled) return;
     setNextParams(null);
 
     const url = new URL(window.location.href);
@@ -91,7 +99,8 @@ export function NextRendererProvider({
     // Only the query string changes, which makes Next.js render the fixture on
     // the server without losing the client state of the current page
     startNavigation(() => router.replace(url.href, { scroll: false }));
-  }, [navigating, nextParams, router]);
+    setThrottled(true);
+  }, [navigating, nextParams, router, throttled]);
 
   const reloadRenderer = React.useCallback(() => {
     if (rendererUrl) {

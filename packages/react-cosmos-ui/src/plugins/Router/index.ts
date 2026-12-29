@@ -16,6 +16,8 @@ import type { RouterSpec } from './spec.js';
 
 type RouterContext = PluginContext<RouterSpec>;
 
+let urlTimeoutId: number | undefined;
+
 const { onLoad, register } = createPlugin<RouterSpec>({
   name: 'router',
   defaultConfig: {
@@ -46,22 +48,31 @@ onLoad(context => {
     selectFixture(context, initialFixtureId);
   }
 
-  return subscribeToLocationChanges((nextUrlParams: PlaygroundParams) => {
-    const { fixture, fixtureParams } = context.getState().urlParams;
-    const fixtureChanged = !isEqual(nextUrlParams.fixture, fixture);
-    const paramsChanged = !isEqual(nextUrlParams.fixtureParams, fixtureParams);
+  const unsubscribe = subscribeToLocationChanges(
+    (nextUrlParams: PlaygroundParams) => {
+      const { fixture, fixtureParams } = context.getState().urlParams;
+      const fixtureChanged = !isEqual(nextUrlParams.fixture, fixture);
+      const paramsChanged = !isEqual(
+        nextUrlParams.fixtureParams,
+        fixtureParams
+      );
 
-    setState(
-      prevState => ({ ...prevState, urlParams: nextUrlParams }),
-      () => {
-        if (fixtureChanged) {
-          emitFixtureChangeEvent(context, true);
-        } else if (paramsChanged) {
-          context.emit('fixtureParamsChange');
+      setState(
+        prevState => ({ ...prevState, urlParams: nextUrlParams }),
+        () => {
+          if (fixtureChanged) {
+            emitFixtureChangeEvent(context, true);
+          } else if (paramsChanged) {
+            context.emit('fixtureParamsChange');
+          }
         }
-      }
-    );
-  });
+      );
+    }
+  );
+  return () => {
+    unsubscribe();
+    window.clearTimeout(urlTimeoutId);
+  };
 });
 
 export { register };
@@ -106,9 +117,16 @@ function setFixtureParams(
       ),
     }),
     () => {
-      // Changing params doesn't create browser history entries
-      replaceUrlParams(context.getState().urlParams);
       context.emit('fixtureParamsChange');
+
+      // Changing params doesn't create browser history entries. The URL is only
+      // updated after the last change because browsers limit how often it can
+      // change, which is easy to exceed by holding an arrow key in an input.
+      window.clearTimeout(urlTimeoutId);
+      urlTimeoutId = window.setTimeout(
+        () => replaceUrlParams(context.getState().urlParams),
+        300
+      );
     }
   );
 }

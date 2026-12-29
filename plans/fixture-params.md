@@ -74,10 +74,11 @@ inputs.
 **Selecting and setting params are separate messages.** `selectFixture` starts
 over, while `setFixtureParams` updates the fixture in place.
 
-**One request at a time.** Next.js doesn't cancel outdated requests, so changing a
-param quickly would run the fixture for every value. New values wait for the current
-request, and only the latest ones are requested. The cost is that the last value
-starts later when a query is slow.
+**One request at a time, at most every 300 ms.** Next.js doesn't cancel outdated
+requests, so changing a param quickly would run the fixture and its queries for every
+value. The first change is requested right away. The next ones wait, and only the
+latest values are requested. The cost is that the last value starts later when a query
+is slow.
 
 **One hook for reading and changing.** A hook that only changes params would leave
 the client with values from the last server render, and two quick clicks on a sort
