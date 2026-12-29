@@ -8,7 +8,6 @@ import type {
 } from 'react-cosmos-core';
 import { isEqual } from 'react-cosmos-core';
 import { FixtureContext } from '../fixture/FixtureContext.js';
-import type { ReceivedFixtureState } from '../rendererConnect/RendererContext.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
 
 type Props = {
@@ -31,7 +30,7 @@ export function FixtureProvider(props: Props) {
     syncedFixtureState: {},
   });
 
-  const { rendererId, rendererConnect, receivedFixtureStateRef, setLazyItems } =
+  const { rendererId, rendererConnect, setLazyItems } =
     React.useContext(RendererContext);
 
   React.useEffect(() => {
@@ -47,14 +46,18 @@ export function FixtureProvider(props: Props) {
     }
   }, [props.fixtureId.path, props.fixtureItem, props.lazy, setLazyItems]);
 
+  // Server renders create new objects with the same contents
+  const loadedRef = React.useRef<object>(undefined);
   React.useEffect(() => {
+    const loaded = {
+      fixture: props.fixtureItem,
+      fixtureOptions: props.fixtureOptions,
+    };
+    if (isEqual(loaded, loadedRef.current)) return;
+    loadedRef.current = loaded;
     rendererConnect.postMessage({
       type: 'fixtureLoaded',
-      payload: {
-        rendererId,
-        fixture: props.fixtureItem,
-        fixtureOptions: props.fixtureOptions,
-      },
+      payload: { rendererId, ...loaded },
     });
   }, [props.fixtureItem, props.fixtureOptions, rendererConnect, rendererId]);
 
@@ -81,28 +84,6 @@ export function FixtureProvider(props: Props) {
     state.syncedFixtureState,
   ]);
 
-  const receiveFixtureState = React.useCallback(
-    ({ fixtureId, fixtureState }: ReceivedFixtureState) => {
-      // Ensure fixture state applies to currently selected fixture
-      if (isEqual(fixtureId, props.fixtureId))
-        setState(prevState => ({
-          ...prevState,
-          fixtureState,
-          syncedFixtureState: fixtureState,
-        }));
-    },
-    [props.fixtureId]
-  );
-
-  // Fixture state received later is handled below
-  const mountedRef = React.useRef(false);
-  React.useEffect(() => {
-    if (mountedRef.current) return;
-    mountedRef.current = true;
-    if (receivedFixtureStateRef.current)
-      receiveFixtureState(receivedFixtureStateRef.current);
-  }, [receiveFixtureState, receivedFixtureStateRef]);
-
   React.useEffect(
     () =>
       rendererConnect.onMessage(msg => {
@@ -110,10 +91,16 @@ export function FixtureProvider(props: Props) {
           msg.type === 'setFixtureState' &&
           msg.payload.rendererId === rendererId
         ) {
-          receiveFixtureState(msg.payload);
+          const { fixtureId, fixtureState } = msg.payload;
+          setState(prevState =>
+            // Ensure fixture state applies to currently selected fixture
+            isEqual(fixtureId, props.fixtureId)
+              ? { ...prevState, fixtureState, syncedFixtureState: fixtureState }
+              : prevState
+          );
         }
       }),
-    [receiveFixtureState, rendererConnect, rendererId]
+    [props.fixtureId, rendererConnect, rendererId]
   );
 
   const setFixtureState = React.useCallback<SetFixtureState>(

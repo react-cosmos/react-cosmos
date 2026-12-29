@@ -5,7 +5,6 @@ import {
   mockCore,
   mockNotifications,
   mockRouter,
-  onRendererCore,
 } from '../../../../testHelpers/pluginMocks.js';
 import { register } from '../../index.js';
 import {
@@ -70,18 +69,5 @@ it('resets fixtures state when primary renderer re-connects', async () => {
   mockRendererReady('mockRendererId1');
   await waitFor(() =>
     expect(getRendererCoreMethods().getAllFixtureState()).toEqual({})
-  );
-});
-
-it('sends fixture state to secondary renderer with same selected fixture', async () => {
-  registerTestPlugins();
-  const { request } = onRendererCore();
-  loadTestPlugins();
-  mockRendererReady('mockRendererId3', fixtureId);
-  await waitFor(() =>
-    expect(request).toHaveBeenLastCalledWith(expect.any(Object), {
-      type: 'setFixtureState',
-      payload: { rendererId: 'mockRendererId3', fixtureId, fixtureState },
-    })
   );
 });

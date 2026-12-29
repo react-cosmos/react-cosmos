@@ -47,12 +47,8 @@ export function receiveRendererReadyResponse(
         fixtureState
       );
     } else if (rendererFixtureId) {
-      // Secondary renderers can connect after inputs have been changed. The state
-      // of the primary renderer has just been reset.
-      const fixtureState = {
-        ...globalFixtureState,
-        ...context.getState().fixtureState,
-      };
+      // The fixture state was just reset if this is the primary renderer
+      const { fixtureState } = context.getState();
       if (Object.keys(fixtureState).length > 0) {
         postSetFixtureStateRequest(
           context,

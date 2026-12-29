@@ -2,6 +2,7 @@ import type { MessageType, RendererResponse } from 'react-cosmos-core';
 import type { RendererCoreContext } from '../shared/index.js';
 import { receiveFixtureChangeResponse } from './fixtureChange.js';
 import { receiveFixtureListUpdateResponse } from './fixtureListUpdate.js';
+import { receiveFixtureLoadedResponse } from './fixtureLoaded.js';
 import { receiveFixtureStateChangeResponse } from './fixtureStateChange.js';
 import { receivePlaygroundCommandResponse } from './playgroundCommand.js';
 import { receivePushStickyNotificationResponse } from './pushStickyNotification.js';
@@ -19,6 +20,8 @@ export function receiveResponse(
   switch (rendererResponse.type) {
     case 'rendererReady':
       return receiveRendererReadyResponse(context, rendererResponse);
+    case 'fixtureLoaded':
+      return receiveFixtureLoadedResponse(context, rendererResponse);
     case 'fixtureListUpdate':
       return receiveFixtureListUpdateResponse(context, rendererResponse);
     case 'fixtureChange':

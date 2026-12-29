@@ -7,7 +7,6 @@ import type {
   RendererConnect,
 } from 'react-cosmos-core';
 import type { SelectedFixture } from '../fixtureLoaders/SelectedFixture.js';
-import type { ReceivedFixtureState } from './RendererContext.js';
 import { RendererContext } from './RendererContext.js';
 
 type Props = {
@@ -21,42 +20,17 @@ type Props = {
   reloadRenderer(): void;
 };
 export function RendererProvider(props: Props) {
-  const { rendererId, rendererConnect } = props;
-
-  // The Cosmos UI can send fixture state before the fixture is loaded
-  const receivedFixtureStateRef = React.useRef<ReceivedFixtureState | null>(
-    null
-  );
-  React.useEffect(
-    () =>
-      rendererConnect.onMessage(msg => {
-        if (
-          msg.type === 'setFixtureState' &&
-          msg.payload.rendererId === rendererId
-        ) {
-          receivedFixtureStateRef.current = msg.payload;
-        } else if (
-          msg.type === 'selectFixture' &&
-          msg.payload.rendererId === rendererId
-        ) {
-          receivedFixtureStateRef.current = null;
-        }
-      }),
-    [rendererConnect, rendererId]
-  );
-
   const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
 
   const value = React.useMemo(() => {
     return {
-      rendererId,
-      rendererConnect,
+      rendererId: props.rendererId,
+      rendererConnect: props.rendererConnect,
       locked: props.locked,
       selectedFixture: props.selectedFixture,
       selectFixture: props.selectFixture,
       unselectFixture: props.unselectFixture,
       reloadRenderer: props.reloadRenderer,
-      receivedFixtureStateRef,
       lazyItems,
       setLazyItems,
     };
@@ -64,11 +38,11 @@ export function RendererProvider(props: Props) {
     lazyItems,
     props.locked,
     props.reloadRenderer,
+    props.rendererConnect,
+    props.rendererId,
     props.selectFixture,
     props.selectedFixture,
     props.unselectFixture,
-    rendererConnect,
-    rendererId,
   ]);
 
   return (

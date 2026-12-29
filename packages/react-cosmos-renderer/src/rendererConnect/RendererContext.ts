@@ -4,11 +4,8 @@ import type {
   FixtureList,
   FixtureState,
   RendererConnect,
-  SetFixtureStateRequest,
 } from 'react-cosmos-core';
 import type { SelectedFixture } from '../fixtureLoaders/SelectedFixture.js';
-
-export type ReceivedFixtureState = SetFixtureStateRequest['payload'];
 
 export type RendererContextValue = {
   rendererId: string;
@@ -18,7 +15,6 @@ export type RendererContextValue = {
   selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
-  receivedFixtureStateRef: React.RefObject<ReceivedFixtureState | null>;
   lazyItems: FixtureList;
   setLazyItems(nextItems: FixtureList): void;
 };
@@ -34,7 +30,6 @@ export const RendererContext = React.createContext<RendererContextValue>({
   selectFixture: () => {},
   unselectFixture: () => {},
   reloadRenderer: () => {},
-  receivedFixtureStateRef: { current: null },
   lazyItems: {},
   setLazyItems: () => {},
 });
