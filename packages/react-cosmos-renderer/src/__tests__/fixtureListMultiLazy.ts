@@ -1,4 +1,3 @@
-import type { FixtureList } from 'react-cosmos-core';
 import { uuid } from 'react-cosmos-core';
 import { testRenderer } from '../testHelpers/testRenderer.js';
 import { wrapDefaultExport } from '../testHelpers/wrapDefaultExport.js';
@@ -37,25 +36,23 @@ testRenderer(
 
 testRenderer(
   'posts lazy fixture list with item names again on ping request',
-  { rendererId, fixtures, lazy: true },
-  async ({
-    selectFixture,
-    fixtureListUpdate,
-    pingRenderers,
-    clearResponses,
-  }) => {
-    const fixtureList: FixtureList = {
-      first: { type: 'multi', fixtureNames: ['a', 'b', 'c'] },
-      second: { type: 'single' },
-    };
-    selectFixture({
+  { rendererId, fixtures, lazy: true, selectedFixtureId: { path: 'first' } },
+  async ({ fixtureListUpdate, pingRenderers, clearResponses }) => {
+    await fixtureListUpdate({
       rendererId,
-      fixtureId: { path: 'first' },
-      fixtureState: {},
+      fixtures: {
+        first: { type: 'multi', fixtureNames: ['a', 'b', 'c'] },
+        second: { type: 'single' },
+      },
     });
-    await fixtureListUpdate({ rendererId, fixtures: fixtureList });
     clearResponses();
     pingRenderers();
-    await fixtureListUpdate({ rendererId, fixtures: fixtureList });
+    await fixtureListUpdate({
+      rendererId,
+      fixtures: {
+        first: { type: 'multi', fixtureNames: ['a', 'b', 'c'] },
+        second: { type: 'single' },
+      },
+    });
   }
 );
