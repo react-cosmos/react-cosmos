@@ -42,7 +42,7 @@ jobs:
           BUMP=$(npx tsx ./scripts/canaryBump.ts)
           echo "Canary bump: ${BUMP:?missing}"
           BASE=$(node -p "require('semver').inc(require('./lerna.json').version, '$BUMP')")
-          VERSION="$BASE-canary.$(git rev-parse --short HEAD).0"
+          VERSION="${BASE:?missing}-canary.$(git rev-parse --short HEAD).0"
           npm pkg set "peerDependencies.react-cosmos=$VERSION" \
             -w react-cosmos-plugin-vite -w react-cosmos-plugin-webpack
           npx lerna publish "$VERSION" \
