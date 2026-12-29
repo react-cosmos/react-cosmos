@@ -73,5 +73,5 @@ export function NextRendererProvider({
 }
 
 function trimHtmlExtension(href: string) {
-  return href.replace(/\.html$/, '');
+  return href.replace(/\.html(?=\?|$)/, '');
 }
