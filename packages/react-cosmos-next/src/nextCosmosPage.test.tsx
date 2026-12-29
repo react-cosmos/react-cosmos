@@ -24,11 +24,12 @@ const moduleWrappers: UserModuleWrappers = {
 
 async function renderPage(
   readSearchParams: boolean | undefined,
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>,
+  overrides: Partial<UserModuleWrappers> = {}
 ) {
   const Page = nextCosmosPage({
     rendererConfig: { rendererUrl: null, webSocketUrl: null },
-    moduleWrappers,
+    moduleWrappers: { ...moduleWrappers, ...overrides } as UserModuleWrappers,
     readSearchParams,
   });
   const fixture = encodeURIComponent(
@@ -55,6 +56,25 @@ it.each([
   ['invalid', query('{"year":1900}')],
 ])('renders default values when params are %s', async (_, searchParams) => {
   expect(await renderPage(true, searchParams)).toContain('Year 2026');
+});
+
+it('finishes rendering when a decorator hides the fixture', async () => {
+  const decorators = {
+    'cosmos.decorator.js': { module: { default: () => <p>No fixture</p> } },
+  };
+  const html = await renderPage(true, query('{}'), { decorators });
+  expect(html).toContain('No fixture');
+});
+
+it('supports fixtures that suspend', async () => {
+  const data = Promise.resolve('data');
+  function SuspendingFixture({ params }: { params: FixtureParams }) {
+    const year = params.number('year', { defaultValue: 2026 });
+    return <p>{`Year ${year} ${React.use(data)}`}</p>;
+  }
+  const fixtures = { 'year.js': { module: { default: SuspendingFixture } } };
+  const html = await renderPage(true, query('{"year":2023}'), { fixtures });
+  expect(html).toContain('Year 2023 data');
 });
 
 it('does not access searchParams unless opted in', async () => {

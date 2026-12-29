@@ -1,10 +1,10 @@
-import { createFixtureParams } from './createFixtureParams.js';
+import { createParamsCollector } from './createParamsCollector.js';
 import { ParamsFixture } from './ParamsFixture.js';
 
 type Fixture = (props: any) => any;
 
 function run(fixture: Fixture, values = {}) {
-  const collector = createFixtureParams(values);
+  const collector = createParamsCollector(values);
   const node = () =>
     ParamsFixture({
       Component: fixture,

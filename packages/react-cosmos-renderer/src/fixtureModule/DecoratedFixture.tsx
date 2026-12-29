@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { Suspense, useMemo } from 'react';
 import type {
   FixtureId,
   FixtureParamValues,
@@ -7,7 +7,7 @@ import type {
   ReactFixture,
 } from 'react-cosmos-core';
 import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
-import { createFixtureParams } from '../fixtureParams/createFixtureParams.js';
+import { createParamsCollector } from '../fixtureParams/createParamsCollector.js';
 import { FixtureParamsSync } from '../fixtureParams/FixtureParamsSync.js';
 import { warnReadOnlyParams } from '../fixtureParams/warnReadOnlyParams.js';
 import { createFixtureNode } from './createFixtureNode.js';
@@ -39,7 +39,7 @@ export function DecoratedFixture({
       ...globalDecorators,
       ...userDecoratorModules.map(m => m.default).flat(),
     ];
-    const collector = fixtureParams && createFixtureParams(fixtureParams);
+    const collector = fixtureParams && createParamsCollector(fixtureParams);
     if (
       collector &&
       !fixtureParamsEditable &&
@@ -47,22 +47,30 @@ export function DecoratedFixture({
     )
       warnReadOnlyParams(fixtureId, collector.declared);
 
-    return (
+    const fixtureNode = (
+      <FixtureCapture decoratorId="root">
+        {createFixtureNode(fixture, fixtureProps, collector)}
+      </FixtureCapture>
+    );
+    if (!collector || !fixtureParamsEditable)
+      return decorateFixture(fixtureNode, fixtureOptions, decorators);
+
+    // Params are reported from inside the decorators because the fixture never
+    // runs if a decorator doesn't render it. The global decorators also go
+    // around the fixture to catch its errors, which can be caused by a param
+    // value that the user has to be able to change.
+    return decorateFixture(
       <>
-        {decorateFixture(
-          <FixtureCapture decoratorId="root">
-            {createFixtureNode(fixture, fixtureProps, collector)}
-          </FixtureCapture>,
-          fixtureOptions,
-          decorators
-        )}
-        {collector && fixtureParamsEditable && (
+        {decorateFixture(fixtureNode, fixtureOptions, globalDecorators)}
+        <Suspense>
           <FixtureParamsSync
             fixtureId={fixtureId}
             declared={collector.declared}
           />
-        )}
-      </>
+        </Suspense>
+      </>,
+      fixtureOptions,
+      decorators
     );
   }, [
     fixture,

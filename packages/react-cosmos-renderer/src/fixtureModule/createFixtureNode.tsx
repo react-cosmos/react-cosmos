@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import React, { isValidElement } from 'react';
 import type { ReactFixture } from 'react-cosmos-core';
-import type { FixtureParamsCollector } from '../fixtureParams/createFixtureParams.js';
+import type { FixtureParamsCollector } from '../fixtureParams/createParamsCollector.js';
 import { ParamsFixture } from '../fixtureParams/ParamsFixture.js';
 
 export function createFixtureNode(
@@ -18,7 +18,7 @@ export function createFixtureNode(
           collector={paramsCollector}
         />
       );
-    paramsCollector.report();
+    paramsCollector.report({});
   }
 
   // Warning: In a React Server Components setup this function is called on the

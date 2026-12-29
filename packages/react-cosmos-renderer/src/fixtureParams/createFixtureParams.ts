@@ -31,13 +31,13 @@ export type FixtureParams = {
 
 export function createFixtureParams(values: FixtureParamValues) {
   const declared: FixtureParamsState = {};
-  let reported = false;
+  let finished = false;
 
   function declare<T extends FixtureParamValue>(
     name: string,
     param: FixtureParamState
   ) {
-    if (reported)
+    if (finished)
       throw new Error(
         `Fixture param "${name}" was declared too late. Declare params in the fixture function and pass their values down as props.`
       );
@@ -87,15 +87,11 @@ export function createFixtureParams(values: FixtureParamValues) {
     date: (name, args) => declareRange('date', name, args),
   };
 
-  let resolveDeclared: (params: FixtureParamsState) => void;
   return {
     params,
-    declared: new Promise<FixtureParamsState>(res => (resolveDeclared = res)),
-    report() {
-      reported = true;
-      resolveDeclared(declared);
+    finish() {
+      finished = true;
+      return declared;
     },
   };
 }
-
-export type FixtureParamsCollector = ReturnType<typeof createFixtureParams>;
