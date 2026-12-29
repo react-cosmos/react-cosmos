@@ -3,7 +3,7 @@
  * fixture state, props, and element IDs.
  *
  * Handles: primitives (NaN and +0/-0 are treated as equal), Date, RegExp,
- * Map, Set, arrays, and plain objects (enumerable own keys only).
+ * URL, Map, Set, arrays, and plain objects (enumerable own keys only).
  *
  * Not handled — do not rely on correct results for these:
  * - Circular references (will stack overflow).
@@ -29,6 +29,8 @@ export function isEqual(a: unknown, b: unknown): boolean {
 
   if (a instanceof RegExp)
     return a.source === (b as RegExp).source && a.flags === (b as RegExp).flags;
+
+  if (a instanceof URL) return a.href === (b as URL).href;
 
   if (a instanceof Map) {
     const mb = b as Map<unknown, unknown>;
