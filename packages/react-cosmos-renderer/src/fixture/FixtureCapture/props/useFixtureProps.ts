@@ -47,7 +47,7 @@ export function useFixtureProps(
       // See https://github.com/react-cosmos/react-cosmos/pull/920 for context
       const originalProps = element.props;
       // Fixture state is updated after rendering, so its values are outdated
-      // when the element has just changed
+      // when the element has just mounted or changed
       const prevElement = getElementAtPath(prevFixture, elPath);
       const extendedProps = areNodesEqual(prevElement, element, false)
         ? extendWithValues(originalProps, fsItem.values)
