@@ -46,21 +46,18 @@ function select(options: string[], currentValue = options[0]) {
 const currency = select(['EUR', 'USD']);
 
 function mockParams(
-  fixtureParams: FixtureParamsState,
+  declaredParams: FixtureParamsState,
   rendererId = 'primary',
   id = fixtureId
 ) {
   getRendererCoreMethods().receiveResponse({
-    type: 'fixtureParamsChange',
-    payload: { rendererId, fixtureId: id, fixtureParams },
+    type: 'declaredParamsChange',
+    payload: { rendererId, fixtureId: id, declaredParams },
   });
 }
 
 function setCurrency(value: string) {
-  getRendererCoreMethods().setFixtureParams(prev => ({
-    ...prev,
-    currency: { ...currency, currentValue: value },
-  }));
+  getRendererCoreMethods().setFixtureParams({ currency: value });
 }
 
 function load(fixtureParams?: FixtureParamValues) {
@@ -77,7 +74,7 @@ function load(fixtureParams?: FixtureParamValues) {
   return request;
 }
 
-const getParams = () => getRendererCoreMethods().getFixtureParams();
+const getParams = () => getRendererCoreMethods().getDeclaredParams();
 
 it('posts changed values to all renderers', async () => {
   const request = load();
@@ -118,7 +115,7 @@ it('forgets values reset to their default', async () => {
   mockParams({ currency });
   await waitFor(() => expect(getParams()).toEqual({ currency }));
   setCurrency('USD');
-  const values = () => getRendererCoreMethods().getFixtureParamValues();
+  const values = () => getRendererCoreMethods().getFixtureParams();
   await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
   setCurrency('EUR');
   await waitFor(() => expect(values()).toEqual({}));
@@ -137,12 +134,8 @@ it('only carries over shared values', async () => {
   const shared = { ...currency, shared: true };
   mockParams({ currency: shared, other: currency });
   await waitFor(() => expect(getParams()).toHaveProperty('other'));
-  getRendererCoreMethods().setFixtureParams(prev => ({
-    ...prev,
-    currency: { ...shared, currentValue: 'USD' },
-    other: { ...currency, currentValue: 'USD' },
-  }));
-  const values = () => getRendererCoreMethods().getFixtureParamValues();
+  getRendererCoreMethods().setFixtureParams({ currency: 'USD', other: 'USD' });
+  const values = () => getRendererCoreMethods().getFixtureParams();
   await waitFor(() =>
     expect(values()).toEqual({ currency: 'USD', other: 'USD' })
   );
@@ -160,9 +153,12 @@ it('applies updates requested by fixtures', async () => {
       type: 'updateFixtureParams',
       payload: { rendererId: 'secondary', fixtureId, fixtureParams },
     });
-  const values = () => getRendererCoreMethods().getFixtureParamValues();
+  const values = () => getRendererCoreMethods().getFixtureParams();
 
   update({ currency: 'USD', unknown: 'x' });
+  await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
+  update({ currency: 'invalid' });
+  update({ currency: 'USD' });
   await waitFor(() => expect(values()).toEqual({ currency: 'USD' }));
   update({ currency: 'EUR' });
   await waitFor(() => expect(values()).toEqual({}));
@@ -171,23 +167,14 @@ it('applies updates requested by fixtures', async () => {
 it('resets declared params when reselecting the fixture', async () => {
   const request = load();
   const shared = { ...currency, shared: true };
-  const values = () => getRendererCoreMethods().getFixtureParamValues();
-  const setAll = () =>
-    getRendererCoreMethods().setFixtureParams((prev = {}) =>
-      Object.fromEntries(
-        Object.entries(prev).map(([name, param]) => [
-          name,
-          { ...param, currentValue: 'USD' } as typeof param,
-        ])
-      )
-    );
+  const values = () => getRendererCoreMethods().getFixtureParams();
 
   mockParams({ elsewhere: shared });
   await waitFor(() => expect(getParams()).toHaveProperty('elsewhere'));
-  setAll();
+  getRendererCoreMethods().setFixtureParams({ elsewhere: 'USD' });
   mockParams({ currency: shared, other: currency });
   await waitFor(() => expect(getParams()).toHaveProperty('other'));
-  setAll();
+  getRendererCoreMethods().setFixtureParams({ currency: 'USD', other: 'USD' });
   await waitFor(() => expect(Object.keys(values())).toHaveLength(3));
 
   getRouterMethods().selectFixture(fixtureId);

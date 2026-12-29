@@ -1,5 +1,5 @@
 import type { FixtureId } from 'react-cosmos-core';
-import { getFixtureParamValues, shareFixtureParams } from './fixtureParams.js';
+import { getFixtureParams, shareFixtureParams } from './fixtureParams.js';
 import type { RendererCoreContext } from './shared/index.js';
 import {
   postSelectFixtureRequest,
@@ -12,7 +12,7 @@ export function onRouterFixtureReselect(
 ) {
   shareFixtureParams(context);
 
-  const values = getFixtureParamValues(context);
+  const values = getFixtureParams(context);
   const { connectedRendererIds, globalFixtureState } = context.getState();
   connectedRendererIds.forEach(rendererId => {
     postSelectFixtureRequest(

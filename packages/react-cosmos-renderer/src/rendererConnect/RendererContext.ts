@@ -18,7 +18,8 @@ export type RendererContextValue = {
     initialFixtureState: FixtureState,
     fixtureParams?: FixtureParamValues
   ): void;
-  setFixtureParams(fixtureParams: FixtureParamValues): void;
+  // Missing when the renderer can't render fixtures with other params
+  setFixtureParams?(fixtureParams: FixtureParamValues): void;
   unselectFixture(): void;
   reloadRenderer(): void;
   lazyItems: FixtureList;
@@ -34,7 +35,6 @@ export const RendererContext = React.createContext<RendererContextValue>({
   locked: false,
   selectedFixture: null,
   selectFixture: () => {},
-  setFixtureParams: () => {},
   unselectFixture: () => {},
   reloadRenderer: () => {},
   lazyItems: {},

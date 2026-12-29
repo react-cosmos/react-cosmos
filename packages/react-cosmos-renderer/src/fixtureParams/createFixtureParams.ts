@@ -45,25 +45,16 @@ export function createFixtureParams(values: FixtureParamValues) {
     return resolveFixtureParam(param, values[name]) as T;
   }
 
-  function declareRange<T extends string | number>(
-    type: 'number' | 'date',
-    name: string,
-    args: RangeArgs<T>
-  ) {
-    const param = { type, ...args, currentValue: args.defaultValue };
-    return declare<T>(name, param as unknown as FixtureParamState);
-  }
-
   function declareStandard<T extends string | boolean>(
     name: string,
-    { defaultValue, shared }: StandardArgs<T>
+    args: StandardArgs<T>
   ) {
-    const value = createValue(defaultValue);
+    const value = createValue(args.defaultValue);
     return declare<T>(name, {
       type: 'standard',
+      ...args,
       defaultValue: value,
       currentValue: value,
-      ...(shared && { shared }),
     });
   }
 
@@ -75,16 +66,21 @@ export function createFixtureParams(values: FixtureParamValues) {
       const defaultValue = getDefaultSelectValue(args);
       return declare<Option>(name, {
         type: 'select',
-        options: args.options,
+        ...args,
         defaultValue,
         currentValue: defaultValue,
-        ...(args.shared && { shared: true }),
       });
     },
     string: declareStandard,
     boolean: declareStandard,
-    number: (name, args) => declareRange('number', name, args),
-    date: (name, args) => declareRange('date', name, args),
+    number: (name, args) =>
+      declare(name, {
+        type: 'number',
+        ...args,
+        currentValue: args.defaultValue,
+      }),
+    date: (name, args) =>
+      declare(name, { type: 'date', ...args, currentValue: args.defaultValue }),
   };
 
   return {

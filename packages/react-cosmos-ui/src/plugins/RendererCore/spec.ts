@@ -4,7 +4,6 @@ import type {
   FixtureParamValues,
   FixtureState,
   FixtureStateChange,
-  FixtureStateUpdater,
   MessageType,
   RendererId,
 } from 'react-cosmos-core';
@@ -31,7 +30,7 @@ export type RendererCoreSpec = {
     fixtureState: FixtureState;
     globalFixtureState: FixtureState;
     // Params declared by the selected fixture
-    fixtureParams: FixtureParamsState;
+    declaredParams: FixtureParamsState;
   };
   methods: {
     getRendererUrl(): null | string;
@@ -45,9 +44,9 @@ export type RendererCoreSpec = {
     getAllFixtureState(): FixtureState;
     getFixtureState: GetFixtureState;
     setFixtureState: SetFixtureStateByName;
-    getFixtureParams(): FixtureParamsState;
-    getFixtureParamValues(): FixtureParamValues;
-    setFixtureParams(update: FixtureStateUpdater<FixtureParamsState>): void;
+    getDeclaredParams(): FixtureParamsState;
+    getFixtureParams(): FixtureParamValues;
+    setFixtureParams(changes: FixtureParamValues): void;
     setGlobalFixtureState<T>(name: string, state: T): void;
   };
   events: {

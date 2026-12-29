@@ -1,41 +1,37 @@
-import type {
-  FixtureParamsState,
-  FixtureStateUpdater,
-} from 'react-cosmos-core';
+import type { FixtureParamValues } from 'react-cosmos-core';
 import {
   applyFixtureParamValues,
-  getFixtureParamValue,
-  isEqual,
+  getDefaultFixtureParamValue,
+  resolveFixtureParam,
 } from 'react-cosmos-core';
 import type { RouterSpec } from '../Router/spec.js';
 import type { RendererCoreContext } from './shared/index.js';
 
 // The fixture declares params and the router stores their values in the URL
-export function getFixtureParams(context: RendererCoreContext) {
+export function getDeclaredParams(context: RendererCoreContext) {
   return applyFixtureParamValues(
-    context.getState().fixtureParams,
-    getFixtureParamValues(context)
+    context.getState().declaredParams,
+    getFixtureParams(context)
   );
 }
 
-export function getFixtureParamValues({ getMethodsOf }: RendererCoreContext) {
+export function getFixtureParams({ getMethodsOf }: RendererCoreContext) {
   return getMethodsOf<RouterSpec>('router').getFixtureParams();
 }
 
 export function setFixtureParams(
   context: RendererCoreContext,
-  update: FixtureStateUpdater<FixtureParamsState>
+  changes: FixtureParamValues
 ) {
-  const { fixtureParams } = context.getState();
-  const router = context.getMethodsOf<RouterSpec>('router');
-
-  router.setFixtureParams(prevValues => {
-    const params = applyFixtureParamValues(fixtureParams, prevValues);
+  const { declaredParams } = context.getState();
+  context.getMethodsOf<RouterSpec>('router').setFixtureParams(prevValues => {
     const values = { ...prevValues };
-    Object.entries(update(params)).forEach(([name, param]) => {
-      if (isEqual(param, params[name])) return;
-      if (isEqual(param.currentValue, param.defaultValue)) delete values[name];
-      else values[name] = getFixtureParamValue(param);
+    Object.entries(changes).forEach(([name, value]) => {
+      const param = declaredParams[name];
+      // Ignore values that don't fit the declared params
+      if (!param || resolveFixtureParam(param, value) !== value) return;
+      if (value === getDefaultFixtureParamValue(param)) delete values[name];
+      else values[name] = value;
     });
     return values;
   });
@@ -43,8 +39,10 @@ export function setFixtureParams(
 
 // Remember the values of shared params for when another fixture is selected
 export function shareFixtureParams(context: RendererCoreContext) {
-  const { fixtureParams } = context.getState();
-  const names = Object.keys(fixtureParams).filter(n => fixtureParams[n].shared);
+  const { declaredParams } = context.getState();
+  const names = Object.keys(declaredParams).filter(
+    name => declaredParams[name].shared
+  );
   if (names.length > 0)
     context.getMethodsOf<RouterSpec>('router').shareFixtureParams(names);
 }

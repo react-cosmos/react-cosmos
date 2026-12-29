@@ -132,12 +132,12 @@ export type FixtureStateChangeResponse = {
 };
 
 // Sent after each server render with the params declared by the fixture
-export type FixtureParamsChangeResponse = {
-  type: 'fixtureParamsChange';
+export type DeclaredParamsChangeResponse = {
+  type: 'declaredParamsChange';
   payload: {
     rendererId: RendererId;
     fixtureId: FixtureId;
-    fixtureParams: FixtureParamsState;
+    declaredParams: FixtureParamsState;
   };
 };
 
@@ -194,7 +194,7 @@ export type RendererResponse =
   | FixtureListUpdateResponse
   | FixtureChangeResponse
   | FixtureStateChangeResponse
-  | FixtureParamsChangeResponse
+  | DeclaredParamsChangeResponse
   | UpdateFixtureParamsResponse
   | PlaygroundCommandResponse
   | PushStickyNotificationResponse

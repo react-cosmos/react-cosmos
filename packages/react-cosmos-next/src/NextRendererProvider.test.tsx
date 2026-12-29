@@ -30,6 +30,7 @@ function getElement() {
         webSocketUrl: null,
       }}
       selectedFixture={{ fixtureId, initialFixtureState: {}, renderKey: 0 }}
+      readSearchParams
     >
       <ContextReader />
     </NextRendererProvider>
@@ -55,7 +56,7 @@ function delayNavigation() {
 }
 
 function setYear(year?: number) {
-  act(() => renderer.setFixtureParams(year ? { year } : {}));
+  act(() => renderer.setFixtureParams!(year ? { year } : {}));
 }
 
 function getRequestedUrls() {

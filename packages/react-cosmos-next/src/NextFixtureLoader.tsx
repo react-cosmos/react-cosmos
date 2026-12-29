@@ -19,14 +19,14 @@ type Props = {
   moduleWrappers: UserModuleWrappers;
   params: NextCosmosParams;
   searchParams: { [key: string]: string | string[] | undefined };
-  paramsEnabled: boolean;
+  readSearchParams?: boolean;
 };
 export function NextFixtureLoader({
   rendererConfig,
   moduleWrappers,
   params,
   searchParams,
-  paramsEnabled,
+  readSearchParams,
 }: Props) {
   const fixtureId = getFixtureIdFromPageParams(params);
   const fixtureProps = useMemo(() => ({ searchParams }), [searchParams]);
@@ -48,6 +48,7 @@ export function NextFixtureLoader({
       <NextRendererProvider
         rendererConfig={rendererConfig}
         selectedFixture={selectedFixture}
+        readSearchParams={readSearchParams}
       >
         <ServerFixtureLoader
           moduleWrappers={moduleWrappers}
@@ -55,7 +56,6 @@ export function NextFixtureLoader({
           renderMessage={renderMessage}
           selectedFixture={selectedFixture}
           fixtureProps={fixtureProps}
-          fixtureParamsEditable={paramsEnabled}
           fixtureParams={parseFixtureParams(searchParams['fixtureParams'])}
         />
       </NextRendererProvider>

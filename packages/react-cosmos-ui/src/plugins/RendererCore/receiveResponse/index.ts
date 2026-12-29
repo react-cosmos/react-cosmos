@@ -1,8 +1,8 @@
 import type { MessageType, RendererResponse } from 'react-cosmos-core';
 import type { RendererCoreContext } from '../shared/index.js';
+import { receiveDeclaredParamsChangeResponse } from './declaredParamsChange.js';
 import { receiveFixtureChangeResponse } from './fixtureChange.js';
 import { receiveFixtureListUpdateResponse } from './fixtureListUpdate.js';
-import { receiveFixtureParamsChangeResponse } from './fixtureParamsChange.js';
 import { receiveFixtureStateChangeResponse } from './fixtureStateChange.js';
 import { receivePlaygroundCommandResponse } from './playgroundCommand.js';
 import { receivePushStickyNotificationResponse } from './pushStickyNotification.js';
@@ -27,8 +27,8 @@ export function receiveResponse(
       return receiveFixtureChangeResponse(context, rendererResponse);
     case 'fixtureStateChange':
       return receiveFixtureStateChangeResponse(context, rendererResponse);
-    case 'fixtureParamsChange':
-      return receiveFixtureParamsChangeResponse(context, rendererResponse);
+    case 'declaredParamsChange':
+      return receiveDeclaredParamsChangeResponse(context, rendererResponse);
     case 'updateFixtureParams':
       return receiveUpdateFixtureParamsResponse(context, rendererResponse);
     case 'playgroundCommand':

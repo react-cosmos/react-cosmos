@@ -20,11 +20,13 @@ type Props = {
   children: React.ReactNode;
   rendererConfig: RendererConfig;
   selectedFixture: SelectedFixture | null;
+  readSearchParams?: boolean;
 };
 export function NextRendererProvider({
   children,
   rendererConfig: { rendererUrl, webSocketUrl },
   selectedFixture,
+  readSearchParams,
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -104,7 +106,7 @@ export function NextRendererProvider({
       locked={locked}
       selectedFixture={selectedFixture}
       selectFixture={selectFixture}
-      setFixtureParams={setNextParams}
+      setFixtureParams={readSearchParams ? setNextParams : undefined}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >

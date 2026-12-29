@@ -28,7 +28,7 @@ export function resolveFixtureParam(
   param: InputFixtureState,
   value: unknown
 ): FixtureParamValue {
-  const defaultValue = getDefaultValue(param);
+  const defaultValue = getDefaultFixtureParamValue(param);
   return isValidValue(param, defaultValue, value) ? value : defaultValue;
 }
 
@@ -50,7 +50,7 @@ export function getFixtureParamValue(param: InputFixtureState) {
     : param.currentValue;
 }
 
-function getDefaultValue(param: InputFixtureState) {
+export function getDefaultFixtureParamValue(param: InputFixtureState) {
   return param.type === 'standard'
     ? getPrimitive(param.defaultValue)
     : param.defaultValue;
@@ -60,7 +60,7 @@ function getPrimitive(value: { type: string; data?: unknown }) {
   return value.data as FixtureParamValue;
 }
 
-export function withCurrentValue(
+function withCurrentValue(
   param: FixtureParamState,
   value: FixtureParamValue
 ): FixtureParamState {

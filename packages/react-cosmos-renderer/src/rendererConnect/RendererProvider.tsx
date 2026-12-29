@@ -21,15 +21,12 @@ type Props = {
     initialFixtureState: FixtureState,
     fixtureParams?: FixtureParamValues
   ): void;
-  // Only supported by renderers that render fixtures on the server
   setFixtureParams?(fixtureParams: FixtureParamValues): void;
   unselectFixture(): void;
   reloadRenderer(): void;
 };
-const noop = () => {};
 
 export function RendererProvider(props: Props) {
-  const { setFixtureParams = noop } = props;
   const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
 
   const value = React.useMemo(() => {
@@ -39,7 +36,7 @@ export function RendererProvider(props: Props) {
       locked: props.locked,
       selectedFixture: props.selectedFixture,
       selectFixture: props.selectFixture,
-      setFixtureParams,
+      setFixtureParams: props.setFixtureParams,
       unselectFixture: props.unselectFixture,
       reloadRenderer: props.reloadRenderer,
       lazyItems,
@@ -53,8 +50,8 @@ export function RendererProvider(props: Props) {
     props.rendererId,
     props.selectFixture,
     props.selectedFixture,
+    props.setFixtureParams,
     props.unselectFixture,
-    setFixtureParams,
   ]);
 
   return (

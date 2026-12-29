@@ -5,7 +5,7 @@ import type {
   RendererId,
   RendererRequest,
 } from 'react-cosmos-core';
-import { getFixtureParamValues } from '../fixtureParams.js';
+import { getFixtureParams } from '../fixtureParams.js';
 import type { RendererCoreContext } from './index.js';
 
 export function postReloadRendererRequest(
@@ -26,16 +26,14 @@ export function postSelectFixtureRequest(
   fixtureId: FixtureId,
   fixtureState: FixtureState
 ) {
-  const fixtureParamValues = getFixtureParamValues(context);
+  const fixtureParams = getFixtureParams(context);
   postRendererRequest(context, {
     type: 'selectFixture',
     payload: {
       rendererId,
       fixtureId,
       fixtureState,
-      ...(Object.keys(fixtureParamValues).length > 0 && {
-        fixtureParams: fixtureParamValues,
-      }),
+      ...(Object.keys(fixtureParams).length > 0 && { fixtureParams }),
     },
   });
 }

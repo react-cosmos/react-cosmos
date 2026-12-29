@@ -1,10 +1,5 @@
 import type { UpdateFixtureParamsResponse } from 'react-cosmos-core';
-import {
-  applyFixtureParamValues,
-  isEqual,
-  mapValues,
-  getFixtureParamValue,
-} from 'react-cosmos-core';
+import { isEqual } from 'react-cosmos-core';
 import { setFixtureParams } from '../fixtureParams.js';
 import type { RendererCoreContext } from '../shared/index.js';
 import { getSelectedFixtureId } from '../shared/router.js';
@@ -17,10 +12,5 @@ export function receiveUpdateFixtureParamsResponse(
 ) {
   if (!isEqual(payload.fixtureId, getSelectedFixtureId(context))) return;
 
-  setFixtureParams(context, (params = {}) =>
-    applyFixtureParamValues(params, {
-      ...mapValues(params, getFixtureParamValue),
-      ...payload.fixtureParams,
-    })
-  );
+  setFixtureParams(context, payload.fixtureParams);
 }

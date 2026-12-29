@@ -6,7 +6,7 @@ export function onRouterFixtureUnselect(context: RendererCoreContext) {
     prevState => ({
       ...prevState,
       fixtureState: {},
-      fixtureParams: {},
+      declaredParams: {},
     }),
     () => {
       const { connectedRendererIds } = context.getState();

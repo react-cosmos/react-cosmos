@@ -1,4 +1,5 @@
 import React from 'react';
+import { getFixtureParamValue, mapValues } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { ControlPanelRowSlotProps } from '../../slots/ControlPanelRowSlot.js';
 import { InputsPanel } from '../InputsPanel/InputsPanel.js';
@@ -18,13 +19,12 @@ namedPlug<ControlPanelRowSlotProps>(
     return (
       <InputsPanel
         title="Params"
-        fixtureState={rendererCore.getFixtureParams()}
+        fixtureState={rendererCore.getDeclaredParams()}
         actionOrder={[]}
         onInputsChange={changedParams =>
-          rendererCore.setFixtureParams(prevParams => ({
-            ...prevParams,
-            ...changedParams,
-          }))
+          rendererCore.setFixtureParams(
+            mapValues(changedParams, getFixtureParamValue)
+          )
         }
       />
     );

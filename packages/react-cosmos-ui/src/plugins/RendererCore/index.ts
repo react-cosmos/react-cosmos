@@ -4,8 +4,8 @@ import { createPlugin } from 'react-plugin';
 import type { CoreSpec } from '../Core/spec.js';
 import type { RouterSpec } from '../Router/spec.js';
 import {
+  getDeclaredParams,
   getFixtureParams,
-  getFixtureParamValues,
   setFixtureParams,
 } from './fixtureParams.js';
 import { onRouterFixtureParamsChange } from './onRouterFixtureParamsChange.js';
@@ -31,7 +31,7 @@ const { on, register, onLoad } = createPlugin<RendererCoreSpec>({
     fixtures: {},
     fixtureState: {},
     globalFixtureState: {},
-    fixtureParams: {},
+    declaredParams: {},
   },
   methods: {
     getRendererUrl,
@@ -45,8 +45,8 @@ const { on, register, onLoad } = createPlugin<RendererCoreSpec>({
     getAllFixtureState,
     getFixtureState,
     setFixtureState,
+    getDeclaredParams,
     getFixtureParams,
-    getFixtureParamValues,
     setFixtureParams,
     setGlobalFixtureState,
   },

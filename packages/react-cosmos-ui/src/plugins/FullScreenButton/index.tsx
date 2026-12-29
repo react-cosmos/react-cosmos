@@ -25,7 +25,7 @@ namedPlug<RendererActionSlotProps>(
       if (rendererUrl) {
         const fixtureUrl = createWebRendererUrl(rendererUrl, {
           fixtureId,
-          fixtureParams: rendererCore.getFixtureParamValues(),
+          fixtureParams: rendererCore.getFixtureParams(),
           locked: true,
         });
         // noopener is required to prevent reuse of sessionStorage from the

@@ -84,35 +84,3 @@ it('does not access searchParams unless opted in', async () => {
   expect(await renderPage(undefined, searchParams)).toContain('Year 2026');
   expect(then).not.toHaveBeenCalled();
 });
-
-describe('read-only params warning', () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    warn.mockClear();
-  });
-
-  afterAll(() => warn.mockRestore());
-
-  it('explains how to make params editable in development', async () => {
-    vi.stubEnv('NODE_ENV', 'development');
-    await renderPage(undefined, Promise.resolve({}));
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringMatching(/\(year\).*year\.js.*readSearchParams: true/)
-    );
-  });
-
-  it('is not shown when params are editable', async () => {
-    vi.stubEnv('NODE_ENV', 'development');
-    await renderPage(true, Promise.resolve({}));
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('is not shown in production', async () => {
-    vi.stubEnv('NODE_ENV', 'production');
-    await renderPage(undefined, Promise.resolve({}));
-    expect(warn).not.toHaveBeenCalled();
-  });
-});

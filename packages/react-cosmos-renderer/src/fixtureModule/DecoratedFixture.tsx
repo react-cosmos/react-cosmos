@@ -9,7 +9,6 @@ import type {
 import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
 import { createParamsCollector } from '../fixtureParams/createParamsCollector.js';
 import { FixtureParamsSync } from '../fixtureParams/FixtureParamsSync.js';
-import { warnReadOnlyParams } from '../fixtureParams/warnReadOnlyParams.js';
 import { createFixtureNode } from './createFixtureNode.js';
 import { decorateFixture } from './decorateFixture.js';
 
@@ -20,7 +19,6 @@ type Props = {
   fixtureProps?: Record<string, unknown>;
   // Only provided when fixtures are rendered on the server
   fixtureParams?: FixtureParamValues;
-  fixtureParamsEditable?: boolean;
   userDecoratorModules: ReactDecoratorModule[];
   globalDecorators?: ReactDecorator[];
 };
@@ -30,7 +28,6 @@ export function DecoratedFixture({
   fixtureOptions,
   fixtureProps,
   fixtureParams,
-  fixtureParamsEditable,
   userDecoratorModules,
   globalDecorators = [],
 }: Props) {
@@ -40,19 +37,13 @@ export function DecoratedFixture({
       ...userDecoratorModules.map(m => m.default).flat(),
     ];
     const collector = fixtureParams && createParamsCollector(fixtureParams);
-    if (
-      collector &&
-      !fixtureParamsEditable &&
-      process.env.NODE_ENV === 'development'
-    )
-      warnReadOnlyParams(fixtureId, collector.declared);
 
     const fixtureNode = (
       <FixtureCapture decoratorId="root">
         {createFixtureNode(fixture, fixtureProps, collector)}
       </FixtureCapture>
     );
-    if (!collector || !fixtureParamsEditable)
+    if (!collector)
       return decorateFixture(fixtureNode, fixtureOptions, decorators);
 
     // Params are reported from inside the decorators because the fixture never
@@ -77,7 +68,6 @@ export function DecoratedFixture({
     fixtureId,
     fixtureOptions,
     fixtureParams,
-    fixtureParamsEditable,
     fixtureProps,
     globalDecorators,
     userDecoratorModules,

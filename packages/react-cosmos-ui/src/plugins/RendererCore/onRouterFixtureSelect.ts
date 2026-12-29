@@ -10,7 +10,7 @@ export function onRouterFixtureSelect(
     prevState => ({
       ...prevState,
       fixtureState: {},
-      fixtureParams: {},
+      declaredParams: {},
     }),
     () => {
       const { connectedRendererIds, globalFixtureState } = context.getState();

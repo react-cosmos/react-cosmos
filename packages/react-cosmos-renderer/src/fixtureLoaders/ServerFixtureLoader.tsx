@@ -30,8 +30,6 @@ type Props = {
   selectedFixture: SelectedFixture | null;
   fixtureProps?: Record<string, unknown>;
   fixtureParams?: FixtureParamValues;
-  // False in static exports, where fixtures can't be rendered again
-  fixtureParamsEditable?: boolean;
 };
 export function ServerFixtureLoader({
   moduleWrappers,
@@ -40,7 +38,6 @@ export function ServerFixtureLoader({
   selectedFixture,
   fixtureProps,
   fixtureParams,
-  fixtureParamsEditable,
 }: Props) {
   return (
     <FixtureLoaderConnect
@@ -61,7 +58,6 @@ export function ServerFixtureLoader({
                 globalDecorators={globalDecorators}
                 fixtureProps={fixtureProps}
                 fixtureParams={fixtureParams}
-                fixtureParamsEditable={fixtureParamsEditable}
                 lazy={moduleWrappers.lazy}
                 renderMessage={renderMessage}
               />

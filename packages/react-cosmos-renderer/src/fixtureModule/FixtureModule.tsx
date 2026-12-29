@@ -24,8 +24,6 @@ type Props = {
   initialFixtureState?: FixtureState;
   fixtureProps?: Record<string, unknown>;
   fixtureParams?: FixtureParamValues;
-  // False in static exports, where fixtures can't be rendered again
-  fixtureParamsEditable?: boolean;
   renderKey: number;
   lazy: boolean;
   renderMessage: (msg: string) => React.ReactNode;
@@ -38,7 +36,6 @@ export function FixtureModule({
   initialFixtureState,
   fixtureProps,
   fixtureParams,
-  fixtureParamsEditable,
   renderKey,
   lazy,
   renderMessage,
@@ -80,7 +77,6 @@ export function FixtureModule({
         fixtureOptions={options}
         fixtureProps={fixtureProps}
         fixtureParams={fixtureParams}
-        fixtureParamsEditable={fixtureParamsEditable}
         userDecoratorModules={decoratorModules}
         globalDecorators={globalDecorators}
       />

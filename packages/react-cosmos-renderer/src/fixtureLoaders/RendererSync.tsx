@@ -111,7 +111,7 @@ export function RendererSync({ children, fixtures }: Props) {
           msg.payload.rendererId === rendererId &&
           isEqual(msg.payload.fixtureId, selectedFixtureId)
         ) {
-          setFixtureParams(msg.payload.fixtureParams);
+          setFixtureParams?.(msg.payload.fixtureParams);
         }
       }),
     [rendererConnect, rendererId, selectedFixtureId, setFixtureParams]
