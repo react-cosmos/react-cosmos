@@ -22,7 +22,14 @@ Server plugin changes:
 
 UI plugin changes:
 
+- The dev server only serves the UI script of each plugin in use. A UI script can no longer load other files next to it (eg. code-split chunks) in dev mode, so bundle it into a single file, which static exports already required.
 - Input slots (eg. `input-select`) receive `onInputChange` instead of `onFixtureStateChange`. Call it with the changed input (eg. `onInputChange({ ...input, currentValue })`) instead of updating the state of all inputs.
+
+Opening files in the code editor:
+
+- Files only open in the code editor, and no longer fall back to the default app for their type. If Cosmos can't find your editor, set `LAUNCH_EDITOR` to its command (eg. `code`) when starting Cosmos.
+- `/_open` only accepts `POST` requests with a JSON body (eg. `{ "filePath": "src/Button.tsx", "line": 1, "column": 1 }`), instead of `GET` requests with query params.
+- `/_open` and Vite's `/__open-in-editor` only accept requests from pages served by Cosmos. If a proxy rewrites the `Host` header, pass the original one through.
 
 ## v6 to v7
 
