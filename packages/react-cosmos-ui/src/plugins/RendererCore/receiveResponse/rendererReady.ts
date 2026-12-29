@@ -48,15 +48,12 @@ export function receiveRendererReadyResponse(
         fixtureState
       );
     } else if (rendererFixtureId) {
-      const fixtureParamValues = router.getFixtureParams();
-      if (Object.keys(fixtureParamValues).length > 0) {
-        postSetFixtureParamsRequest(
-          context,
-          rendererId,
-          rendererFixtureId,
-          fixtureParamValues
-        );
-      }
+      postSetFixtureParamsRequest(
+        context,
+        rendererId,
+        rendererFixtureId,
+        router.getFixtureParams()
+      );
       if (Object.keys(globalFixtureState).length > 0) {
         postSetFixtureStateRequest(
           context,

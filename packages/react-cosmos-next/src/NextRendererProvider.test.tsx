@@ -38,14 +38,20 @@ function getElement() {
 
 function load(query = '') {
   window.history.replaceState({}, '', fixturePath + query);
-  const { rerender } = render(getElement());
+  render(getElement());
+}
 
-  // Next.js only updates the URL after the server responds
-  const finishNavigation = () => {
-    window.history.replaceState({}, '', router.replace.mock.lastCall![0]);
-    rerender(getElement());
-  };
-  return { finishNavigation };
+// Next.js only updates the URL after the server responds
+function delayNavigation() {
+  let resolve: () => void;
+  router.replace.mockImplementation(
+    () => new Promise<void>(r => (resolve = r))
+  );
+  return () =>
+    act(async () => {
+      window.history.replaceState({}, '', router.replace.mock.lastCall![0]);
+      resolve();
+    });
 }
 
 function setYear(year?: number) {
@@ -74,6 +80,10 @@ it('puts fixture params in the query string', () => {
   load();
   setYear(2025);
   expect(getRequestedUrls()).toEqual([withYear(2025)]);
+  // Next.js would add its basePath to a relative URL
+  expect(router.replace).toHaveBeenCalledWith(expect.stringMatching(/^http/), {
+    scroll: false,
+  });
 });
 
 it('keeps other query params', () => {
@@ -98,28 +108,26 @@ it('ignores values that are already in the URL', () => {
   expect(router.replace).not.toHaveBeenCalled();
 });
 
-it('ignores values that were already requested', () => {
+it('only requests the latest values after the server responds', async () => {
+  const finishNavigation = delayNavigation();
   load();
   setYear(2025);
-  setYear(2025);
-  expect(router.replace).toHaveBeenCalledTimes(1);
+  setYear(2026);
+  setYear(2027);
+  expect(getRequestedUrls()).toEqual([withYear(2025)]);
+  await finishNavigation();
+  await finishNavigation();
+  expect(getRequestedUrls()).toEqual([withYear(2025), withYear(2027)]);
 });
 
-it('returns to the values in the URL while other values are loading', () => {
-  load();
+it('requests the same values again after resetting them', async () => {
+  const finishNavigation = delayNavigation();
+  load(`?fixtureParams=${encodeURIComponent('{"year":2025}')}`);
+  act(() => renderer.selectFixture(fixtureId, {}));
   setYear(2025);
-  setYear();
-  expect(getRequestedUrls()).toEqual([withYear(2025), withoutParams]);
-});
-
-it('compares values with the URL again after loading', () => {
-  const { finishNavigation } = load();
-  setYear(2025);
-  finishNavigation();
-  setYear(2025);
-  expect(router.replace).toHaveBeenCalledTimes(1);
-  setYear();
-  expect(getRequestedUrls()).toEqual([withYear(2025), withoutParams]);
+  await finishNavigation();
+  await finishNavigation();
+  expect(getRequestedUrls()).toEqual([withoutParams, withYear(2025)]);
 });
 
 it('includes fixture params when selecting a fixture', () => {

@@ -193,10 +193,15 @@ it('resets declared params when reselecting the fixture', async () => {
   getRouterMethods().selectFixture(fixtureId);
   await waitFor(() => expect(values()).toEqual({}));
   expect(getUrlParams()).toEqual({ fixture: JSON.stringify(fixtureId) });
-  expect(request).toHaveBeenLastCalledWith(
+  expect(request).toHaveBeenCalledWith(
     expect.any(Object),
     expect.objectContaining({ type: 'selectFixture' })
   );
+  // Locked renderers ignore selectFixture
+  expect(request).toHaveBeenLastCalledWith(expect.any(Object), {
+    type: 'setFixtureParams',
+    payload: { rendererId: 'secondary', fixtureId, fixtureParams: {} },
+  });
 
   getRouterMethods().selectFixture({ path: 'zwei.js' });
   await waitFor(() => expect(values()).toEqual({ elsewhere: 'USD' }));
@@ -238,6 +243,16 @@ it('restores and shares values from the URL', async () => {
     expect(getUrlParams()).toEqual({
       fixture: JSON.stringify({ path: 'zwei.js' }),
       fixtureParams: JSON.stringify({ currency: 'USD' }),
+    })
+  );
+});
+
+it('posts default values to a renderer that has other values', async () => {
+  const request = load();
+  await waitFor(() =>
+    expect(request).toBeCalledWith(expect.any(Object), {
+      type: 'setFixtureParams',
+      payload: { rendererId: 'primary', fixtureId, fixtureParams: {} },
     })
   );
 });

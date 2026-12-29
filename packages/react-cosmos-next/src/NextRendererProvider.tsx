@@ -34,13 +34,20 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  // The URL is only updated after the server responds. Until then, new values
-  // have to be compared with the requested ones.
-  const pendingQueryRef = React.useRef<string | null>(null);
-  React.useEffect(() => {
-    if (searchParams.toString() === pendingQueryRef.current)
-      pendingQueryRef.current = null;
-  }, [searchParams]);
+  // The URL is only updated after the server responds. New params wait for the
+  // current navigation to finish, and only the latest ones are requested.
+  const [navigating, startNavigation] = React.useTransition();
+  const [nextParams, setNextParams] = React.useState<FixtureParamValues | null>(
+    null
+  );
+
+  const navigate = React.useCallback(
+    (href: string) => {
+      setNextParams(null);
+      startNavigation(() => router.replace(trimHtmlExtension(href)));
+    },
+    [router]
+  );
 
   const selectFixture = React.useCallback(
     (
@@ -49,48 +56,40 @@ export function NextRendererProvider({
       fixtureParams?: FixtureParamValues
     ) => {
       if (rendererUrl) {
-        pendingQueryRef.current = null;
-        router.replace(
-          trimHtmlExtension(
-            createWebRendererUrl(rendererUrl, {
-              fixtureId,
-              fixtureParams,
-              detached,
-            })
-          )
+        navigate(
+          createWebRendererUrl(rendererUrl, {
+            fixtureId,
+            fixtureParams,
+            detached,
+          })
         );
       }
     },
-    [detached, rendererUrl, router]
-  );
-
-  // Only the query string changes, which makes Next.js render the fixture on the
-  // server without losing the client state of the current page
-  const setFixtureParams = React.useCallback(
-    (fixtureParams: FixtureParamValues) => {
-      const params = new URLSearchParams(window.location.search);
-      const currentQuery = pendingQueryRef.current ?? params.toString();
-
-      params.delete('fixtureParams');
-      if (Object.keys(fixtureParams).length > 0)
-        params.set('fixtureParams', JSON.stringify(fixtureParams));
-
-      const query = params.toString();
-      if (query !== currentQuery) {
-        pendingQueryRef.current = query;
-        router.replace(`${window.location.pathname}?${query}`);
-      }
-    },
-    [router]
+    [detached, navigate, rendererUrl]
   );
 
   const unselectFixture = React.useCallback(() => {
     if (rendererUrl) {
-      router.replace(
-        trimHtmlExtension(createWebRendererUrl(rendererUrl, { detached }))
-      );
+      navigate(createWebRendererUrl(rendererUrl, { detached }));
     }
-  }, [detached, rendererUrl, router]);
+  }, [detached, navigate, rendererUrl]);
+
+  React.useEffect(() => {
+    if (!nextParams || navigating) return;
+    setNextParams(null);
+
+    const url = new URL(window.location.href);
+    const value =
+      Object.keys(nextParams).length > 0 ? JSON.stringify(nextParams) : null;
+    if (url.searchParams.get('fixtureParams') === value) return;
+
+    if (value) url.searchParams.set('fixtureParams', value);
+    else url.searchParams.delete('fixtureParams');
+
+    // Only the query string changes, which makes Next.js render the fixture on
+    // the server without losing the client state of the current page
+    startNavigation(() => router.replace(url.href, { scroll: false }));
+  }, [navigating, nextParams, router]);
 
   const reloadRenderer = React.useCallback(() => {
     if (rendererUrl) {
@@ -105,7 +104,7 @@ export function NextRendererProvider({
       locked={locked}
       selectedFixture={selectedFixture}
       selectFixture={selectFixture}
-      setFixtureParams={setFixtureParams}
+      setFixtureParams={setNextParams}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >
