@@ -156,6 +156,16 @@ describe('regexps', () => {
   });
 });
 
+describe('URLs', () => {
+  it('treats same URLs as equal', () => {
+    expect(isEqual(new URL('http://a/b'), new URL('http://a/b'))).toBe(true);
+  });
+
+  it('treats different URLs as unequal', () => {
+    expect(isEqual(new URL('http://a/b'), new URL('http://a/c'))).toBe(false);
+  });
+});
+
 describe('maps', () => {
   it('treats empty maps as equal', () => {
     expect(isEqual(new Map(), new Map())).toBe(true);

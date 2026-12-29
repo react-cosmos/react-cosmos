@@ -34,8 +34,8 @@ export function createRendererUrl(
   if (hasFixtureVar(rendererUrl)) {
     const { fixtureId, ...queryParams } = params;
     const fixture = fixtureId ? encodeRendererUrlFixture(fixtureId) : 'index';
-    return (
-      replaceFixtureVar(rendererUrl, fixture) +
+    return appendQueryString(
+      replaceFixtureVar(rendererUrl, fixture),
       buildRendererQueryString(queryParams)
     );
   } else {
@@ -43,7 +43,7 @@ export function createRendererUrl(
     if (!queryString) return rendererUrl;
 
     const baseUrl = hostOnlyUrl(rendererUrl) ? rendererUrl + '/' : rendererUrl;
-    return baseUrl + queryString;
+    return appendQueryString(baseUrl, queryString);
   }
 }
 
@@ -96,10 +96,20 @@ function replaceFixtureVar(rendererUrl: string, fixture: string) {
   return rendererUrl.replace(/<fixture>/g, fixture);
 }
 
+function appendQueryString(url: string, queryString: string) {
+  return (
+    url + (url.includes('?') ? queryString.replace('?', '&') : queryString)
+  );
+}
+
 function hostOnlyUrl(url: string) {
   try {
-    const { protocol, pathname } = new URL(url);
-    return (protocol === 'http:' || protocol === 'https:') && pathname === '/';
+    const { protocol, pathname, search } = new URL(url);
+    return (
+      (protocol === 'http:' || protocol === 'https:') &&
+      pathname === '/' &&
+      !search
+    );
   } catch {
     return false;
   }
