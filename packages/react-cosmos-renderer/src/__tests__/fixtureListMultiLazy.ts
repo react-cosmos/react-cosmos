@@ -33,3 +33,26 @@ testRenderer(
     });
   }
 );
+
+testRenderer(
+  'posts lazy fixture list with item names again on ping request',
+  { rendererId, fixtures, lazy: true, selectedFixtureId: { path: 'first' } },
+  async ({ fixtureListUpdate, pingRenderers, clearResponses }) => {
+    await fixtureListUpdate({
+      rendererId,
+      fixtures: {
+        first: { type: 'multi', fixtureNames: ['a', 'b', 'c'] },
+        second: { type: 'single' },
+      },
+    });
+    clearResponses();
+    pingRenderers();
+    await fixtureListUpdate({
+      rendererId,
+      fixtures: {
+        first: { type: 'multi', fixtureNames: ['a', 'b', 'c'] },
+        second: { type: 'single' },
+      },
+    });
+  }
+);

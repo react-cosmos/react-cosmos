@@ -20,7 +20,12 @@ namedPlug<ControlPanelRowSlotProps>(
         title="Params"
         fixtureState={rendererCore.getFixtureParams()}
         actionOrder={[]}
-        onFixtureStateChange={rendererCore.setFixtureParams}
+        onInputsChange={changedParams =>
+          rendererCore.setFixtureParams(prevParams => ({
+            ...prevParams,
+            ...changedParams,
+          }))
+        }
       />
     );
   }

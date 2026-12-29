@@ -11,15 +11,11 @@ const { plug, register } = createPlugin<DateInputSpec>({
 });
 
 plug<InputSlotProps<DateInputFixtureState>>('input-date', ({ slotProps }) => {
-  const { inputName, input, onFixtureStateChange } = slotProps;
+  const { inputName, input, onInputChange } = slotProps;
 
   const handleChange = React.useCallback(
-    (currentValue: string) =>
-      onFixtureStateChange(prevFs => ({
-        ...prevFs,
-        [inputName]: { ...input, currentValue },
-      })),
-    [input, inputName, onFixtureStateChange]
+    (currentValue: string) => onInputChange({ ...input, currentValue }),
+    [input, onInputChange]
   );
 
   return (

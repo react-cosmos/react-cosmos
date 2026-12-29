@@ -20,6 +20,10 @@ Server plugin changes:
 
 - The dev server port is now chosen when the server starts listening, after the `config` hooks run. The `config` hook receives the configured `port`, and the `devServer` hook receives the port in use.
 
+UI plugin changes:
+
+- Input slots (eg. `input-select`) receive `onInputChange` instead of `onFixtureStateChange`. Call it with the changed input (eg. `onInputChange({ ...input, currentValue })`) instead of updating the state of all inputs.
+
 ## v6 to v7
 
 [![npm version](https://img.shields.io/npm/v/react-cosmos.svg?style=flat)](https://www.npmjs.com/package/react-cosmos)

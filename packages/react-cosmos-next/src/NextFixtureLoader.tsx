@@ -65,7 +65,7 @@ export function NextFixtureLoader({
 
 // Fixture options aren't passed down because they might not be serializable
 function ErrorDecorator({ children }: DecoratorProps) {
-  return <NextErrorCatch>{children}</NextErrorCatch>;
+  return <NextErrorCatch options={{}}>{children}</NextErrorCatch>;
 }
 
 const globalDecorators = [ErrorDecorator];

@@ -3,7 +3,6 @@ import type { InputsFixtureState } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { ControlPanelRowSlotProps } from '../../slots/ControlPanelRowSlot.js';
 import { InputsPanel } from './InputsPanel.js';
-import type { SetInputsFixtureState } from './shared.js';
 import type { InputsPanelSpec } from './spec.js';
 
 const { namedPlug, register } = createPlugin<InputsPanelSpec>({
@@ -21,8 +20,12 @@ namedPlug<ControlPanelRowSlotProps>(
     const { getFixtureState, setFixtureState } = slotProps;
 
     const fixtureState = getFixtureState<InputsFixtureState>('inputs');
-    const onFixtureStateChange = useCallback<SetInputsFixtureState>(
-      update => setFixtureState<InputsFixtureState>('inputs', update),
+    const onInputsChange = useCallback(
+      (changedInputs: InputsFixtureState) =>
+        setFixtureState<InputsFixtureState>('inputs', prevInputs => ({
+          ...prevInputs,
+          ...changedInputs,
+        })),
       [setFixtureState]
     );
 
@@ -30,7 +33,7 @@ namedPlug<ControlPanelRowSlotProps>(
       <InputsPanel
         fixtureState={fixtureState}
         actionOrder={actionOrder}
-        onFixtureStateChange={onFixtureStateChange}
+        onInputsChange={onInputsChange}
       />
     );
   }

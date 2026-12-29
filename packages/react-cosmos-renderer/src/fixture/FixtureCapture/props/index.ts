@@ -94,5 +94,5 @@ export function usePropsCapture(
     prevFixtureRef.current = fixture;
   });
 
-  return useFixtureProps(fixture, propsFs, decoratorId);
+  return useFixtureProps(fixture, prevFixtureRef.current, propsFs, decoratorId);
 }

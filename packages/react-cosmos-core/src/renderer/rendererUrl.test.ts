@@ -340,6 +340,20 @@ describe('dynamic renderer URL', () => {
   });
 });
 
+describe('renderer URL with query string', () => {
+  it('static', () => {
+    expect(
+      createRendererUrl('http://localhost:5000?theme=dark', { detached: true })
+    ).toEqual('http://localhost:5000?theme=dark&detached=true');
+  });
+
+  it('dynamic', () => {
+    expect(
+      createRendererUrl('/cosmos/<fixture>?theme=dark', { detached: true })
+    ).toEqual('/cosmos/index?theme=dark&detached=true');
+  });
+});
+
 // Cosmos packages older than 7.5 call these with positional arguments
 describe('legacy positional arguments', () => {
   const staticUrl = 'http://localhost:5000/renderer.html';

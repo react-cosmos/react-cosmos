@@ -10,6 +10,8 @@ export function areNodesEqual(
   node2: ReactNode,
   strictTypeCheck: boolean
 ): boolean {
+  if (node1 === node2) return true;
+
   if (isReactElement(node1) && isReactElement(node2))
     return areElementsEqual(node1, node2, strictTypeCheck);
 

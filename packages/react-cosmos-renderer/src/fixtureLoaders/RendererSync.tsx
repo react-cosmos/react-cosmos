@@ -62,7 +62,7 @@ export function RendererSync({ children, fixtures }: Props) {
             type: 'fixtureListUpdate',
             payload: {
               rendererId,
-              fixtures,
+              fixtures: { ...fixtures, ...lazyItems },
             },
           });
         } else if (
@@ -72,7 +72,14 @@ export function RendererSync({ children, fixtures }: Props) {
           reloadRenderer();
         }
       }),
-    [fixtures, reloadRenderer, rendererConnect, rendererId, selectedFixtureId]
+    [
+      fixtures,
+      lazyItems,
+      reloadRenderer,
+      rendererConnect,
+      rendererId,
+      selectedFixtureId,
+    ]
   );
 
   React.useEffect(

@@ -1,6 +1,7 @@
 import { waitFor } from '@testing-library/react';
 import React from 'react';
 import {
+  createPropsFixtureStateItem,
   createValues,
   removePropsFixtureStateItem,
   updatePropsFixtureStateItem,
@@ -181,6 +182,57 @@ testRenderer(
       },
     });
     await waitFor(() => expect(rootText()).toBe('Hello Benjamin'));
+  }
+);
+
+let renderedNames: string[] = [];
+function NameLogger({ name }: { name: string }) {
+  renderedNames.push(name);
+  return <>{name}</>;
+}
+
+testRenderer(
+  'does not render outdated props on fixture change',
+  {
+    rendererId,
+    fixtures: wrapDefaultExport({ first: <NameLogger name="A" /> }),
+  },
+  async ({ rootText, update, selectFixture, getLastFixtureState }) => {
+    selectFixture({ rendererId, fixtureId, fixtureState: {} });
+    await getLastFixtureState();
+    renderedNames = [];
+    update({
+      rendererId,
+      fixtures: wrapDefaultExport({ first: <NameLogger name="B" /> }),
+    });
+    await waitFor(() => expect(rootText()).toBe('B'));
+    expect(renderedNames).not.toContain('A');
+  }
+);
+
+// This is what allows a fixture to recover from props that made it crash
+testRenderer(
+  'does not render outdated props on mount',
+  {
+    rendererId,
+    fixtures: wrapDefaultExport({ first: <NameLogger name="B" /> }),
+  },
+  async ({ rootText, selectFixture }) => {
+    renderedNames = [];
+    selectFixture({
+      rendererId,
+      fixtureId,
+      fixtureState: {
+        props: createPropsFixtureStateItem({
+          propsFs: undefined,
+          elementId: { decoratorId: 'root', elPath: '' },
+          values: createValues({ name: 'A' }),
+          componentName: 'NameLogger',
+        }),
+      },
+    });
+    await waitFor(() => expect(rootText()).toBe('B'));
+    expect(renderedNames).not.toContain('A');
   }
 );
 

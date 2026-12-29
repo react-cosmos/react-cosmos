@@ -1,43 +1,26 @@
 'use client';
-import React from 'react';
+import { ErrorCatch } from 'react-cosmos-dom';
 
-type Props = {
-  children: React.ReactNode;
-};
-type State = {
-  children: React.ReactNode;
-  error: null | (Error & { digest?: string });
-};
+type NextError = Error & { digest?: string };
 
-// Keeps the renderer connected when a fixture fails, so that the user can
-// recover by changing a fixture param or by selecting another fixture
-export class NextErrorCatch extends React.Component<Props, State> {
-  state: State = { children: null, error: null };
+// Without this Next.js replaces the entire page when a fixture fails, which
+// disconnects the renderer from the Cosmos UI
+export class NextErrorCatch extends ErrorCatch {
+  componentDidCatch(error: NextError, info: { componentStack: string }) {
+    // Let Next.js handle redirects
+    if (error.digest?.startsWith('NEXT_REDIRECT')) throw error;
 
-  static getDerivedStateFromError(error: Error) {
-    return { error };
-  }
-
-  static getDerivedStateFromProps(props: Props, state: State) {
-    // The server creates new children every time it renders the fixture
-    return props.children === state.children
-      ? null
-      : { children: props.children, error: null };
-  }
-
-  render() {
-    const { error } = this.state;
-    if (!error) return this.props.children;
-
-    // Let Next.js handle redirects and not found pages
-    if (error.digest?.startsWith('NEXT_')) throw error;
-
-    return (
-      <>
-        <h1>Ouch, something wrong!</h1>
-        <pre>{error.message}</pre>
-        <p>Check console for more info.</p>
-      </>
+    super.componentDidCatch(
+      isNotFoundError(error) ? new Error('Fixture called notFound()') : error,
+      info
     );
   }
+}
+
+function isNotFoundError({ digest }: NextError) {
+  return (
+    digest === 'NEXT_HTTP_ERROR_FALLBACK;404' ||
+    // Next.js 15.0 and older
+    digest === 'NEXT_NOT_FOUND'
+  );
 }

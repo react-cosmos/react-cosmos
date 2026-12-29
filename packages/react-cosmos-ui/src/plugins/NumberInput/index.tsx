@@ -13,15 +13,11 @@ const { plug, register } = createPlugin<NumberInputSpec>({
 plug<InputSlotProps<NumberInputFixtureState>>(
   'input-number',
   ({ slotProps }) => {
-    const { inputName, input, onFixtureStateChange } = slotProps;
+    const { inputName, input, onInputChange } = slotProps;
 
     const handleChange = React.useCallback(
-      (currentValue: number) =>
-        onFixtureStateChange(prevFs => ({
-          ...prevFs,
-          [inputName]: { ...input, currentValue },
-        })),
-      [input, inputName, onFixtureStateChange]
+      (currentValue: number) => onInputChange({ ...input, currentValue }),
+      [input, onInputChange]
     );
 
     return (
