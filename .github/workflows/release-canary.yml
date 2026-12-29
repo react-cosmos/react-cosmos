@@ -29,21 +29,25 @@ jobs:
       - run: npm ci --cache .npm-cache
       - run: npm run release:check
 
-      # https://github.com/lerna/lerna/issues/2622
-      # https://github.com/lerna/lerna/issues/3554
-      # https://github.com/lerna/lerna/issues/2060#issuecomment-658182391
+      # Canaries get an explicit version instead of using `lerna publish
+      # --canary`, which computes its own. This lets the plugins' peer
+      # dependency on react-cosmos require that exact version, since all
+      # packages are published together. The version is one patch ahead of the
+      # last release, or the "nextVersion" from the root package.json when it's
+      # further ahead.
       # Publish one package at a time to make provenance tlog conflicts less
       # likely (unconfirmed workaround):
       # https://github.com/npm/cli/issues/10078
-      # The version is one patch ahead of the last release, or the
-      # "nextVersion" from the root package.json when it's further ahead
       - run: |
           BUMP=$(npx tsx ./scripts/canaryBump.ts)
           echo "Canary bump: ${BUMP:?missing}"
-          npx lerna publish $BUMP \
-            --canary \
+          BASE=$(node -p "require('semver').inc(require('./lerna.json').version, '$BUMP')")
+          VERSION="${BASE:?missing}-canary-$(git rev-parse --short HEAD)"
+          npm pkg set "peerDependencies.react-cosmos=$VERSION" \
+            -w react-cosmos-plugin-vite -w react-cosmos-plugin-webpack
+          npx lerna publish "$VERSION" \
+            --force-publish \
             --concurrency 1 \
-            --preid canary.$(git rev-parse --short HEAD) \
             --dist-tag=canary \
             --exact \
             --no-push \
