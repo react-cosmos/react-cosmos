@@ -210,6 +210,8 @@ Unlike everything above, this list is only a proposal and is subject to change. 
 | Props in renderers that open later             | S6                           | Later, builds on the second    |
 | Global state on other fixtures                 | S8                           | Later                          |
 
+[#1826](https://github.com/react-cosmos/react-cosmos/pull/1826) is a closed first attempt at S1. Its tests for renderers that connect late are a good start for the second slice.
+
 ## Next.js test app
 
 Set up an app like in the [Next.js guide](../docs/pages/docs/getting-started/next.mdx), then:
