@@ -1,6 +1,6 @@
 # Fixture state sync
 
-What's wrong with how the Cosmos UI and its renderers share fixture state, and how to reproduce it. Solutions are planned separately, one slice at a time (see [Slices](#slices)).
+What's wrong with how the Cosmos UI and its renderers share fixture state, and how to reproduce it. Solutions are planned separately, in [slices](#slices).
 
 ## Summary
 
@@ -34,7 +34,7 @@ S1, S2, S6 and S7 use the Vite example: run `npm start` in `examples/vite`. The 
 1. Select `CounterButton` and click the button twice.
 2. Open it in full screen.
 
-Expected 2, shows 0 until the next change. The same happens in any renderer whose URL already has the selected fixture, also when reloading it.
+Expected 2, shows 0 until the next change. The same happens in any remote renderer whose URL already has the selected fixture, also when reloading it.
 
 A remote that starts blank works in Vite, but not in Next.js. Class state behaves like inputs.
 
@@ -157,18 +157,16 @@ sequenceDiagram
 
 ## Where it breaks
 
-| Cause                                                                                                          | Code                                                                              | Scenarios |
-| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | --------- |
-| Fixture state is only received after the fixture loads                                                         | `FixtureProvider.tsx:83`                                                          | S2, S3    |
-| The UI only sends global state to a renderer that has the right fixture                                        | `receiveResponse/rendererReady.ts:50`                                             | S1, S6    |
-| Next.js drops the state sent with a selection                                                                  | `NextRendererProvider.tsx:33`                                                     | S1        |
-| The global state sent to a new renderer replaces its whole fixture state                                       | `receiveResponse/rendererReady.ts:50`, `FixtureProvider.tsx:91`                   | S4        |
-| The key that resets a fixture never changes in Next.js                                                         | `NextFixtureLoader.tsx:38`                                                        | S5        |
-| Props from the source code win when a fixture mounts                                                           | `FixtureCapture/props/index.ts:80`                                                | S6        |
-| After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state | `RendererSync.tsx:51`                                                             | S7        |
-| Global state is sent for one fixture only, and full screen windows ignore the selection it comes with          | `RendererCore/setGlobalFixtureState.ts:20`, `receiveResponse/rendererReady.ts:41` | S8        |
-
-S1 has another cause: with a lazy or slow fixture, the state would arrive too early even if the UI sent it.
+| Cause                                                                                                          | Code                                                                              | Scenarios                          |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------- |
+| Fixture state is only received after the fixture loads                                                         | `FixtureProvider.tsx:83`                                                          | S1 (lazy or slow fixtures), S2, S3 |
+| The UI only sends global state to a renderer that has the right fixture                                        | `receiveResponse/rendererReady.ts:50`                                             | S1, S6                             |
+| Next.js drops the state sent with a selection                                                                  | `NextRendererProvider.tsx:33`                                                     | S1                                 |
+| The global state sent to a new renderer replaces its whole fixture state                                       | `receiveResponse/rendererReady.ts:50`, `FixtureProvider.tsx:91`                   | S4                                 |
+| The key that resets a fixture never changes in Next.js                                                         | `NextFixtureLoader.tsx:38`                                                        | S5                                 |
+| Props from the source code win when a fixture mounts                                                           | `FixtureCapture/props/index.ts:80`                                                | S6                                 |
+| After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state | `RendererSync.tsx:51`                                                             | S7                                 |
+| Global state is sent for one fixture only, and full screen windows ignore the selection it comes with          | `RendererCore/setGlobalFixtureState.ts:20`, `receiveResponse/rendererReady.ts:41` | S8                                 |
 
 S3 in Vite: the plugin only sets dark mode once a fixture is selected, so it's sent right after the selection, before the fixture can receive it.
 
@@ -178,7 +176,7 @@ S6 is a known trade-off from [#1614](https://github.com/react-cosmos/react-cosmo
 
 Until May 2023, the selected fixture and its state were stored together at the root, also in lazy mode. [#1471](https://github.com/react-cosmos/react-cosmos/pull/1471) moved the state into `FixtureProvider` to support Server Components, where the selection comes from the server as a prop.
 
-It follows a React principle: the fixture ID is a prop, its state lives below it, and a `key` made from the ID resets that state. So state can't belong to another fixture. The part that causes trouble is that `FixtureProvider` is also below the loader.
+It follows a React principle: the fixture ID is a prop, its state lives below it, and a `key` made from the ID resets that state. So state can't belong to another fixture. The trouble is that `FixtureProvider` is also below the loader.
 
 ## Rules to keep
 
@@ -200,7 +198,7 @@ It follows a React principle: the fixture ID is a prop, its state lives below it
 
 ## Slices
 
-Everything above describes how things are, and what has to stay true. This list is only a proposal and is subject to change. Each slice gets its own short plan and PR, and shouldn't break any other scenario.
+Unlike everything above, this list is only a proposal and is subject to change. Each slice gets its own short plan and PR, and shouldn't break any other scenario.
 
 | Slice                                          | Scenarios                    | When                           |
 | ---------------------------------------------- | ---------------------------- | ------------------------------ |
