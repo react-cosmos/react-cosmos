@@ -136,7 +136,11 @@ rows. The cost is that every change runs the fixture's queries again.
   React has no official way to tell a suspended fixture from a failed one.
 - `useServerInputs` returns no inputs in decorators and `'use client'` fixtures.
 - Changes made in a full screen window don't reach the playground.
-- Full screen links don't include client inputs.
+- Full screen links don't include client inputs, so a full screen window can open with
+  the current server inputs and default client inputs. This and other existing problems
+  are described in [Fixture state sync](fixture-state-sync.md).
+- Selecting the same fixture again loses global state set by UI plugins, like dark mode,
+  until S5 in that plan is fixed.
 - A shared value also reaches fixtures that declare the same input without `shared`.
   Preventing this would need a second query param, because the server only gets values.
 - Inputs have their default value without `readSearchParams`, which includes static
