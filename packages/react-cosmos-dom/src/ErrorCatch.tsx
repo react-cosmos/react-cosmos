@@ -67,9 +67,10 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
   }
 }
 
-// Server inputs only have an effect once the server renders the fixture again, which
-// changes the children. Rendering the same failed fixture before that would crash
-// the page, because server inputs are also added to the fixture state after it fails.
+// Changing a server input can only fix an error once the server sends new children,
+// which are checked separately. Until then the children are still the failed ones,
+// and rendering them again would fail in a loop, because each failure also adds the
+// declared inputs to the fixture state.
 function fixtureStateChanged(fS1: FixtureState, fS2: FixtureState = {}) {
   return !isEqual(
     { ...fS1, serverInputs: null },

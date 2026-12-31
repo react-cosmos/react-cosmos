@@ -141,6 +141,11 @@ rows. The cost is that every change runs the fixture's queries again.
   are described in [Fixture state sync](fixture-state-sync.md).
 - Selecting the same fixture again loses global state set by UI plugins, like dark mode,
   until S5 in that plan is fixed.
+- A shared value equal to the default of its fixture isn't carried over, because
+  choosing the default is the same as resetting. The next fixture uses its own default.
+- When the limits or options of an input depend on another input, an outdated response
+  can discard a newer change. Avoiding this would need to know which request each
+  response belongs to.
 - A shared value also reaches fixtures that declare the same input without `shared`.
   Preventing this would need a second query param, because the server only gets values.
 - Inputs have their default value without `readSearchParams`, which includes static

@@ -50,10 +50,16 @@ type Args = {
   editable?: boolean;
   inputValues?: {};
   decorators?: ReactDecorator[];
+  initialFixtureState?: FixtureState;
 };
 async function load(
   fixture: unknown,
-  { editable = true, inputValues = {}, decorators = [] }: Args = {}
+  {
+    editable = true,
+    inputValues = {},
+    decorators = [],
+    initialFixtureState,
+  }: Args = {}
 ) {
   let responses: RendererResponse[] = [];
   const { rendererConnect, postRendererRequest } = createTestRendererConnect({
@@ -80,6 +86,7 @@ async function load(
           decoratorModules={decoratorModules}
           globalDecorators={globalDecorators}
           fixtureId={fixtureId}
+          initialFixtureState={initialFixtureState}
           inputValues={inputValues}
           renderKey={0}
           lazy={false}
@@ -240,7 +247,7 @@ describe('useServerInputs', () => {
     });
     expect(getButton()).toHaveTextContent('{"year":2025,"desc":false}');
     await setFixtureState({ serverInputs: createYear(2024) });
-    expect(getButton()).toHaveTextContent('{"year":2024}');
+    expect(getButton()).toHaveTextContent('{"year":2024,"desc":false}');
   });
 
   it('changes inputs', async () => {
@@ -253,6 +260,44 @@ describe('useServerInputs', () => {
         currentValue: { type: 'primitive', data: true },
       }),
     });
+  });
+
+  it('changes inputs on mount', async () => {
+    function ChangeOnMount() {
+      const [inputs, updateInputs] = useServerInputs();
+      React.useEffect(() => updateInputs({ year: 2025 }), [updateInputs]);
+      return `Year ${inputs.year}`;
+    }
+    await load(({ inputs }: { inputs: FixtureInputs }) => {
+      inputs.number('year', { defaultValue: 2026 });
+      return (
+        <React.Suspense>
+          <ChangeOnMount />
+        </React.Suspense>
+      );
+    });
+    expect(screen.getByText('Year 2025')).toBeInTheDocument();
+  });
+
+  it('returns new inputs on first render', async () => {
+    const renders: {}[] = [];
+    function FirstRender() {
+      renders.push(useServerInputs()[0]);
+      return null;
+    }
+    await load(
+      ({ inputs }: { inputs: FixtureInputs }) => {
+        inputs.number('year', { defaultValue: 2026 });
+        return (
+          <React.Suspense>
+            <FirstRender />
+          </React.Suspense>
+        );
+      },
+      // The previous server render didn't declare any inputs
+      { initialFixtureState: { serverInputs: {} } }
+    );
+    expect(renders[0]).toEqual({ year: 2026 });
   });
 
   it.each([{ desc: 'yes' }, { unknown: 1 }])(

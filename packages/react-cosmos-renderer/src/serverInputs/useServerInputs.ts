@@ -6,10 +6,12 @@ import type {
 import {
   getServerInputValue,
   mapValues,
+  mergeServerInputs,
   resolveServerInput,
   setServerInputValue,
 } from 'react-cosmos-core';
 import { useFixtureState } from '../fixture/useFixtureState.js';
+import { RendererContext } from '../rendererConnect/RendererContext.js';
 import { DeclaredInputsContext } from './DeclaredInputsContext.js';
 
 // Allows client components to read and change the inputs declared by a server
@@ -17,6 +19,8 @@ import { DeclaredInputsContext } from './DeclaredInputsContext.js';
 export function useServerInputs<
   T extends ServerInputValues = ServerInputValues,
 >(): [inputs: T, updateInputs: (changes: Partial<T>) => void] {
+  const editable =
+    React.useContext(RendererContext).setServerInputs !== undefined;
   const [state, setState] = useFixtureState<
     ServerInputsFixtureState | undefined
   >('serverInputs');
@@ -25,8 +29,13 @@ export function useServerInputs<
   const promise = React.useContext(DeclaredInputsContext);
   const declaredInputs = promise && React.use(promise);
 
+  // Fixture state only has the latest declared inputs after an effect
   const inputs = React.useMemo(
-    () => mapValues(state ?? declaredInputs ?? {}, getServerInputValue) as T,
+    () =>
+      mapValues(
+        mergeServerInputs(declaredInputs ?? {}, state),
+        getServerInputValue
+      ) as T,
     [declaredInputs, state]
   );
 
@@ -42,16 +51,17 @@ export function useServerInputs<
           return false;
         })
       );
-      // There's no state when the server can't render other values
-      setState(
-        prev =>
-          prev &&
-          mapValues(prev, (input, name) =>
+      // The server can't render other values
+      if (!editable) return;
+      setState(prev =>
+        mapValues(
+          mergeServerInputs(declaredInputs ?? {}, prev),
+          (input, name) =>
             name in values ? setServerInputValue(input, values[name]) : input
-          )
+        )
       );
     },
-    [declaredInputs, setState]
+    [declaredInputs, editable, setState]
   );
 
   return [inputs, updateInputs];
