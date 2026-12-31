@@ -42,7 +42,7 @@ A remote that starts blank works in Vite, but not in Next.js. Class state behave
 
 1. Add `await new Promise(r => setTimeout(r, 3000));` at the top of `CounterButton.fixture.tsx`, then run `npm start -- --lazy`.
 2. Select `CounterButton`, wait for it to load and click the button once.
-3. Open a remote renderer. While it's still blank, click the button in the primary renderer again.
+3. Open a remote renderer. After the UI shows "Renderer connected", but while the remote is still blank, click the button in the primary renderer again.
 
 Expected 2 in the remote, shows 1 until the next change.
 
@@ -52,7 +52,7 @@ Expected 2 in the remote, shows 1 until the next change.
 
 Expected the `dark` class on the `<html>` of the renderer, but it's missing. It stays missing after the next change, until dark mode is toggled off and on.
 
-In Vite, the first fixture selected from the home screen misses it too, if dark mode was already on. It doesn't have to be a slow one.
+In Vite, the first fixture selected from the home screen misses it too, if dark mode was already on and the renderer had already connected. It doesn't have to be a slow one. To test this in the Vite example, add the plugin and its decorator like in the [Next.js app](#nextjs-test-app), and add `optimizeDeps: { exclude: ['react-cosmos-dark-mode'] }` to `vite.config.js`.
 
 **S4. Inputs missing from the panel**
 
@@ -83,6 +83,8 @@ Expected `Hi Bob!`, shows `Hi Maggie!` until the next change. This is the `props
 Expected `count` in the inputs panel, but it's missing until the component changes it. Props and class state are missing too.
 
 If the next change comes from the UI instead, like toggling the responsive preview, **the renderer loses its inputs** and shows 0.
+
+Without an iframe, opening a second UI tab does the same to the first tab.
 
 **S8. Window on another fixture ignores dark mode**
 
@@ -157,17 +159,22 @@ sequenceDiagram
 
 ## Where it breaks
 
-| Cause                                                                                                          | Code                                                                              | Scenarios                          |
-| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------- |
-| Fixture state is only received after the fixture loads                                                         | `FixtureProvider.tsx:85`                                                          | S1 (lazy or slow fixtures), S2, S3 |
-| The UI only sends global state to a renderer that has the right fixture                                        | `receiveResponse/rendererReady.ts:60`                                             | S1, S6                             |
-| Next.js drops the state sent with a selection, except server inputs                                            | `NextRendererProvider.tsx:46`                                                     | S1, S5                             |
-| The global state sent to a new renderer replaces its whole fixture state                                       | `receiveResponse/rendererReady.ts:60`, `FixtureProvider.tsx:91`                   | S4                                 |
-| Props from the source code win when a fixture mounts                                                           | `FixtureCapture/props/index.ts:80`                                                | S6                                 |
-| After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state | `RendererSync.tsx:51`                                                             | S7                                 |
-| Global state is sent for one fixture only, and full screen windows ignore the selection it comes with          | `RendererCore/setGlobalFixtureState.ts:20`, `receiveResponse/rendererReady.ts:49` | S8                                 |
+| Cause                                                                                                           | Code                                                                              | Scenarios          |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
+| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:85`                                                          | S2, S3             |
+| The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:60`                                             | S1, S6             |
+| Next.js drops the state sent with a selection, except server inputs                                             | `NextRendererProvider.tsx:46`                                                     | S1, S3, S5         |
+| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:60`, `FixtureProvider.tsx:91`                   | S4                 |
+| Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S6                 |
+| After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S7                 |
+| The UI resets its copy to global state whenever the primary renderer announces itself, even if it didn't reload | `receiveResponse/rendererReady.ts:38`                                             | S7 (second UI tab) |
+| Global state is sent for one fixture only, and full screen windows ignore the selection it comes with           | `RendererCore/setGlobalFixtureState.ts:20`, `receiveResponse/rendererReady.ts:49` | S8                 |
+
+S1 would have another cause once the UI sends the inputs: with a lazy or slow fixture, they'd arrive too early.
 
 S3 in Vite: the plugin only sets dark mode once a fixture is selected, so it's sent right after the selection, before the fixture can receive it.
+
+S4 lasts because the renderer reports its shortened state back to the UI, and an input only adds itself to fixture state when it mounts or its default value changes.
 
 S6 is a known trade-off from [#1614](https://github.com/react-cosmos/react-cosmos/pull/1614). When a fixture mounts, `FixtureCapture` can't tell if it's the first time or a hot reload, and hot reload has to show the edited source. `fixtureSelectWithState.tsx` has a skipped test for it.
 
@@ -198,6 +205,8 @@ It follows a React principle: the fixture ID is a prop, its state lives below it
 ## Slices
 
 Unlike everything above, this list is only a proposal and is subject to change. Each slice gets its own short plan and PR, and shouldn't break any other scenario.
+
+The first slice also has to make the UI keep global state in its copy when a fixture is selected (`RendererCore/onRouterFixtureSelect.ts:14` clears it). Otherwise, toggling the responsive preview while a fixture loads would remove dark mode. Today that message is lost, which hides the problem.
 
 | Slice                                                                            | Scenarios                    | When                        |
 | -------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
