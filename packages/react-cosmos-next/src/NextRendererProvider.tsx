@@ -1,7 +1,7 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo, useTransition } from 'react';
 import type { FixtureId, RendererConfig } from 'react-cosmos-core';
 import { createWebRendererUrl } from 'react-cosmos-core';
 import {
@@ -10,6 +10,8 @@ import {
   useDomRendererId,
 } from 'react-cosmos-dom';
 import { RendererProvider } from 'react-cosmos-renderer/client';
+import type { NavigateOptions } from './NavigationContext.js';
+import { NavigationContext } from './NavigationContext.js';
 
 type Props = {
   children: ReactNode;
@@ -29,26 +31,37 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
+  const [navigating, startNavigation] = useTransition();
+  const navigate = useCallback(
+    (href: string, options?: NavigateOptions) =>
+      startNavigation(() => router.replace(href, options)),
+    [router]
+  );
+  const navigation = useMemo(
+    () => ({ navigating, navigate }),
+    [navigate, navigating]
+  );
+
   const selectFixture = useCallback(
     (fixtureId: FixtureId) => {
       if (rendererUrl) {
-        router.replace(
+        navigate(
           trimHtmlExtension(
             createWebRendererUrl(rendererUrl, { fixtureId, detached })
           )
         );
       }
     },
-    [detached, rendererUrl, router]
+    [detached, navigate, rendererUrl]
   );
 
   const unselectFixture = useCallback(() => {
     if (rendererUrl) {
-      router.replace(
+      navigate(
         trimHtmlExtension(createWebRendererUrl(rendererUrl, { detached }))
       );
     }
-  }, [detached, rendererUrl, router]);
+  }, [detached, navigate, rendererUrl]);
 
   const reloadRenderer = useCallback(() => {
     if (rendererUrl) {
@@ -66,7 +79,9 @@ export function NextRendererProvider({
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >
-      {children}
+      <NavigationContext.Provider value={navigation}>
+        {children}
+      </NavigationContext.Provider>
       {typeof window !== 'undefined' && <GlobalErrorHandler />}
     </RendererProvider>
   );

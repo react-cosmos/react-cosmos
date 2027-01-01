@@ -6,6 +6,7 @@ export * from './fixtureState/fixtureState.js';
 export * from './fixtureState/inputsTypes.js';
 export * from './fixtureState/props.js';
 export * from './fixtureState/propsTypes.js';
+export * from './fixtureState/serverInputs.js';
 export * from './fixtureState/types.js';
 export * from './fixtureState/viewport.js';
 export * from './fixtureTree/createFixtureTree/index.js';

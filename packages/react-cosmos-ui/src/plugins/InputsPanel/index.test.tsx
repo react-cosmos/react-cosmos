@@ -75,3 +75,22 @@ it('resets all inputs', () => {
   fireEvent.click(getByTitle('Reset to default values'));
   expect(fixtureState).toEqual(createFsState('foo', 'red'));
 });
+
+it('changes and resets server inputs separately from client inputs', () => {
+  const createState = (serverName: string, name: string) => ({
+    serverInputs: createFsState(serverName, 'red').inputs,
+    inputs: createFsState(name, 'red').inputs,
+  });
+  const fixtureState = createState('foo', 'foo');
+  const { getAllByLabelText, unmount } = loadTestPlugins(fixtureState);
+
+  // Server inputs are listed first
+  const [serverInput] = getAllByLabelText('name');
+  fireEvent.change(serverInput, { target: { value: 'bar' } });
+  expect(fixtureState).toEqual(createState('bar', 'foo'));
+
+  unmount();
+  const { getByTitle: getNextByTitle } = loadTestPlugins(fixtureState);
+  fireEvent.click(getNextByTitle('Reset to default values'));
+  expect(fixtureState).toEqual(createState('foo', 'foo'));
+});
