@@ -10,6 +10,10 @@ Never add a `Co-Authored-By` line or any other tool attribution to commit messag
 
 See [docs/pages/docs/dev/architecture.md](docs/pages/docs/dev/architecture.md) for the three-part breakdown of React Cosmos (Server, UI, Renderer) and how they communicate. Keep it in mind when making changes — the boundaries between these parts are load-bearing.
 
+## Plans
+
+Plans live in `plans/` and are numbered, e.g. `0002-reset-fixtures.md`. A new plan gets the next number. Keep a plan up to date until its work is merged. After that it's a snapshot in time, so don't update it when the code changes.
+
 ## Dependencies
 
 All npm dependencies are pinned to exact versions (no `^` or `~` prefix). When adding or upgrading a package, use `npm install --save-exact <pkg>` (or `-E`) so the `package.json` entry is an exact version.

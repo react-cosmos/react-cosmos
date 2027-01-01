@@ -1,7 +1,7 @@
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useMemo } from 'react';
 import type {
   FixtureId,
-  FixtureState,
   ReactDecorator,
   ReactDecoratorModule,
   ReactFixtureModule,
@@ -10,7 +10,6 @@ import {
   getFixtureFromExport,
   getFixtureItemFromExport,
   pickSerializableValues,
-  stringifyFixtureId,
 } from 'react-cosmos-core';
 import { DecoratedFixture } from './DecoratedFixture.js';
 import { FixtureProvider } from './FixtureProvider.js';
@@ -20,37 +19,28 @@ type Props = {
   decoratorModules: ReactDecoratorModule[];
   globalDecorators?: ReactDecorator[];
   fixtureId: FixtureId;
-  initialFixtureState?: FixtureState;
   fixtureProps?: Record<string, unknown>;
-  renderKey: number;
   lazy: boolean;
-  renderMessage: (msg: string) => React.ReactNode;
+  renderMessage: (msg: string) => ReactNode;
 };
 export function FixtureModule({
   fixtureModule,
   decoratorModules,
   globalDecorators,
   fixtureId,
-  initialFixtureState,
   fixtureProps,
-  renderKey,
   lazy,
   renderMessage,
 }: Props) {
-  const fixtureItem = React.useMemo(
+  const fixtureItem = useMemo(
     () => getFixtureItemFromExport(fixtureModule.default),
     [fixtureModule.default]
-  );
-
-  const fixtureKey = React.useMemo(
-    () => `${stringifyFixtureId(fixtureId)}-${renderKey}`,
-    [fixtureId, renderKey]
   );
 
   const fixture = getFixtureFromExport(fixtureModule.default, fixtureId.name);
 
   const { options = noOptions } = fixtureModule;
-  const serializableOptions = React.useMemo(
+  const serializableOptions = useMemo(
     () => pickSerializableValues(options),
     [options]
   );
@@ -61,9 +51,7 @@ export function FixtureModule({
 
   return (
     <FixtureProvider
-      key={fixtureKey}
       fixtureId={fixtureId}
-      initialFixtureState={initialFixtureState}
       fixtureItem={fixtureItem}
       fixtureOptions={serializableOptions}
       lazy={lazy}

@@ -1,11 +1,16 @@
-import React from 'react';
+import { createContext } from 'react';
 import type {
   FixtureId,
   FixtureList,
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
-import type { SelectedFixture } from '../fixtureLoaders/SelectedFixture.js';
+
+export type SelectedFixture = {
+  fixtureId: FixtureId;
+  initialFixtureState: FixtureState;
+  renderKey: number;
+};
 
 export type RendererContextValue = {
   rendererId: string;
@@ -19,7 +24,7 @@ export type RendererContextValue = {
   setLazyItems(nextItems: FixtureList): void;
 };
 
-export const RendererContext = React.createContext<RendererContextValue>({
+export const RendererContext = createContext<RendererContextValue>({
   rendererId: 'default-renderer-id',
   rendererConnect: {
     postMessage: () => {},

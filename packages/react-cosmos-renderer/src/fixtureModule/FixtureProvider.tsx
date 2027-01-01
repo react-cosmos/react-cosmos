@@ -1,19 +1,29 @@
 'use client';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type {
   FixtureId,
   FixtureListItem,
   FixtureState,
   SetFixtureState,
 } from 'react-cosmos-core';
-import { areFixtureIdsEqual, isEqual } from 'react-cosmos-core';
+import {
+  areFixtureIdsEqual,
+  isEqual,
+  stringifyFixtureId,
+} from 'react-cosmos-core';
 import { FixtureContext } from '../fixture/FixtureContext.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   fixtureId: FixtureId;
-  initialFixtureState?: FixtureState;
   fixtureItem: FixtureListItem;
   fixtureOptions: {};
   lazy: boolean;
@@ -24,16 +34,28 @@ type State = {
   syncedFixtureState: FixtureState;
 };
 
+// A new render key resets the fixture when it's selected again
 export function FixtureProvider(props: Props) {
-  const [state, setState] = React.useState<State>({
-    fixtureState: props.initialFixtureState || {},
+  const { selectedFixture } = useContext(RendererContext);
+  const { renderKey = 0 } = selectedFixture ?? {};
+  return (
+    <FixtureStateProvider
+      key={`${stringifyFixtureId(props.fixtureId)}-${renderKey}`}
+      {...props}
+    />
+  );
+}
+
+function FixtureStateProvider(props: Props) {
+  const { rendererId, rendererConnect, selectedFixture, setLazyItems } =
+    useContext(RendererContext);
+
+  const [state, setState] = useState<State>({
+    fixtureState: selectedFixture?.initialFixtureState ?? {},
     syncedFixtureState: {},
   });
 
-  const { rendererId, rendererConnect, setLazyItems } =
-    React.useContext(RendererContext);
-
-  React.useEffect(() => {
+  useEffect(() => {
     // Only multi fixtures have extra info that isn't already available in the
     // fixture list provided to the Cosmos UI (fixture names, which in lazy mode
     // are revealed after importing a fixture module).
@@ -46,7 +68,7 @@ export function FixtureProvider(props: Props) {
     }
   }, [props.fixtureId.path, props.fixtureItem, props.lazy, setLazyItems]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     rendererConnect.postMessage({
       type: 'fixtureLoaded',
       payload: {
@@ -57,7 +79,7 @@ export function FixtureProvider(props: Props) {
     });
   }, [props.fixtureItem, props.fixtureOptions, rendererConnect, rendererId]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!isEqual(state.fixtureState, state.syncedFixtureState)) {
       rendererConnect.postMessage({
         type: 'fixtureStateChange',
@@ -80,7 +102,7 @@ export function FixtureProvider(props: Props) {
     state.syncedFixtureState,
   ]);
 
-  React.useEffect(
+  useEffect(
     () =>
       rendererConnect.onMessage(msg => {
         if (
@@ -99,7 +121,7 @@ export function FixtureProvider(props: Props) {
     [props.fixtureId, rendererConnect, rendererId]
   );
 
-  const setFixtureState = React.useCallback<SetFixtureState>(
+  const setFixtureState = useCallback<SetFixtureState>(
     stateUpdate => {
       setState(prevState => ({
         ...prevState,
@@ -109,7 +131,7 @@ export function FixtureProvider(props: Props) {
     [setState]
   );
 
-  const changeFixture = React.useCallback(
+  const changeFixture = useCallback(
     (path: string, name?: string) => {
       rendererConnect.postMessage({
         type: 'fixtureChange',
@@ -122,7 +144,7 @@ export function FixtureProvider(props: Props) {
     [rendererConnect, rendererId]
   );
 
-  const contextValue = React.useMemo(
+  const contextValue = useMemo(
     () => ({
       fixtureState: state.fixtureState,
       setFixtureState,

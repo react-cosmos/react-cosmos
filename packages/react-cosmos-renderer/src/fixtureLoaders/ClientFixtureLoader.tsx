@@ -1,5 +1,6 @@
 'use client';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useContext } from 'react';
 import type {
   FixtureModules,
   ReactDecorator,
@@ -15,25 +16,25 @@ import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
 type Props = {
   moduleWrappers: UserModuleWrappers;
   globalDecorators?: ReactDecorator[];
-  renderMessage?: (msg: string) => React.ReactNode;
+  renderMessage?: (msg: string) => ReactNode;
 };
 export function ClientFixtureLoader({
   moduleWrappers,
   globalDecorators,
   renderMessage = defaultRenderMessage,
 }: Props) {
-  const { selectedFixture } = React.useContext(RendererContext);
+  const { selectedFixture } = useContext(RendererContext);
   return (
     <FixtureLoaderConnect
       moduleWrappers={moduleWrappers}
-      selectedFixture={selectedFixture}
+      selectedFixtureId={selectedFixture && selectedFixture.fixtureId}
       renderMessage={renderMessage}
-      renderFixture={selected => {
+      renderFixture={fixtureId => {
         function renderModules(modules: FixtureModules) {
           return (
             <FixtureModule
               {...modules}
-              {...selected}
+              fixtureId={fixtureId}
               globalDecorators={globalDecorators}
               lazy={moduleWrappers.lazy}
               renderMessage={renderMessage}
@@ -41,7 +42,6 @@ export function ClientFixtureLoader({
           );
         }
 
-        const { fixtureId } = selected;
         return moduleWrappers.lazy ? (
           <LazyModuleLoader
             fixtureWrapper={moduleWrappers.fixtures[fixtureId.path]}
