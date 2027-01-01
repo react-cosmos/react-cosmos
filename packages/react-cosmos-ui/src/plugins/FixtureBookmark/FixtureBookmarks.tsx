@@ -4,7 +4,7 @@ import type {
   FlatFixtureTree,
   FlatFixtureTreeItem,
 } from 'react-cosmos-core';
-import { isEqual, stringifyFixtureId } from 'react-cosmos-core';
+import { areFixtureIdsEqual, stringifyFixtureId } from 'react-cosmos-core';
 import styled from 'styled-components';
 import { XIcon } from '../../components/icons/index.js';
 import { createRelativePlaygroundUrl } from '../../shared/url.js';
@@ -45,7 +45,7 @@ export function FixtureBookmarks({
       {sortedBookmarks.map(fixtureItem => {
         const { fixtureId } = fixtureItem;
         const itemKey = stringifyFixtureId(fixtureId);
-        const selected = isEqual(fixtureId, selectedFixtureId);
+        const selected = areFixtureIdsEqual(fixtureId, selectedFixtureId);
 
         function handleClick(e: React.MouseEvent<HTMLAnchorElement>) {
           e.preventDefault();

@@ -1,5 +1,5 @@
 import type { FixtureId, PlaygroundParams } from 'react-cosmos-core';
-import { isEqual } from 'react-cosmos-core';
+import { areFixtureIdsEqual } from 'react-cosmos-core';
 import type { PluginContext } from 'react-plugin';
 import { createPlugin } from 'react-plugin';
 import {
@@ -39,7 +39,7 @@ onLoad(context => {
 
   return subscribeToLocationChanges((nextUrlParams: PlaygroundParams) => {
     const { fixture } = context.getState().urlParams;
-    const fixtureChanged = !isEqual(nextUrlParams.fixture, fixture);
+    const fixtureChanged = !areFixtureIdsEqual(nextUrlParams.fixture, fixture);
 
     setState({ urlParams: nextUrlParams }, () => {
       if (fixtureChanged) {
@@ -67,18 +67,16 @@ function unselectFixture(context: RouterContext) {
 
 function setUrlParams(context: RouterContext, nextUrlParams: PlaygroundParams) {
   const { urlParams } = context.getState();
-  const fixtureChanged = !isEqual(nextUrlParams.fixture, urlParams.fixture);
-  const urlParamsEqual = isEqual(nextUrlParams, urlParams);
 
-  if (urlParamsEqual) {
-    // Setting identical URL params can be considered a "reset" request, but
+  if (areFixtureIdsEqual(nextUrlParams.fixture, urlParams.fixture)) {
+    // Selecting the same fixture again can be considered a "reset" request, but
     // this will only re-render the fixture if the renderer implements an
     // auto-incrementing render key in its state
     emitFixtureChangeEvent(context, false);
   } else {
     context.setState({ urlParams: nextUrlParams }, () => {
       pushUrlParams(context.getState().urlParams);
-      emitFixtureChangeEvent(context, fixtureChanged);
+      emitFixtureChangeEvent(context, true);
     });
   }
 }
