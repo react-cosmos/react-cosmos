@@ -1,11 +1,11 @@
 export type GroupedOptions<Option> = {
   group: string;
-  options: Option[];
+  options: readonly Option[];
 };
 
 export function isGroupedOptions<Option>(
-  options: Option[] | GroupedOptions<Option>[]
-): options is GroupedOptions<Option>[] {
+  options: readonly Option[] | readonly GroupedOptions<Option>[]
+): options is readonly GroupedOptions<Option>[] {
   const [firstOption] = options;
 
   if (!firstOption) {
