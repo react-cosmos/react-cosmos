@@ -1,10 +1,10 @@
 type GroupedOptions<Option extends string> = {
   group: string;
-  options: Option[];
+  options: readonly Option[];
 };
 
 export type UseSelectArgs<Option extends string> = {
-  options: Option[] | GroupedOptions<Option>[];
+  options: readonly Option[] | readonly GroupedOptions<Option>[];
   defaultValue?: Option;
 };
 

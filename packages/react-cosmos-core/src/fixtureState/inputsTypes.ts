@@ -8,7 +8,9 @@ export type StandardInputFixtureState = {
 
 export type SelectInputFixtureState = {
   type: 'select';
-  options: string[] | { group: string; options: string[] }[];
+  options:
+    | readonly string[]
+    | readonly { group: string; options: readonly string[] }[];
   defaultValue: string;
   currentValue: string;
 };

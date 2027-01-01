@@ -5,11 +5,12 @@ import { useFixtureSelect } from '../fixture/useFixtureSelect/useFixtureSelect.j
 import { testRenderer } from '../testHelpers/testRenderer.js';
 import { wrapDefaultExport } from '../testHelpers/wrapDefaultExport.js';
 
+// Options can be readonly
+const options = ['first', 'second', 'third'] as const;
+
 function createFixtures() {
   const MyComponent = () => {
-    const [value, setValue] = useFixtureSelect('selectName', {
-      options: ['first', 'second', 'third'],
-    });
+    const [value, setValue] = useFixtureSelect('selectName', { options });
     return (
       <input
         type="text"
