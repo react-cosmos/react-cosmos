@@ -5,7 +5,8 @@ import { useFixtureSelect } from '../fixture/useFixtureSelect/useFixtureSelect.j
 import { testRenderer } from '../testHelpers/testRenderer.js';
 import { wrapDefaultExport } from '../testHelpers/wrapDefaultExport.js';
 
-// Options can be readonly
+// Defined with "as const" to validate that useFixtureSelect accepts readonly
+// options. This is only covered by the type check.
 const options = ['first', 'second', 'third'] as const;
 
 function createFixtures() {
