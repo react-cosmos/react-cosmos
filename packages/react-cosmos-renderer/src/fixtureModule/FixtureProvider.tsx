@@ -27,9 +27,7 @@ type State = {
   syncedFixtureState: FixtureState;
 };
 
-// Selecting a fixture resets it, even if it was already selected. The render key
-// is read from context because the props can come from a server component, which
-// doesn't know when the same fixture is selected again.
+// A new render key resets the fixture when it's selected again
 export function FixtureProvider(props: Props) {
   const { selectedFixture } = React.useContext(RendererContext);
   const { renderKey = 0 } = selectedFixture ?? {};

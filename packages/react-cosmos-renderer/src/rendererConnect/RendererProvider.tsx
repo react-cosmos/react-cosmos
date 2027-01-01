@@ -20,13 +20,12 @@ type Props = {
   reloadRenderer(): void;
 };
 export function RendererProvider(props: Props) {
-  const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
-
   const { selectedFixtureId, selectFixture: onSelectFixture } = props;
-  const [{ renderKey, initialFixtureState }, setResetState] = React.useState<{
-    renderKey: number;
-    initialFixtureState: FixtureState;
-  }>({ renderKey: 0, initialFixtureState: {} });
+
+  const [renderKey, setRenderKey] = React.useState(0);
+  const [initialFixtureState, setInitialFixtureState] =
+    React.useState<FixtureState>({});
+  const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
 
   const selectedFixture = React.useMemo(
     () =>
@@ -39,14 +38,13 @@ export function RendererProvider(props: Props) {
   );
 
   const selectFixture = React.useCallback(
-    (fixtureId: FixtureId, nextFixtureState: FixtureState) => {
-      // Selecting the same fixture again resets it. Other fixtures start fresh
-      // anyway, and until they open the current one should stay as it is.
-      const reset = areFixtureIdsEqual(fixtureId, selectedFixtureId);
-      setResetState(prevState => ({
-        renderKey: reset ? prevState.renderKey + 1 : prevState.renderKey,
-        initialFixtureState: nextFixtureState,
-      }));
+    (fixtureId: FixtureId, fixtureState: FixtureState) => {
+      setInitialFixtureState(fixtureState);
+      // Only the same fixture needs a new key. Changing it for another fixture
+      // would reset the current one while the other one loads.
+      if (areFixtureIdsEqual(fixtureId, selectedFixtureId)) {
+        setRenderKey(prevKey => prevKey + 1);
+      }
       onSelectFixture(fixtureId);
     },
     [onSelectFixture, selectedFixtureId]
