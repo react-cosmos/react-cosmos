@@ -1,11 +1,12 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useCallback } from 'react';
 import type {
   FixtureId,
-  ServerInputsFixtureState,
   FixtureState,
   RendererConfig,
+  ServerInputsFixtureState,
 } from 'react-cosmos-core';
 import { createWebRendererUrl, getServerInputValues } from 'react-cosmos-core';
 import {
@@ -13,20 +14,19 @@ import {
   useDomRendererConnect,
   useDomRendererId,
 } from 'react-cosmos-dom';
-import type { SelectedFixture } from 'react-cosmos-renderer';
 import { RendererProvider } from 'react-cosmos-renderer/client';
 import { useNextNavigation } from './useNextNavigation.js';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   rendererConfig: RendererConfig;
-  selectedFixture: SelectedFixture | null;
+  selectedFixtureId: FixtureId | null;
   readSearchParams?: boolean;
 };
 export function NextRendererProvider({
   children,
   rendererConfig: { rendererUrl, webSocketUrl },
-  selectedFixture,
+  selectedFixtureId,
   readSearchParams,
 }: Props) {
   const searchParams = useSearchParams();
@@ -36,13 +36,9 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  const { renderKey, navigate, requestServerInputs } = useNextNavigation();
-  const keyedFixture = React.useMemo(
-    () => selectedFixture && { ...selectedFixture, renderKey },
-    [renderKey, selectedFixture]
-  );
+  const { navigate, requestServerInputs } = useNextNavigation();
 
-  const selectFixture = React.useCallback(
+  const selectFixture = useCallback(
     (fixtureId: FixtureId, { serverInputs }: FixtureState) => {
       if (rendererUrl) {
         navigate(
@@ -59,13 +55,13 @@ export function NextRendererProvider({
     [detached, navigate, rendererUrl]
   );
 
-  const unselectFixture = React.useCallback(() => {
+  const unselectFixture = useCallback(() => {
     if (rendererUrl) {
       navigate(createWebRendererUrl(rendererUrl, { detached }));
     }
   }, [detached, navigate, rendererUrl]);
 
-  const reloadRenderer = React.useCallback(() => {
+  const reloadRenderer = useCallback(() => {
     if (rendererUrl) {
       window.location.href = createWebRendererUrl(rendererUrl, { detached });
     }
@@ -76,7 +72,7 @@ export function NextRendererProvider({
       rendererId={rendererId}
       rendererConnect={rendererConnect}
       locked={locked}
-      selectedFixture={keyedFixture}
+      selectedFixtureId={selectedFixtureId}
       selectFixture={selectFixture}
       requestServerInputs={readSearchParams ? requestServerInputs : undefined}
       unselectFixture={unselectFixture}

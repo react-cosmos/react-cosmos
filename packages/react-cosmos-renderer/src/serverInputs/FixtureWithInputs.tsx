@@ -1,4 +1,4 @@
-import type React from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type {
   ServerInputsFixtureState,
   ServerInputValues,
@@ -6,7 +6,7 @@ import type {
 import { createFixtureInputs } from './createFixtureInputs.js';
 
 type Props = {
-  Component: React.ComponentType;
+  Component: ComponentType;
   fixtureProps?: Record<string, unknown>;
   inputValues: ServerInputValues;
   declareInputs: (inputs: ServerInputsFixtureState) => void;
@@ -20,7 +20,7 @@ export function FixtureWithInputs({
   inputValues,
   declareInputs,
 }: Props) {
-  const fixture = Component as (props: {}) => React.ReactNode;
+  const fixture = Component as (props: {}) => ReactNode;
   // React calls the fixture again after it suspends, which declares inputs again
   const { inputs, finish } = createFixtureInputs(inputValues);
   const onFinish = () => declareInputs(finish());

@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import { useContext, useEffect } from 'react';
 import type { ServerInputsFixtureState } from 'react-cosmos-core';
 import { useFixtureState } from '../fixture/useFixtureState.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
@@ -8,10 +8,10 @@ import { RendererContext } from '../rendererConnect/RendererContext.js';
 // the fixture again. This lives outside the decorators to keep working when the
 // fixture fails.
 export function ServerInputsRequester() {
-  const { requestServerInputs } = React.useContext(RendererContext);
+  const { requestServerInputs } = useContext(RendererContext);
   const [inputs] = useFixtureState<ServerInputsFixtureState>('serverInputs');
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (inputs) requestServerInputs?.(inputs);
   }, [inputs, requestServerInputs]);
 

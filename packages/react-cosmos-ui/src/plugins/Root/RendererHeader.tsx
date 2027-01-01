@@ -1,6 +1,6 @@
 import React from 'react';
 import type { FixtureId, FlatFixtureTreeItem } from 'react-cosmos-core';
-import { isEqual } from 'react-cosmos-core';
+import { areFixtureIdsEqual } from 'react-cosmos-core';
 import styled from 'styled-components';
 import { IconButton32 } from '../../components/buttons/index.js';
 import {
@@ -109,7 +109,7 @@ function findFixtureItemById(
 ) {
   if (fixtureId.name) {
     return fixtureItems.find(fixtureItem =>
-      isEqual(fixtureItem.fixtureId, fixtureId)
+      areFixtureIdsEqual(fixtureItem.fixtureId, fixtureId)
     );
   }
 

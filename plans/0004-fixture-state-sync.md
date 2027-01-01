@@ -10,24 +10,23 @@ What's wrong with how the Cosmos UI and its renderers share fixture state, and h
 
 The **primary renderer** leads and the others follow. It's normally the iframe in the UI, or the first renderer to connect if there's no iframe. The others are **remote renderers**: full screen windows, which stay on one fixture, and pages opened with "Copy remote renderer URL", which start blank and follow the selection.
 
-Changing fixture state in the primary renderer or in the UI should show up in every renderer that has the fixture open. That's inputs, props and class state, but not `useState`. [Server inputs](server-inputs.md) are also part of fixture state, but survive in more cases because the renderer URL has their values. Below, "the next change" means the next one of these.
+Changing fixture state in the primary renderer or in the UI should show up in every renderer that has the fixture open. That's inputs, props and class state, but not `useState`. [Server inputs](0003-server-inputs.md) are also part of fixture state, but survive in more cases because the renderer URL has their values. Below, "the next change" means the next one of these.
 
 ## Scenarios
 
-All were reproduced several times in Chromium on `f2bc10b41`, except S5, which was reproduced with server inputs ([#1814](https://github.com/react-cosmos/react-cosmos/pull/1814)).
+All were reproduced in Chromium.
 
-| #   | Scenario                                         | Where                                  |
-| --- | ------------------------------------------------ | -------------------------------------- |
-| S1  | A renderer opens later and shows default inputs  | All                                    |
-| S2  | A change is lost while a fixture loads           | Lazy fixtures, or slow ones in Next.js |
-| S3  | Dark mode is missing on some fixtures            | All, dark mode plugin                  |
-| S4  | Inputs are missing from the panel                | Next.js, dark mode plugin              |
-| S5  | Selecting the open fixture again loses dark mode | Next.js, dark mode plugin              |
-| S6  | A renderer opens later and shows original props  | All                                    |
-| S7  | The panel is empty after reloading the UI        | No iframe, e.g. React Native           |
-| S8  | A window on another fixture ignores dark mode    | Full screen, dark mode plugin          |
+| #   | Scenario                                        | Where                                  |
+| --- | ----------------------------------------------- | -------------------------------------- |
+| S1  | A renderer opens later and shows default inputs | All                                    |
+| S2  | A change is lost while a fixture loads          | Lazy fixtures, or slow ones in Next.js |
+| S3  | Dark mode is missing on some fixtures           | All, dark mode plugin                  |
+| S4  | Inputs are missing from the panel               | Next.js, dark mode plugin              |
+| S5  | A renderer opens later and shows original props | All                                    |
+| S6  | The panel is empty after reloading the UI       | No iframe, e.g. React Native           |
+| S7  | A window on another fixture ignores dark mode   | Full screen, dark mode plugin          |
 
-S1, S2, S6 and S7 use the Vite example: run `npm start` in `examples/vite`. The others need the [Next.js app](#nextjs-test-app).
+S1, S2, S5 and S6 use the Vite example: run `npm start` in `examples/vite`. The others need the [Next.js app](#nextjs-test-app).
 
 **S1. Default inputs in a renderer that opens later**
 
@@ -60,21 +59,14 @@ In Vite, the first fixture selected from the home screen misses it too, if dark 
 
 Expected `name` in the inputs panel, but it's missing until the component changes it. **Dark mode can be on or off,** because the plugin always sets global state.
 
-**S5. Selecting again loses dark mode**
-
-1. Select `Fast` and turn dark mode on in the toolbar.
-2. Click on `Fast` in the fixture list again.
-
-Expected the `dark` class on the `<html>` of the renderer, but it's gone. Resetting the fixture is right, but global state should be kept.
-
-**S6. Original props in a renderer that opens later**
+**S5. Original props in a renderer that opens later**
 
 1. Select `WelcomeMessage` and change the `name` prop to `Bob`.
 2. Open it in full screen, or in a remote.
 
 Expected `Hi Bob!`, shows `Hi Maggie!` until the next change. This is the `props` fixture state, read from the elements a fixture renders, not `useFixtureInput`.
 
-**S7. Empty panel after reloading the UI**
+**S6. Empty panel after reloading the UI**
 
 1. Block `renderer.html` in the dev tools of the UI tab, so there's no iframe, and reload.
 2. Open a remote renderer, select `CounterButton` and click the button.
@@ -86,7 +78,7 @@ If the next change comes from the UI instead, like toggling the responsive previ
 
 Without an iframe, opening a second UI tab does the same to the first tab.
 
-**S8. Window on another fixture ignores dark mode**
+**S7. Window on another fixture ignores dark mode**
 
 1. Select `Client`, turn dark mode on in the toolbar and open it in full screen.
 2. Select `Fast` in the UI and turn dark mode off.
@@ -113,17 +105,17 @@ flowchart TB
   provider --> sync --> loader --> fixture --> decorators --> capture --> user
 ```
 
-| Layer              | Responsible for                                                                      | Owns                                   |
-| ------------------ | ------------------------------------------------------------------------------------ | -------------------------------------- |
-| Renderer connect   | Moving messages: `postMessage`, WebSocket or functions on `window`                   | The connection                         |
-| `RendererProvider` | Making the selection and connection available                                        | Names found in lazy fixtures           |
-| `RendererSync`     | Connecting, the fixture list, receiving a selection (ignored in full screen windows) | Nothing, but passes selections up      |
-| Module loader      | Turning a fixture path into modules: static, lazy or on the server                   | Imported modules                       |
-| `FixtureModule`    | Picking the export, and the React `key` that resets a fixture                        | Nothing                                |
-| `FixtureProvider`  | Fixture state: holding, receiving, reporting it                                      | **Fixture state**                      |
-| `FixtureCapture`   | Copying props and class state to fixture state and back                              | Previous elements, initial class state |
+| Layer              | Responsible for                                                                             | Owns                                         |
+| ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Renderer connect   | Moving messages: `postMessage`, WebSocket or functions on `window`                          | The connection                               |
+| `RendererProvider` | Making the selection and connection available, resetting a fixture when it's selected again | Names found in lazy fixtures, the render key |
+| `RendererSync`     | Connecting, the fixture list, receiving a selection (ignored in full screen windows)        | Nothing, but passes selections up            |
+| Module loader      | Turning a fixture path into modules: static, lazy or on the server                          | Imported modules                             |
+| `FixtureModule`    | Picking the export                                                                          | Nothing                                      |
+| `FixtureProvider`  | Fixture state: holding, receiving, reporting it, and the React `key` that resets a fixture  | **Fixture state**                            |
+| `FixtureCapture`   | Copying props and class state to fixture state and back                                     | Previous elements, initial class state       |
 
-The selected fixture is React state in `StatefulRendererProvider`. In Next.js it comes from the page URL instead, so selecting a fixture navigates to another page and the whole renderer mounts again. Selecting the open fixture again only mounts the fixture again, without another `rendererReady`.
+The selected fixture is React state in `StatefulRendererProvider`. In Next.js it comes from the page URL instead, so selecting a fixture navigates to another page and the whole renderer mounts again. Selecting the open fixture again only resets the fixture.
 
 On the other side, `RendererCore` in the UI keeps a copy of the selected fixture's state, updated by the primary renderer and by the UI's own controls. Global state is kept separately, but also written into that copy.
 
@@ -161,14 +153,14 @@ sequenceDiagram
 
 | Cause                                                                                                           | Code                                                                              | Scenarios          |
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
-| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:85`                                                          | S2, S3             |
-| The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:60`                                             | S1, S6             |
-| Next.js drops the state sent with a selection, except server inputs                                             | `NextRendererProvider.tsx:46`                                                     | S1, S3, S5         |
-| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:60`, `FixtureProvider.tsx:91`                   | S4                 |
-| Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S6                 |
-| After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S7                 |
-| The UI resets its copy to global state whenever the primary renderer announces itself, even if it didn't reload | `receiveResponse/rendererReady.ts:38`                                             | S7 (second UI tab) |
-| Global state is sent for one fixture only, and full screen windows ignore the selection it comes with           | `RendererCore/setGlobalFixtureState.ts:20`, `receiveResponse/rendererReady.ts:49` | S8                 |
+| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:106`                                                         | S2, S3             |
+| The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:63`                                             | S1, S5             |
+| In Next.js a selection opens another page, and the state sent with it is lost, except server inputs             | `NextRendererProvider.tsx:42`                                                     | S1, S3             |
+| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:63`, `FixtureProvider.tsx:114`                  | S4                 |
+| Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S5                 |
+| After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S6                 |
+| The UI resets its copy to global state whenever the primary renderer announces itself, even if it didn't reload | `receiveResponse/rendererReady.ts:38`                                             | S6 (second UI tab) |
+| Global state is sent for one fixture only, and full screen windows ignore the selection it comes with           | `RendererCore/setGlobalFixtureState.ts:20`, `receiveResponse/rendererReady.ts:50` | S7                 |
 
 S1 would have another cause once the UI sends the inputs: with a lazy or slow fixture, they'd arrive too early.
 
@@ -176,21 +168,21 @@ S3 in Vite: the plugin only sets dark mode once a fixture is selected, so it's s
 
 S4 lasts because the renderer reports its shortened state back to the UI, and an input only adds itself to fixture state when it mounts or its default value changes.
 
-S6 is a known trade-off from [#1614](https://github.com/react-cosmos/react-cosmos/pull/1614). When a fixture mounts, `FixtureCapture` can't tell if it's the first time or a hot reload, and hot reload has to show the edited source. `fixtureSelectWithState.tsx` has a skipped test for it.
+S5 is a known trade-off from [#1614](https://github.com/react-cosmos/react-cosmos/pull/1614). When a fixture mounts, `FixtureCapture` can't tell if it's the first time or a hot reload, and hot reload has to show the edited source. `fixtureSelectWithState.tsx` has a skipped test for it.
 
 ### Why state lives below the loader
 
 Until May 2023, the selected fixture and its state were stored together at the root, also in lazy mode. [#1471](https://github.com/react-cosmos/react-cosmos/pull/1471) moved the state into `FixtureProvider` to support Server Components, where the selection comes from the server as a prop.
 
-It follows a React principle: the fixture ID is a prop, its state lives below it, and a `key` made from the ID resets that state. So state can't belong to another fixture. The trouble is that `FixtureProvider` is also below the loader.
+It follows a React principle: the fixture ID is a prop, its state lives below it, and a `key` made from the ID and a render key resets that state. So state can't belong to another fixture. The trouble is that `FixtureProvider` is also below the loader.
 
 ## Rules to keep
 
-- **Every message replaces the whole state, so the sender has to know all of it.** The next change then repairs any mismatch. S3, S4 and S7 break this by accident: one side sends its state before it knows everything, and erases what the other side had.
+- **Every message replaces the whole state, so the sender has to know all of it.** The next change then repairs any mismatch. S3, S4 and S6 break this by accident: one side sends its state before it knows everything, and erases what the other side had.
 - **A renderer never waits for the UI.** Any renderer URL can be opened without the UI, e.g. for visual tests.
 - **Fixture state can't belong to another fixture.**
 - **Existing APIs keep working,** including `react-cosmos-dark-mode`.
-- **[Server inputs](server-inputs.md) keep working.** Changing one renders the fixture again on the server, and that must not make the UI send its state again. Otherwise it would undo changes made inside a full screen window, like sorting a table.
+- **[Server inputs](0003-server-inputs.md) keep working.** Changing one renders the fixture again on the server, and that must not make the UI send its state again. Otherwise it would undo changes made inside a full screen window, like sorting a table.
 
 ## Known limits
 
@@ -201,6 +193,8 @@ It follows a React principle: the fixture ID is a prop, its state lives below it
 - In a static export, only the iframe is connected to the UI. Full screen windows never sync.
 - Two UI tabs control the same remote renderers and override each other.
 - React Native devices share one renderer ID, so two of them don't sync with each other.
+- In Next.js, selecting the open fixture again resets it before the server sends its new output. Component state that starts from a server prop gets the previous value.
+- If a fixture disappears and comes back without being selected again, like when its export is renamed and renamed back, it starts with the global state from its last selection. Dark mode can be on again after it was turned off.
 
 ## Slices
 
@@ -208,14 +202,14 @@ Unlike everything above, this list is only a proposal and is subject to change. 
 
 The first slice also has to make the UI keep global state in its copy when a fixture is selected (`RendererCore/onRouterFixtureSelect.ts:14` clears it). Otherwise, toggling the responsive preview while a fixture loads would remove dark mode. Today that message is lost, which hides the problem.
 
-| Slice                                                                            | Scenarios                    | When                        |
-| -------------------------------------------------------------------------------- | ---------------------------- | --------------------------- |
-| Receive fixture state before the fixture loads, also from a selection in Next.js | S2, S3, S5                   | First                       |
-| Send inputs to renderers that open later                                         | S1                           | Second, builds on the first |
-| Inputs together with global state                                                | S4, S7 when a plugin sets it | To discuss                  |
-| Panel after reloading the UI                                                     | S7                           | Any time                    |
-| Props in renderers that open later                                               | S6                           | Later, builds on the second |
-| Global state on other fixtures                                                   | S8                           | Later                       |
+| Slice                                          | Scenarios                    | When                        |
+| ---------------------------------------------- | ---------------------------- | --------------------------- |
+| Receive fixture state before the fixture loads | S2, S3                       | First                       |
+| Send inputs to renderers that open later       | S1                           | Second, builds on the first |
+| Inputs together with global state              | S4, S6 when a plugin sets it | To discuss                  |
+| Panel after reloading the UI                   | S6                           | Any time                    |
+| Props in renderers that open later             | S5                           | Later, builds on the second |
+| Global state on other fixtures                 | S7                           | Later                       |
 
 [#1826](https://github.com/react-cosmos/react-cosmos/pull/1826) is a closed first attempt at S1. Its tests for renderers that connect late are a good start for the second slice.
 

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import React, { Suspense, useMemo } from 'react';
 import type {
   DecoratorProps,
@@ -28,29 +29,18 @@ export function NextFixtureLoader({
   const fixtureId = getFixtureIdFromPageParams(params);
   const fixtureProps = useMemo(() => ({ searchParams }), [searchParams]);
 
-  const selectedFixture = fixtureId && {
-    fixtureId,
-    initialFixtureState: {},
-    // This fixture loader is meant to work with Next.js build-time static
-    // generation. Its props will be driven by finite URL segment params and not
-    // query strings, which are inherently dynamic. This means we can't receive
-    // an incrementing renderKey here. Instead, NextRendererProvider increments it
-    // on the client when a fixture is selected.
-    renderKey: 0,
-  };
-
   return (
     <Suspense>
       <NextRendererProvider
         rendererConfig={rendererConfig}
-        selectedFixture={selectedFixture}
+        selectedFixtureId={fixtureId}
         readSearchParams={readSearchParams}
       >
         <ServerFixtureLoader
           moduleWrappers={moduleWrappers}
           globalDecorators={globalDecorators}
           renderMessage={renderMessage}
-          selectedFixture={selectedFixture}
+          selectedFixtureId={fixtureId}
           fixtureProps={fixtureProps}
           inputValues={parseServerInputs(searchParams['inputs'])}
         />
@@ -74,7 +64,7 @@ function getFixtureIdFromPageParams(
     : null;
 }
 
-const containerStyle: React.CSSProperties = {
+const containerStyle: CSSProperties = {
   position: 'absolute',
   top: 0,
   bottom: 0,

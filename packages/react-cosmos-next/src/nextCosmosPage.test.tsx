@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use } from 'react';
 import type { UserModuleWrappers } from 'react-cosmos-core';
 import { encodeRendererUrlFixture } from 'react-cosmos-core';
 import type { FixtureInputs } from 'react-cosmos-renderer';
@@ -69,7 +69,7 @@ it('supports fixtures that suspend', async () => {
   const data = Promise.resolve('data');
   function SuspendingFixture({ inputs }: { inputs: FixtureInputs }) {
     const year = inputs.number('year', { defaultValue: 2026 });
-    return <p>{`Year ${year} ${React.use(data)}`}</p>;
+    return <p>{`Year ${year} ${use(data)}`}</p>;
   }
   const fixtures = { 'year.js': { module: { default: SuspendingFixture } } };
   const html = await renderPage(true, query('{"year":2023}'), { fixtures });

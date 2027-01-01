@@ -1,5 +1,6 @@
 import { act, render, waitFor } from '@testing-library/react';
-import React from 'react';
+import type { ContextType, ReactNode } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import type { FixtureId, ServerInputsFixtureState } from 'react-cosmos-core';
 import { encodeRendererUrlFixture } from 'react-cosmos-core';
 import { RendererContext } from 'react-cosmos-renderer/client';
@@ -15,21 +16,21 @@ vi.mock('next/navigation', () => ({
 const fixtureId: FixtureId = { path: 'one.js' };
 const fixturePath = `/cosmos/${encodeRendererUrlFixture(fixtureId)}`;
 
-let renderer: React.ContextType<typeof RendererContext>;
+let renderer: ContextType<typeof RendererContext>;
 
 function ContextReader() {
-  renderer = React.useContext(RendererContext);
+  renderer = useContext(RendererContext);
   return null;
 }
 
-function getElement(children?: React.ReactNode) {
+function getElement(children?: ReactNode) {
   return (
     <NextRendererProvider
       rendererConfig={{
         rendererUrl: `${window.location.origin}/cosmos/<fixture>`,
         webSocketUrl: null,
       }}
-      selectedFixture={{ fixtureId, initialFixtureState: {}, renderKey: 0 }}
+      selectedFixtureId={fixtureId}
       readSearchParams
     >
       <ContextReader />
@@ -38,7 +39,7 @@ function getElement(children?: React.ReactNode) {
   );
 }
 
-function load(query = '', children?: React.ReactNode) {
+function load(query = '', children?: ReactNode) {
   window.history.replaceState({}, '', fixturePath + query);
   render(getElement(children));
 }
@@ -153,8 +154,8 @@ it('requests values that change while requesting previous ones', async () => {
   let changeYear!: (year: number) => void;
   // Fixture inputs are sent from an effect
   function YearSetter() {
-    const [year, setState] = React.useState<number>();
-    React.useEffect(() => {
+    const [year, setState] = useState<number>();
+    useEffect(() => {
       if (year) renderer.requestServerInputs!(createYear(year));
     }, [year]);
     changeYear = setState;
@@ -191,14 +192,6 @@ it('includes server inputs when selecting a fixture', () => {
       query: { inputs: '{"year":2025}' },
     },
   ]);
-});
-
-it('changes the render key when selecting the same fixture', () => {
-  load();
-  setYear(2025);
-  expect(renderer.selectedFixture?.renderKey).toBe(0);
-  act(() => renderer.selectFixture(fixtureId, {}));
-  expect(renderer.selectedFixture?.renderKey).toBe(1);
 });
 
 it('removes server inputs when unselecting the fixture', () => {

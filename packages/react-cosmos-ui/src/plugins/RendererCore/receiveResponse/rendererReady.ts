@@ -1,5 +1,5 @@
 import type { RendererId, RendererReadyResponse } from 'react-cosmos-core';
-import { isEqual } from 'react-cosmos-core';
+import { areFixtureIdsEqual } from 'react-cosmos-core';
 import type { NotificationsSpec } from '../../Notifications/spec.js';
 import type { RouterSpec } from '../../Router/spec.js';
 import type { RendererCoreContext, State } from '../shared/index.js';
@@ -46,7 +46,10 @@ export function receiveRendererReadyResponse(
     const rendererFixtureId = payload.selectedFixtureId;
     const routerFixtureId = router.getSelectedFixtureId();
 
-    if (routerFixtureId && !isEqual(routerFixtureId, rendererFixtureId)) {
+    if (
+      routerFixtureId &&
+      !areFixtureIdsEqual(routerFixtureId, rendererFixtureId)
+    ) {
       const state = context.getState();
       postSelectFixtureRequest(
         context,

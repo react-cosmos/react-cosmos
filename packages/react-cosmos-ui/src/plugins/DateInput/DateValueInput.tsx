@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import {
   Label,
@@ -24,7 +24,7 @@ export function DateValueInput({
   onChange,
 }: Props) {
   // Dates are only propagated to the parent component once they're valid
-  const [draft, setDraft] = React.useState<string | null>(null);
+  const [draft, setDraft] = useState<string | null>(null);
 
   return (
     <>

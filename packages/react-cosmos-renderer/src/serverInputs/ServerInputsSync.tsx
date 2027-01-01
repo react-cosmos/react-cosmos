@@ -1,31 +1,50 @@
 'use client';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, {
+  Component,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import type { ServerInputsFixtureState } from 'react-cosmos-core';
-import { mergeServerInputs } from 'react-cosmos-core';
+import {
+  mapValues,
+  mergeServerInputs,
+  setServerInputValue,
+} from 'react-cosmos-core';
 import { useFixtureState } from '../fixture/useFixtureState.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
 import { DeclaredInputsContext } from './DeclaredInputsContext.js';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   declaredInputs: Promise<ServerInputsFixtureState>;
 };
 export function ServerInputsSync({ children, declaredInputs }: Props) {
-  const { requestServerInputs } = React.useContext(RendererContext);
+  const { requestServerInputs, selectedFixture } = useContext(RendererContext);
   const [inputs, setInputs] =
     useFixtureState<ServerInputsFixtureState>('serverInputs');
   const editable = requestServerInputs !== undefined;
   const missing = inputs === undefined;
 
-  const sync = React.useCallback(async () => {
-    const declared = await declaredInputs;
+  // Selecting the fixture again resets it before the server responds. Until then
+  // the declared inputs still have the values from before the reset.
+  const [outdatedInputs] = useState(() =>
+    selectedFixture?.renderKey ? declaredInputs : null
+  );
+
+  const sync = useCallback(async () => {
+    let declared = await declaredInputs;
+    if (declaredInputs === outdatedInputs)
+      declared = mapValues(declared, i => setServerInputValue(i, undefined));
     if (editable) setInputs(prev => mergeServerInputs(declared, prev));
     else warnAboutInputs(Object.keys(declared));
-  }, [declaredInputs, editable, setInputs]);
+  }, [declaredInputs, editable, outdatedInputs, setInputs]);
 
   // Inputs are synced after each server render, and when the fixture state is
   // replaced with one that doesn't have them
-  React.useEffect(() => {
+  useEffect(() => {
     sync();
   }, [missing, sync]);
 
@@ -48,8 +67,8 @@ function warnAboutInputs(names: string[]) {
 // Effects don't run when the fixture fails on its first render, but the user has
 // to be able to change the input value that caused it. The decorators still
 // handle the error.
-class ErrorListener extends React.Component<{
-  children: React.ReactNode;
+class ErrorListener extends Component<{
+  children: ReactNode;
   onError: () => unknown;
 }> {
   componentDidCatch(error: Error) {

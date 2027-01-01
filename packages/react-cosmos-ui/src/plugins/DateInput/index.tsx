@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import type { DateInputFixtureState } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import { ValueInputContainer } from '../../components/ValueInputTree/ValueInput/shared.js';
@@ -13,7 +13,7 @@ const { plug, register } = createPlugin<DateInputSpec>({
 plug<InputSlotProps<DateInputFixtureState>>('input-date', ({ slotProps }) => {
   const { inputName, input, onInputChange } = slotProps;
 
-  const handleChange = React.useCallback(
+  const handleChange = useCallback(
     (currentValue: string) => onInputChange({ ...input, currentValue }),
     [input, onInputChange]
   );

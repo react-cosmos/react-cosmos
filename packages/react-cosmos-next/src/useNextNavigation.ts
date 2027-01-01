@@ -1,5 +1,5 @@
 import { useRouter } from 'next/navigation';
-import React from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import type { ServerInputsFixtureState } from 'react-cosmos-core';
 import {
   getServerInputValues,
@@ -14,19 +14,20 @@ export function useNextNavigation() {
   const router = useRouter();
 
   // Next.js only updates the URL after the server responds
-  const [navigating, startNavigation] = React.useTransition();
-  const [nextInputs, setNextInputs] =
-    React.useState<ServerInputsFixtureState | null>(null);
+  const [navigating, startNavigation] = useTransition();
+  const [nextInputs, setNextInputs] = useState<ServerInputsFixtureState | null>(
+    null
+  );
 
   // Each request can run queries on the server, so fast ones are also limited
-  const [throttled, setThrottled] = React.useState(false);
-  React.useEffect(() => {
+  const [throttled, setThrottled] = useState(false);
+  useEffect(() => {
     if (!throttled) return;
     const timeoutId = setTimeout(() => setThrottled(false), 300);
     return () => clearTimeout(timeoutId);
   }, [throttled]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!nextInputs || navigating || throttled) return;
     // Keep newer inputs that were set since the last render
     setNextInputs(prev => (prev === nextInputs ? null : prev));
@@ -49,19 +50,15 @@ export function useNextNavigation() {
     setThrottled(true);
   }, [navigating, nextInputs, router, throttled]);
 
-  // Selecting the same fixture again has to reset its client state, but only when
-  // the server responds
-  const [renderKey, setRenderKey] = React.useState(0);
-  const navigate = React.useCallback(
+  const navigate = useCallback(
     (href: string) => {
       setNextInputs(null);
-      startNavigation(() => setRenderKey(prevKey => prevKey + 1));
       startNavigation(() => router.replace(trimHtmlExtension(href)));
     },
     [router]
   );
 
-  return { renderKey, navigate, requestServerInputs: setNextInputs };
+  return { navigate, requestServerInputs: setNextInputs };
 }
 
 function trimHtmlExtension(href: string) {

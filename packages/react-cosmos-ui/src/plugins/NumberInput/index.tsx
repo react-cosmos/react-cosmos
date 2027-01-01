@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import type { NumberInputFixtureState } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import { NumberValueInput } from '../../components/ValueInputTree/ValueInput/NumberValueInput.js';
@@ -15,7 +15,7 @@ plug<InputSlotProps<NumberInputFixtureState>>(
   ({ slotProps }) => {
     const { inputName, input, onInputChange } = slotProps;
 
-    const handleChange = React.useCallback(
+    const handleChange = useCallback(
       (currentValue: number) => onInputChange({ ...input, currentValue }),
       [input, onInputChange]
     );

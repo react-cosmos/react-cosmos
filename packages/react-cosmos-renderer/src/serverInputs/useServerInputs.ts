@@ -1,4 +1,4 @@
-import React from 'react';
+import { use, useCallback, useContext, useMemo } from 'react';
 import type {
   ServerInputsFixtureState,
   ServerInputValues,
@@ -20,17 +20,17 @@ export function useServerInputs<
   T extends ServerInputValues = ServerInputValues,
 >(): [inputs: T, updateInputs: (changes: Partial<T>) => void] {
   const editable =
-    React.useContext(RendererContext).requestServerInputs !== undefined;
+    useContext(RendererContext).requestServerInputs !== undefined;
   const [state, setState] = useFixtureState<
     ServerInputsFixtureState | undefined
   >('serverInputs');
   // The declared inputs are ready once the fixture function returns, so this
   // doesn't delay the components rendered by the fixture
-  const promise = React.useContext(DeclaredInputsContext);
-  const declaredInputs = promise && React.use(promise);
+  const promise = useContext(DeclaredInputsContext);
+  const declaredInputs = promise && use(promise);
 
   // Fixture state only has the latest declared inputs after an effect
-  const inputs = React.useMemo(
+  const inputs = useMemo(
     () =>
       mapValues(
         mergeServerInputs(declaredInputs ?? {}, state),
@@ -39,7 +39,7 @@ export function useServerInputs<
     [declaredInputs, state]
   );
 
-  const updateInputs = React.useCallback(
+  const updateInputs = useCallback(
     (changes: Partial<T>) => {
       const values = Object.fromEntries(
         Object.entries(changes).filter(([name, value]) => {
