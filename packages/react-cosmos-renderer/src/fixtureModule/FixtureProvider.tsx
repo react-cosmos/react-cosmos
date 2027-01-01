@@ -6,7 +6,11 @@ import type {
   FixtureState,
   SetFixtureState,
 } from 'react-cosmos-core';
-import { isEqual, stringifyFixtureId } from 'react-cosmos-core';
+import {
+  areFixtureIdsEqual,
+  isEqual,
+  stringifyFixtureId,
+} from 'react-cosmos-core';
 import { FixtureContext } from '../fixture/FixtureContext.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
 
@@ -23,9 +27,9 @@ type State = {
   syncedFixtureState: FixtureState;
 };
 
-// Selecting a fixture resets it, also when it was already selected. The render key
-// comes from the context because it only changes on the client, while in Next.js
-// the props of this component come from the server.
+// Selecting a fixture resets it, even if it was already selected. The render key
+// is read from context because the props can come from a server component, which
+// doesn't know when the same fixture is selected again.
 export function FixtureProvider(props: Props) {
   const { selectedFixture } = React.useContext(RendererContext);
   const { renderKey = 0, initialFixtureState = {} } = selectedFixture ?? {};
@@ -106,7 +110,7 @@ function FixtureStateProvider(
           const { fixtureId, fixtureState } = msg.payload;
           setState(prevState =>
             // Ensure fixture state applies to currently selected fixture
-            isEqual(fixtureId, props.fixtureId)
+            areFixtureIdsEqual(fixtureId, props.fixtureId)
               ? { ...prevState, fixtureState, syncedFixtureState: fixtureState }
               : prevState
           );
@@ -131,7 +135,7 @@ function FixtureStateProvider(
         type: 'fixtureChange',
         payload: {
           rendererId,
-          fixtureId: { path, name },
+          fixtureId: name === undefined ? { path } : { path, name },
         },
       });
     },

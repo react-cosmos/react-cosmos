@@ -17,8 +17,8 @@ function Counter() {
   );
 }
 
-// In Next.js the client keeps the same elements when the fixture is selected
-// again, because they come from the server
+// The elements stay the same when the fixture is selected again, like when they
+// come from a server component
 const children = (
   <FixtureProvider
     fixtureId={fixtureId}

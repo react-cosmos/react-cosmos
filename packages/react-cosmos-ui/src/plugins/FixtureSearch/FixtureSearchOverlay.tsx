@@ -18,6 +18,7 @@ import {
   KEY_FWD_SLASH,
   KEY_TAB,
   KEY_UP,
+  areFixtureIdsEqual,
   createFixtureTree,
   flattenFixtureTree,
   isEqual,
@@ -297,7 +298,7 @@ function findFixturePath(
 ) {
   const fixturePaths = Object.keys(fixtureItems);
   return fixturePaths.find(fixturePath =>
-    isEqual(fixtureItems[fixturePath].fixtureId, fixtureId)
+    areFixtureIdsEqual(fixtureItems[fixturePath].fixtureId, fixtureId)
   );
 }
 

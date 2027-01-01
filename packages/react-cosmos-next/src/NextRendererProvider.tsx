@@ -6,7 +6,7 @@ import type {
   FixtureState,
   RendererConfig,
 } from 'react-cosmos-core';
-import { createWebRendererUrl, isEqual } from 'react-cosmos-core';
+import { areFixtureIdsEqual, createWebRendererUrl } from 'react-cosmos-core';
 import {
   GlobalErrorHandler,
   useDomRendererConnect,
@@ -46,7 +46,7 @@ export function NextRendererProvider({
 
   const selectFixture = React.useCallback(
     (fixtureId: FixtureId, initialFixtureState: FixtureState) => {
-      if (isEqual(fixtureId, selectedFixture?.fixtureId)) {
+      if (areFixtureIdsEqual(fixtureId, selectedFixture?.fixtureId)) {
         setResetState(prevState => ({
           renderKey: prevState.renderKey + 1,
           initialFixtureState,
