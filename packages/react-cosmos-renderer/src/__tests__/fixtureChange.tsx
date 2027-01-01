@@ -42,6 +42,19 @@ testRenderer(
 );
 
 testRenderer(
+  'renders selected fixture with custom fixture state',
+  { rendererId, fixtures },
+  async ({ rootText, selectFixture }) => {
+    selectFixture({
+      rendererId,
+      fixtureId: { path: 'first' },
+      fixtureState: { custom: true },
+    });
+    await waitFor(() => expect(rootText()).toBe('FirstCustom'));
+  }
+);
+
+testRenderer(
   'does not leak fixture state when resetting fixture',
   { rendererId, fixtures },
   async ({ rootText, selectFixture, setFixtureState }) => {
