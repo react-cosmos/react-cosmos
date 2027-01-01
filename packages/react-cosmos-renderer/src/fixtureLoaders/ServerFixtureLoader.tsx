@@ -8,6 +8,8 @@ import type {
   ReactDecorator,
   UserModuleWrappers,
 } from 'react-cosmos-core';
+import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
+import { createFixtureNode } from '../fixtureModule/createFixtureNode.js';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { AsyncModuleLoader } from '../moduleLoaders/AsyncModuleLoader.js';
 import { defaultRenderMessage } from './defaultRenderMessage.js';
@@ -54,8 +56,12 @@ export function ServerFixtureLoader({
                 {...modules}
                 fixtureId={fixtureId}
                 globalDecorators={globalDecorators}
-                fixtureProps={fixtureProps}
                 lazy={moduleWrappers.lazy}
+                renderFixtureNode={fixture => (
+                  <FixtureCapture decoratorId="root">
+                    {createFixtureNode(fixture, fixtureProps)}
+                  </FixtureCapture>
+                )}
                 renderMessage={renderMessage}
               />
             )}

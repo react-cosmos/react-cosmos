@@ -4,6 +4,7 @@ import type {
   FixtureId,
   ReactDecorator,
   ReactDecoratorModule,
+  ReactFixture,
   ReactFixtureModule,
 } from 'react-cosmos-core';
 import {
@@ -19,8 +20,8 @@ type Props = {
   decoratorModules: ReactDecoratorModule[];
   globalDecorators?: ReactDecorator[];
   fixtureId: FixtureId;
-  fixtureProps?: Record<string, unknown>;
   lazy: boolean;
+  renderFixtureNode: (fixture: ReactFixture) => ReactNode;
   renderMessage: (msg: string) => ReactNode;
 };
 export function FixtureModule({
@@ -28,8 +29,8 @@ export function FixtureModule({
   decoratorModules,
   globalDecorators,
   fixtureId,
-  fixtureProps,
   lazy,
+  renderFixtureNode,
   renderMessage,
 }: Props) {
   const fixtureItem = useMemo(
@@ -59,7 +60,7 @@ export function FixtureModule({
       <DecoratedFixture
         fixture={fixture}
         fixtureOptions={options}
-        fixtureProps={fixtureProps}
+        renderFixtureNode={renderFixtureNode}
         userDecoratorModules={decoratorModules}
         globalDecorators={globalDecorators}
       />

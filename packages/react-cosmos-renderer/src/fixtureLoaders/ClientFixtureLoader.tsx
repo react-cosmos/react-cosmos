@@ -4,8 +4,11 @@ import React, { useContext } from 'react';
 import type {
   FixtureModules,
   ReactDecorator,
+  ReactFixture,
   UserModuleWrappers,
 } from 'react-cosmos-core';
+import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
+import { createFixtureNode } from '../fixtureModule/createFixtureNode.js';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { LazyModuleLoader } from '../moduleLoaders/LazyModuleLoader.js';
 import { StaticModuleLoader } from '../moduleLoaders/StaticModuleLoader.js';
@@ -37,6 +40,7 @@ export function ClientFixtureLoader({
               fixtureId={fixtureId}
               globalDecorators={globalDecorators}
               lazy={moduleWrappers.lazy}
+              renderFixtureNode={renderFixtureNode}
               renderMessage={renderMessage}
             />
           );
@@ -59,5 +63,15 @@ export function ClientFixtureLoader({
         );
       }}
     />
+  );
+}
+
+// Defined once, because a new function would render the fixture again every
+// time the loader renders
+function renderFixtureNode(fixture: ReactFixture) {
+  return (
+    <FixtureCapture decoratorId="root">
+      {createFixtureNode(fixture)}
+    </FixtureCapture>
   );
 }
