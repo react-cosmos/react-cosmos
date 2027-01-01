@@ -4,7 +4,7 @@ Selecting the open fixture again in the Cosmos UI resets it, except in Next.js, 
 
 ## Problem
 
-**The selection** is three values: the fixture ID, `renderKey` and `initialFixtureState`. The ID and the render key make up the React `key` of a fixture, so a new render key resets inputs (`useFixtureInput`) and component state. The initial state has the global state that the UI sends with a selection, like dark mode.
+**The selection** is three values: the fixture ID, `renderKey` and `initialFixtureState`. The ID and the render key make up the React `key` of a fixture, so a new render key resets inputs (`useFixtureInput`) and component state. The initial state has the global state that the UI sends with a selection: values that a UI plugin sets for every fixture. For example, the [dark mode plugin](https://www.npmjs.com/package/react-cosmos-dark-mode) uses it to keep dark mode on when switching fixtures.
 
 In Vite, Webpack and React Native, all three were state in `StatefulRendererProvider`, and every selection changed the render key.
 
@@ -208,7 +208,7 @@ sequenceDiagram
   rect rgb(255, 237, 213)
     Note over RP: Same ID as the open fixture?
     RP->>FP: renderKey + 1, global state
-    Note over FP: New key, so inputs and<br/>component state reset.<br/>Dark mode stays.
+    Note over FP: New key, so inputs and<br/>component state reset.<br/>Global state stays.
   end
   RP->>NRP: selectFixture (ID)
   NRP->>S: router.replace, same URL
