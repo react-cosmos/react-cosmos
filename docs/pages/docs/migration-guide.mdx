@@ -24,7 +24,6 @@ UI plugin changes:
 
 - The dev server only serves the UI script of each plugin in use. A UI script can no longer load other files next to it (eg. code-split chunks) in dev mode, so bundle it into a single file, which static exports already required.
 - Input slots (eg. `input-select`) receive `onInputChange` instead of `onFixtureStateChange`. Call it with the changed input (eg. `onInputChange({ ...input, currentValue })`) instead of updating the state of all inputs.
-- The `options` of a select input (`SelectInputFixtureState`) are now `readonly` arrays. This only affects types. If a plugin assigns them to a `string[]`, change that type to `readonly string[]`.
 
 Opening files in the code editor:
 
