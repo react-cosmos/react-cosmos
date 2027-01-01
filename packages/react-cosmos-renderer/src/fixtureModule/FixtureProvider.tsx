@@ -131,7 +131,9 @@ function FixtureStateProvider(
         type: 'fixtureChange',
         payload: {
           rendererId,
-          fixtureId: { path, name },
+          // Fixture IDs are compared by their keys, so { path, name: undefined }
+          // wouldn't match the { path } that Next.js reads from the URL
+          fixtureId: name === undefined ? { path } : { path, name },
         },
       });
     },

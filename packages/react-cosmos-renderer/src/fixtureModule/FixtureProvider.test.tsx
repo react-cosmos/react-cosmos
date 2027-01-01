@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import type { FixtureState } from 'react-cosmos-core';
+import { FixtureContext } from '../fixture/FixtureContext.js';
 import { useFixtureState } from '../fixture/useFixtureState.js';
 import { createNoopRendererConnect } from '../rendererConnect/createNoopRendererConnect.js';
 import { RendererProvider } from '../rendererConnect/RendererProvider.js';
@@ -9,7 +10,10 @@ import { FixtureProvider } from './FixtureProvider.js';
 const fixtureId = { path: 'one.js' };
 const rendererConnect = createNoopRendererConnect();
 
+let changeFixture: React.ContextType<typeof FixtureContext>['changeFixture'];
+
 function Counter() {
+  ({ changeFixture } = React.useContext(FixtureContext));
   const [count, setCount] = React.useState(0);
   const [theme = 'light'] = useFixtureState<string>('theme');
   return (
@@ -54,4 +58,20 @@ it('resets the fixture when the render key changes', () => {
 
   rerender(getElement(1, { theme: 'dark' }));
   expect(getButton()).toHaveTextContent('dark 0');
+});
+
+it('leaves the name out when changing to a fixture without one', () => {
+  const postMessage = vi.spyOn(rendererConnect, 'postMessage');
+  render(getElement(0, {}));
+  const getChangedFixtureId = () => {
+    const message = postMessage.mock.lastCall![0];
+    return message.type === 'fixtureChange' && message.payload.fixtureId;
+  };
+
+  changeFixture('two.js');
+  // Unlike toEqual, toStrictEqual fails if name is undefined
+  expect(getChangedFixtureId()).toStrictEqual({ path: 'two.js' });
+
+  changeFixture('two.js', 'name');
+  expect(getChangedFixtureId()).toStrictEqual({ path: 'two.js', name: 'name' });
 });
