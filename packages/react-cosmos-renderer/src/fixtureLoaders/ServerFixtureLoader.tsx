@@ -48,7 +48,7 @@ export function ServerFixtureLoader({
             renderModules={modules => (
               <FixtureModule
                 {...modules}
-                {...selected}
+                fixtureId={selected.fixtureId}
                 globalDecorators={globalDecorators}
                 fixtureProps={fixtureProps}
                 lazy={moduleWrappers.lazy}

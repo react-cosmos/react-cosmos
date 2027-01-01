@@ -33,7 +33,7 @@ export function ClientFixtureLoader({
           return (
             <FixtureModule
               {...modules}
-              {...selected}
+              fixtureId={selected.fixtureId}
               globalDecorators={globalDecorators}
               lazy={moduleWrappers.lazy}
               renderMessage={renderMessage}

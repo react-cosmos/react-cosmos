@@ -32,9 +32,8 @@ export function NextFixtureLoader({
     // This fixture loader is meant to work with Next.js build-time static
     // generation. Its props will be driven by finite URL segment params and not
     // query strings, which are inherently dynamic. This means we can't receive
-    // an incrementing renderKey here. Instead, we'll rely solely on the fixture
-    // ID as the fixture render key and will not support refreshing the current
-    // fixture by selecting it again.
+    // an incrementing renderKey here. Instead, NextRendererProvider increments it
+    // on the client when the same fixture is selected again.
     renderKey: 0,
   };
 

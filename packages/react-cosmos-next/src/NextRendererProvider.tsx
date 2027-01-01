@@ -1,8 +1,12 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
-import type { FixtureId, RendererConfig } from 'react-cosmos-core';
-import { createWebRendererUrl } from 'react-cosmos-core';
+import type {
+  FixtureId,
+  FixtureState,
+  RendererConfig,
+} from 'react-cosmos-core';
+import { createWebRendererUrl, isEqual } from 'react-cosmos-core';
 import {
   GlobalErrorHandler,
   useDomRendererConnect,
@@ -29,8 +33,25 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
+  // Selecting another fixture changes the page, which mounts everything again.
+  // Selecting the same one doesn't, so it has to be reset here.
+  const [resetState, setResetState] = React.useState({
+    renderKey: 0,
+    initialFixtureState: {},
+  });
+  const currentFixture = React.useMemo(
+    () => selectedFixture && { ...selectedFixture, ...resetState },
+    [resetState, selectedFixture]
+  );
+
   const selectFixture = React.useCallback(
-    (fixtureId: FixtureId) => {
+    (fixtureId: FixtureId, initialFixtureState: FixtureState) => {
+      if (isEqual(fixtureId, selectedFixture?.fixtureId)) {
+        setResetState(prevState => ({
+          renderKey: prevState.renderKey + 1,
+          initialFixtureState,
+        }));
+      }
       if (rendererUrl) {
         router.replace(
           trimHtmlExtension(
@@ -39,7 +60,7 @@ export function NextRendererProvider({
         );
       }
     },
-    [detached, rendererUrl, router]
+    [detached, rendererUrl, router, selectedFixture]
   );
 
   const unselectFixture = React.useCallback(() => {
@@ -61,7 +82,7 @@ export function NextRendererProvider({
       rendererId={rendererId}
       rendererConnect={rendererConnect}
       locked={locked}
-      selectedFixture={selectedFixture}
+      selectedFixture={currentFixture}
       selectFixture={selectFixture}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
