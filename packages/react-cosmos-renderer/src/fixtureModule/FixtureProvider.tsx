@@ -6,7 +6,7 @@ import type {
   FixtureState,
   SetFixtureState,
 } from 'react-cosmos-core';
-import { isEqual } from 'react-cosmos-core';
+import { areFixtureIdsEqual, isEqual } from 'react-cosmos-core';
 import { FixtureContext } from '../fixture/FixtureContext.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
 
@@ -90,7 +90,7 @@ export function FixtureProvider(props: Props) {
           const { fixtureId, fixtureState } = msg.payload;
           setState(prevState =>
             // Ensure fixture state applies to currently selected fixture
-            isEqual(fixtureId, props.fixtureId)
+            areFixtureIdsEqual(fixtureId, props.fixtureId)
               ? { ...prevState, fixtureState, syncedFixtureState: fixtureState }
               : prevState
           );
@@ -115,7 +115,7 @@ export function FixtureProvider(props: Props) {
         type: 'fixtureChange',
         payload: {
           rendererId,
-          fixtureId: { path, name },
+          fixtureId: name === undefined ? { path } : { path, name },
         },
       });
     },

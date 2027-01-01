@@ -1,5 +1,5 @@
 import type { FixtureStateChangeResponse } from 'react-cosmos-core';
-import { isEqual } from 'react-cosmos-core';
+import { areFixtureIdsEqual, isEqual } from 'react-cosmos-core';
 import type { RendererCoreContext } from '../shared/index.js';
 import { postSetFixtureStateRequest } from '../shared/postRequest.js';
 import { getSelectedFixtureId } from '../shared/router.js';
@@ -18,7 +18,7 @@ export function receiveFixtureStateChangeResponse(
     return;
   }
 
-  if (!isEqual(fixtureId, selectedFixtureId)) {
+  if (!areFixtureIdsEqual(fixtureId, selectedFixtureId)) {
     console.warn(
       '[Renderer] fixtureStateChange response ignored ' +
         `because it doesn't match the selected fixture`
