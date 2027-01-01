@@ -26,14 +26,14 @@ export function ClientFixtureLoader({
   return (
     <FixtureLoaderConnect
       moduleWrappers={moduleWrappers}
-      selectedFixture={selectedFixture}
+      selectedFixtureId={selectedFixture && selectedFixture.fixtureId}
       renderMessage={renderMessage}
-      renderFixture={selected => {
+      renderFixture={fixtureId => {
         function renderModules(modules: FixtureModules) {
           return (
             <FixtureModule
               {...modules}
-              fixtureId={selected.fixtureId}
+              fixtureId={fixtureId}
               globalDecorators={globalDecorators}
               lazy={moduleWrappers.lazy}
               renderMessage={renderMessage}
@@ -41,7 +41,6 @@ export function ClientFixtureLoader({
           );
         }
 
-        const { fixtureId } = selected;
         return moduleWrappers.lazy ? (
           <LazyModuleLoader
             fixtureWrapper={moduleWrappers.fixtures[fixtureId.path]}

@@ -26,28 +26,19 @@ export function NextFixtureLoader({
   const fixtureId = getFixtureIdFromPageParams(params);
   const fixtureProps = useMemo(() => ({ searchParams }), [searchParams]);
 
-  const selectedFixture = fixtureId && {
-    fixtureId,
-    initialFixtureState: {},
-    // This fixture loader is meant to work with Next.js build-time static
-    // generation. Its props will be driven by finite URL segment params and not
-    // query strings, which are inherently dynamic. This means we can't receive
-    // an incrementing renderKey here. Instead, NextRendererProvider increments it
-    // on the client when the same fixture is selected again.
-    renderKey: 0,
-  };
-
   return (
     <Suspense>
       <NextRendererProvider
+        // Each fixture has its own page, so it also gets its own renderer
+        key={params.fixture}
         rendererConfig={rendererConfig}
-        selectedFixture={selectedFixture}
+        selectedFixtureId={fixtureId}
       >
         <ServerFixtureLoader
           moduleWrappers={moduleWrappers}
           globalDecorators={globalDecorators}
           renderMessage={renderMessage}
-          selectedFixture={selectedFixture}
+          selectedFixtureId={fixtureId}
           fixtureProps={fixtureProps}
         />
       </NextRendererProvider>

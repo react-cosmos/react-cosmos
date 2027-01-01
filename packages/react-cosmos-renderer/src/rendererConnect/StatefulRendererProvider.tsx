@@ -1,11 +1,8 @@
 'use client';
 import React from 'react';
-import type {
-  FixtureId,
-  FixtureState,
-  RendererConnect,
-} from 'react-cosmos-core';
+import type { FixtureId, RendererConnect } from 'react-cosmos-core';
 import { RendererProvider } from './RendererProvider.js';
+import { useSelectedFixture } from './useSelectedFixture.js';
 
 type Props = {
   children: React.ReactNode;
@@ -20,36 +17,10 @@ export function StatefulRendererProvider({
   selectedFixtureId,
   ...otherProps
 }: Props) {
-  const [selectedFixture, setSelectedFixture] = React.useState(
-    () =>
-      selectedFixtureId && {
-        fixtureId: selectedFixtureId,
-        initialFixtureState: {},
-        renderKey: 0,
-      }
-  );
-
-  const selectFixture = React.useCallback(
-    (fixtureId: FixtureId, initialFixtureState: FixtureState) => {
-      setSelectedFixture(prevState => ({
-        fixtureId,
-        initialFixtureState,
-        renderKey: (prevState?.renderKey ?? 0) + 1,
-      }));
-    },
-    []
-  );
-
-  const unselectFixture = React.useCallback(() => {
-    setSelectedFixture(null);
-  }, []);
-
   return (
     <RendererProvider
       {...otherProps}
-      selectedFixture={selectedFixture}
-      selectFixture={selectFixture}
-      unselectFixture={unselectFixture}
+      {...useSelectedFixture(selectedFixtureId)}
     >
       {children}
     </RendererProvider>

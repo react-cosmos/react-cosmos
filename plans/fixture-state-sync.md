@@ -155,7 +155,7 @@ sequenceDiagram
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
 | Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:103`                                                         | S2, S3             |
 | The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:53`                                             | S1, S6             |
-| Next.js drops the state sent with a selection                                                                   | `NextRendererProvider.tsx:48`                                                     | S1, S3             |
+| Next.js drops the state sent with a selection                                                                   | `NextRendererProvider.tsx:42`                                                     | S1, S3             |
 | The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:53`, `FixtureProvider.tsx:111`                  | S4                 |
 | Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S6                 |
 | After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S7                 |
@@ -193,6 +193,8 @@ It follows a React principle: the fixture ID is a prop, its state lives below it
 - In a static export, only the iframe is connected to the UI. Full screen windows never sync.
 - Two UI tabs control the same remote renderers and override each other.
 - React Native devices share one renderer ID, so two of them don't sync with each other.
+- In Next.js, selecting the open fixture again resets it before the server sends its new output. Component state that starts from a server prop gets the previous value.
+- If a fixture disappears and comes back without being selected again, like when its export is renamed and renamed back, it starts with the global state from its last selection. Dark mode can be on again after it was turned off.
 
 ## Slices
 

@@ -5,7 +5,7 @@ import type {
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
-import type { SelectedFixture } from '../fixtureLoaders/SelectedFixture.js';
+import type { SelectedFixture } from './SelectedFixture.js';
 
 export type RendererContextValue = {
   rendererId: string;

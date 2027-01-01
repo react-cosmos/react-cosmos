@@ -11,4 +11,6 @@ export * from './fixture/Viewport.js';
 export * from './fixtureLoaders/ClientFixtureLoader.js';
 export * from './rendererConnect/RendererContext.js';
 export * from './rendererConnect/RendererProvider.js';
+export * from './rendererConnect/SelectedFixture.js';
 export * from './rendererConnect/StatefulRendererProvider.js';
+export * from './rendererConnect/useSelectedFixture.js';

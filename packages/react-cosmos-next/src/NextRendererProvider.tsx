@@ -12,18 +12,20 @@ import {
   useDomRendererConnect,
   useDomRendererId,
 } from 'react-cosmos-dom';
-import type { SelectedFixture } from 'react-cosmos-renderer';
-import { RendererProvider } from 'react-cosmos-renderer/client';
+import {
+  RendererProvider,
+  useSelectedFixture,
+} from 'react-cosmos-renderer/client';
 
 type Props = {
   children: React.ReactNode;
   rendererConfig: RendererConfig;
-  selectedFixture: SelectedFixture | null;
+  selectedFixtureId: FixtureId | null;
 };
 export function NextRendererProvider({
   children,
   rendererConfig: { rendererUrl, webSocketUrl },
-  selectedFixture,
+  selectedFixtureId,
 }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -33,24 +35,14 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  // Selecting another fixture changes the page, which mounts everything again.
-  // Selecting the same one doesn't, so it has to be reset here.
-  const [resetState, setResetState] = React.useState({
-    renderKey: 0,
-    initialFixtureState: {},
-  });
-  const currentFixture = React.useMemo(
-    () => selectedFixture && { ...selectedFixture, ...resetState },
-    [resetState, selectedFixture]
-  );
+  const { selectedFixture, selectFixture: resetFixture } =
+    useSelectedFixture(selectedFixtureId);
 
   const selectFixture = React.useCallback(
     (fixtureId: FixtureId, initialFixtureState: FixtureState) => {
-      if (areFixtureIdsEqual(fixtureId, selectedFixture?.fixtureId)) {
-        setResetState(prevState => ({
-          renderKey: prevState.renderKey + 1,
-          initialFixtureState,
-        }));
+      // Another fixture is another page, which selects it when it opens
+      if (areFixtureIdsEqual(fixtureId, selectedFixtureId)) {
+        resetFixture(fixtureId, initialFixtureState);
       }
       if (rendererUrl) {
         router.replace(
@@ -60,7 +52,7 @@ export function NextRendererProvider({
         );
       }
     },
-    [detached, rendererUrl, router, selectedFixture]
+    [detached, rendererUrl, resetFixture, router, selectedFixtureId]
   );
 
   const unselectFixture = React.useCallback(() => {
@@ -82,7 +74,7 @@ export function NextRendererProvider({
       rendererId={rendererId}
       rendererConnect={rendererConnect}
       locked={locked}
-      selectedFixture={currentFixture}
+      selectedFixture={selectedFixture}
       selectFixture={selectFixture}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}

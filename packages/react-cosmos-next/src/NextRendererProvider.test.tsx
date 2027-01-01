@@ -30,7 +30,7 @@ beforeEach(() => {
         rendererUrl: '/cosmos/<fixture>',
         webSocketUrl: null,
       }}
-      selectedFixture={selectedFixture}
+      selectedFixtureId={fixtureId}
     >
       <ContextReader />
     </NextRendererProvider>

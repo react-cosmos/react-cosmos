@@ -6,8 +6,8 @@ import type {
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
-import type { SelectedFixture } from '../fixtureLoaders/SelectedFixture.js';
 import { RendererContext } from './RendererContext.js';
+import type { SelectedFixture } from './SelectedFixture.js';
 
 type Props = {
   children: React.ReactNode;
