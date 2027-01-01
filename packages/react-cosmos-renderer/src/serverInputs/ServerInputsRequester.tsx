@@ -8,12 +8,12 @@ import { RendererContext } from '../rendererConnect/RendererContext.js';
 // the fixture again. This lives outside the decorators to keep working when the
 // fixture fails.
 export function ServerInputsRequester() {
-  const { setServerInputs } = React.useContext(RendererContext);
+  const { requestServerInputs } = React.useContext(RendererContext);
   const [inputs] = useFixtureState<ServerInputsFixtureState>('serverInputs');
 
   React.useEffect(() => {
-    if (inputs) setServerInputs?.(inputs);
-  }, [inputs, setServerInputs]);
+    if (inputs) requestServerInputs?.(inputs);
+  }, [inputs, requestServerInputs]);
 
   return null;
 }

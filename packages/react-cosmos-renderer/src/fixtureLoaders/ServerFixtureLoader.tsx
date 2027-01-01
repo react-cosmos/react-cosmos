@@ -8,7 +8,9 @@ import type {
   UserModuleWrappers,
 } from 'react-cosmos-core';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
+import { ServerFixture } from '../fixtureModule/ServerFixture.js';
 import { AsyncModuleLoader } from '../moduleLoaders/AsyncModuleLoader.js';
+import { ServerInputsDecorator } from '../serverInputs/ServerInputsDecorator.js';
 import { defaultRenderMessage } from './defaultRenderMessage.js';
 import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
 import { ResetOnSelect } from './ResetOnSelect.js';
@@ -30,11 +32,11 @@ type Props = {
   renderMessage?: (msg: string) => React.ReactNode;
   selectedFixture: SelectedFixture | null;
   fixtureProps?: Record<string, unknown>;
-  inputValues?: ServerInputValues;
+  inputValues: ServerInputValues;
 };
 export function ServerFixtureLoader({
   moduleWrappers,
-  globalDecorators,
+  globalDecorators = [],
   renderMessage = defaultRenderMessage,
   selectedFixture,
   fixtureProps,
@@ -57,9 +59,17 @@ export function ServerFixtureLoader({
                 <FixtureModule
                   {...modules}
                   {...selected}
-                  globalDecorators={globalDecorators}
-                  fixtureProps={fixtureProps}
-                  inputValues={inputValues}
+                  globalDecorators={[
+                    ServerInputsDecorator,
+                    ...globalDecorators,
+                  ]}
+                  renderFixture={fixture => (
+                    <ServerFixture
+                      fixture={fixture}
+                      fixtureProps={fixtureProps}
+                      inputValues={inputValues}
+                    />
+                  )}
                   lazy={moduleWrappers.lazy}
                   renderMessage={renderMessage}
                 />

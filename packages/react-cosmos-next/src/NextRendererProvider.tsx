@@ -36,7 +36,7 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  const { renderKey, navigate, setServerInputs } = useNextNavigation();
+  const { renderKey, navigate, requestServerInputs } = useNextNavigation();
   const keyedFixture = React.useMemo(
     () => selectedFixture && { ...selectedFixture, renderKey },
     [renderKey, selectedFixture]
@@ -78,7 +78,7 @@ export function NextRendererProvider({
       locked={locked}
       selectedFixture={keyedFixture}
       selectFixture={selectFixture}
-      setServerInputs={readSearchParams ? setServerInputs : undefined}
+      requestServerInputs={readSearchParams ? requestServerInputs : undefined}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >

@@ -17,7 +17,7 @@ type Props = {
   locked: boolean;
   selectedFixture: SelectedFixture | null;
   selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
-  setServerInputs?(inputs: ServerInputsFixtureState): void;
+  requestServerInputs?(inputs: ServerInputsFixtureState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
 };
@@ -31,7 +31,7 @@ export function RendererProvider(props: Props) {
       locked: props.locked,
       selectedFixture: props.selectedFixture,
       selectFixture: props.selectFixture,
-      setServerInputs: props.setServerInputs,
+      requestServerInputs: props.requestServerInputs,
       unselectFixture: props.unselectFixture,
       reloadRenderer: props.reloadRenderer,
       lazyItems,
@@ -45,7 +45,7 @@ export function RendererProvider(props: Props) {
     props.rendererId,
     props.selectFixture,
     props.selectedFixture,
-    props.setServerInputs,
+    props.requestServerInputs,
     props.unselectFixture,
   ]);
 

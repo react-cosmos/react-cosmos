@@ -11,10 +11,10 @@ type Props = {
   declaredInputs: Promise<ServerInputsFixtureState>;
 };
 export function ServerInputsSync({ children, declaredInputs }: Props) {
-  const { setServerInputs } = React.useContext(RendererContext);
+  const { requestServerInputs } = React.useContext(RendererContext);
   const [inputs, setInputs] =
     useFixtureState<ServerInputsFixtureState>('serverInputs');
-  const editable = setServerInputs !== undefined;
+  const editable = requestServerInputs !== undefined;
   const missing = inputs === undefined;
 
   const sync = React.useCallback(async () => {

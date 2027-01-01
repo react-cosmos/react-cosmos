@@ -61,7 +61,7 @@ function createYear(currentValue = 2020): ServerInputsFixtureState {
 }
 
 function setYear(year?: number) {
-  act(() => renderer.setServerInputs!(createYear(year)));
+  act(() => renderer.requestServerInputs!(createYear(year)));
 }
 
 function getRequestedUrls() {
@@ -155,7 +155,7 @@ it('requests values that change while requesting previous ones', async () => {
   function YearSetter() {
     const [year, setState] = React.useState<number>();
     React.useEffect(() => {
-      if (year) renderer.setServerInputs!(createYear(year));
+      if (year) renderer.requestServerInputs!(createYear(year));
     }, [year]);
     changeYear = setState;
     return null;
@@ -163,7 +163,7 @@ it('requests values that change while requesting previous ones', async () => {
 
   load('', <YearSetter />);
   act(() => {
-    renderer.setServerInputs!(createYear(2025));
+    renderer.requestServerInputs!(createYear(2025));
     changeYear(2026);
   });
   await waitFor(() =>

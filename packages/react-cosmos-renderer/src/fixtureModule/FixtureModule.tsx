@@ -1,10 +1,10 @@
 import React from 'react';
 import type {
   FixtureId,
-  ServerInputValues,
   FixtureState,
   ReactDecorator,
   ReactDecoratorModule,
+  ReactFixture,
   ReactFixtureModule,
 } from 'react-cosmos-core';
 import {
@@ -13,7 +13,6 @@ import {
   pickSerializableValues,
   stringifyFixtureId,
 } from 'react-cosmos-core';
-import { ServerInputsRequester } from '../serverInputs/ServerInputsRequester.js';
 import { DecoratedFixture } from './DecoratedFixture.js';
 import { FixtureProvider } from './FixtureProvider.js';
 
@@ -23,10 +22,9 @@ type Props = {
   globalDecorators?: ReactDecorator[];
   fixtureId: FixtureId;
   initialFixtureState?: FixtureState;
-  fixtureProps?: Record<string, unknown>;
-  inputValues?: ServerInputValues;
   renderKey: number;
   lazy: boolean;
+  renderFixture: (fixture: ReactFixture) => React.ReactNode;
   renderMessage: (msg: string) => React.ReactNode;
 };
 export function FixtureModule({
@@ -35,10 +33,9 @@ export function FixtureModule({
   globalDecorators,
   fixtureId,
   initialFixtureState,
-  fixtureProps,
-  inputValues,
   renderKey,
   lazy,
+  renderFixture,
   renderMessage,
 }: Props) {
   const fixtureItem = React.useMemo(
@@ -53,7 +50,7 @@ export function FixtureModule({
 
   const fixture = getFixtureFromExport(fixtureModule.default, fixtureId.name);
 
-  const { options = {} } = fixtureModule;
+  const { options = noOptions } = fixtureModule;
   const serializableOptions = React.useMemo(
     () => pickSerializableValues(options),
     [options]
@@ -72,15 +69,16 @@ export function FixtureModule({
       fixtureOptions={serializableOptions}
       lazy={lazy}
     >
-      {inputValues && <ServerInputsRequester />}
       <DecoratedFixture
         fixture={fixture}
         fixtureOptions={options}
-        fixtureProps={fixtureProps}
-        inputValues={inputValues}
+        renderFixture={renderFixture}
         userDecoratorModules={decoratorModules}
         globalDecorators={globalDecorators}
       />
     </FixtureProvider>
   );
 }
+
+// Keeps the same object between renders, which DecoratedFixture depends on
+const noOptions = {};

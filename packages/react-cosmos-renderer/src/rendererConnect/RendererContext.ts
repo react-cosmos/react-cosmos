@@ -15,7 +15,7 @@ export type RendererContextValue = {
   selectedFixture: SelectedFixture | null;
   selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
   // Missing when the renderer can't render fixtures with other inputs
-  setServerInputs?(inputs: ServerInputsFixtureState): void;
+  requestServerInputs?(inputs: ServerInputsFixtureState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
   lazyItems: FixtureList;

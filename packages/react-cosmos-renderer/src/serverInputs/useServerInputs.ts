@@ -20,7 +20,7 @@ export function useServerInputs<
   T extends ServerInputValues = ServerInputValues,
 >(): [inputs: T, updateInputs: (changes: Partial<T>) => void] {
   const editable =
-    React.useContext(RendererContext).setServerInputs !== undefined;
+    React.useContext(RendererContext).requestServerInputs !== undefined;
   const [state, setState] = useFixtureState<
     ServerInputsFixtureState | undefined
   >('serverInputs');

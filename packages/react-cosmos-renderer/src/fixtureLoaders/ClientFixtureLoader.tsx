@@ -3,8 +3,10 @@ import React from 'react';
 import type {
   FixtureModules,
   ReactDecorator,
+  ReactFixture,
   UserModuleWrappers,
 } from 'react-cosmos-core';
+import { ClientFixture } from '../fixtureModule/ClientFixture.js';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { LazyModuleLoader } from '../moduleLoaders/LazyModuleLoader.js';
 import { StaticModuleLoader } from '../moduleLoaders/StaticModuleLoader.js';
@@ -36,6 +38,7 @@ export function ClientFixtureLoader({
               {...selected}
               globalDecorators={globalDecorators}
               lazy={moduleWrappers.lazy}
+              renderFixture={renderFixture}
               renderMessage={renderMessage}
             />
           );
@@ -60,4 +63,10 @@ export function ClientFixtureLoader({
       }}
     />
   );
+}
+
+// Defined once, because a new function would render the fixture again every time
+// the loader renders
+function renderFixture(fixture: ReactFixture) {
+  return <ClientFixture fixture={fixture} />;
 }

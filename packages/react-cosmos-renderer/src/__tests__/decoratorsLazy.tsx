@@ -41,3 +41,24 @@ testRenderer(
     );
   }
 );
+
+const renderDecorator = vi.fn(({ children }: Props) => children);
+
+testRenderer(
+  'renders once when the fixture names are revealed',
+  {
+    rendererId,
+    fixtures: wrapDefaultExport({ 'src/multi.js': { one: 'One' } }),
+    decorators: wrapDefaultExport({ 'src/decorator.js': renderDecorator }),
+    selectedFixtureId: { path: 'src/multi.js', name: 'one' },
+    lazy: true,
+  },
+  async ({ rootText, fixtureListUpdate }) => {
+    await waitFor(() => expect(rootText()).toBe('One'));
+    await fixtureListUpdate({
+      rendererId,
+      fixtures: { 'src/multi.js': { type: 'multi', fixtureNames: ['one'] } },
+    });
+    expect(renderDecorator).toHaveBeenCalledTimes(1);
+  }
+);

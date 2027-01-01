@@ -7,12 +7,29 @@ import type {
   ReactDecorator,
   ReactFixture,
   RendererResponse,
+  UserModuleWrappers,
 } from 'react-cosmos-core';
+import { ServerFixtureLoader } from '../fixtureLoaders/ServerFixtureLoader.js';
 import { RendererProvider } from '../rendererConnect/RendererProvider.js';
 import type { FixtureInputs } from '../serverInputs/createFixtureInputs.js';
 import { useServerInputs } from '../serverInputs/useServerInputs.js';
 import { createTestRendererConnect } from '../testHelpers/createTestRendererConnect.js';
-import { FixtureModule } from './FixtureModule.js';
+import { ClientFixture } from './ClientFixture.js';
+
+// Async components only work on the server
+vi.mock('../moduleLoaders/AsyncModuleLoader.js', async () => {
+  const { StaticModuleLoader } =
+    await import('../moduleLoaders/StaticModuleLoader.js');
+  return {
+    AsyncModuleLoader: ({ moduleWrappers, ...props }: any) => (
+      <StaticModuleLoader
+        {...props}
+        fixtureWrapper={moduleWrappers.fixtures[props.fixturePath]}
+        decorators={moduleWrappers.decorators}
+      />
+    ),
+  };
+});
 
 const rendererId = 'renderer';
 const fixtureId = { path: 'one.js' };
@@ -58,16 +75,21 @@ async function load(
     editable = true,
     inputValues = {},
     decorators = [],
-    initialFixtureState,
+    initialFixtureState = {},
   }: Args = {}
 ) {
   let responses: RendererResponse[] = [];
   const { rendererConnect, postRendererRequest } = createTestRendererConnect({
     onRendererResponse: response => (responses = [...responses, response]),
   });
-  const setServerInputs = vi.fn();
-  const fixtureModule = { default: fixture as ReactFixture };
-  const decoratorModules = decorators.map(d => ({ default: d }));
+  const requestServerInputs = vi.fn();
+  const moduleWrappers: UserModuleWrappers = {
+    lazy: false,
+    fixtures: {
+      [fixtureId.path]: { module: { default: fixture as ReactFixture } },
+    },
+    decorators: { 'cosmos.decorator.js': { module: { default: decorators } } },
+  };
 
   await act(async () => {
     render(
@@ -77,26 +99,21 @@ async function load(
         locked={false}
         selectedFixture={null}
         selectFixture={() => {}}
-        setServerInputs={editable ? setServerInputs : undefined}
+        requestServerInputs={editable ? requestServerInputs : undefined}
         unselectFixture={() => {}}
         reloadRenderer={() => {}}
       >
-        <FixtureModule
-          fixtureModule={fixtureModule}
-          decoratorModules={decoratorModules}
+        <ServerFixtureLoader
+          moduleWrappers={moduleWrappers}
           globalDecorators={globalDecorators}
-          fixtureId={fixtureId}
-          initialFixtureState={initialFixtureState}
+          selectedFixture={{ fixtureId, initialFixtureState, renderKey: 0 }}
           inputValues={inputValues}
-          renderKey={0}
-          lazy={false}
-          renderMessage={msg => msg}
         />
       </RendererProvider>
     );
   });
   return {
-    setServerInputs,
+    requestServerInputs,
     getFixtureState: () =>
       responses.filter(r => r.type === 'fixtureStateChange').at(-1)?.payload
         .fixtureState,
@@ -121,17 +138,17 @@ it('adds declared inputs to the fixture state', async () => {
 });
 
 it('requests inputs changed in the Cosmos UI', async () => {
-  const { setServerInputs, setFixtureState } = await load(YearFixture);
+  const { requestServerInputs, setFixtureState } = await load(YearFixture);
   await setFixtureState({ serverInputs: createYear(2024) });
-  expect(setServerInputs).toHaveBeenLastCalledWith(createYear(2024));
+  expect(requestServerInputs).toHaveBeenLastCalledWith(createYear(2024));
 });
 
 it('ignores equal fixture state', async () => {
-  const { getFixtureState, setServerInputs, setFixtureState } =
+  const { getFixtureState, requestServerInputs, setFixtureState } =
     await load(YearFixture);
-  setServerInputs.mockClear();
+  requestServerInputs.mockClear();
   await setFixtureState(structuredClone(getFixtureState()!));
-  expect(setServerInputs).not.toHaveBeenCalled();
+  expect(requestServerInputs).not.toHaveBeenCalled();
 });
 
 it('adds inputs again when the fixture state is replaced', async () => {
@@ -149,13 +166,13 @@ it('allows changing inputs when the fixture fails', async () => {
     YearFixture(props);
     throw new Error('failed');
   }
-  const { getFixtureState, setServerInputs, setFixtureState } =
+  const { getFixtureState, requestServerInputs, setFixtureState } =
     await load(FailingFixture);
   expect(screen.getByText('Failed')).toBeInTheDocument();
   expect(getFixtureState()).toMatchObject({ serverInputs: createYear(2026) });
 
   await setFixtureState({ serverInputs: createYear(2024) });
-  expect(setServerInputs).toHaveBeenLastCalledWith(createYear(2024));
+  expect(requestServerInputs).toHaveBeenLastCalledWith(createYear(2024));
   consoleError.mockRestore();
 });
 
@@ -180,24 +197,16 @@ it('renders node fixtures', async () => {
 });
 
 it('does not pass inputs to client fixtures', async () => {
-  const ClientFixture = (props: {}) => Object.keys(props).join() || 'No props';
+  const UseClientFixture = (props: {}) =>
+    Object.keys(props).join() || 'No props';
   const $$typeof = Symbol.for('react.client.reference');
-  await load(Object.assign(ClientFixture, { $$typeof }));
+  await load(Object.assign(UseClientFixture, { $$typeof }));
   expect(screen.getByText('No props')).toBeInTheDocument();
 });
 
 it('does not pass inputs to fixtures rendered on the client', async () => {
   const Fixture = (props: {}) => Object.keys(props).join() || 'No props';
-  render(
-    <FixtureModule
-      fixtureModule={{ default: Fixture }}
-      decoratorModules={[]}
-      fixtureId={fixtureId}
-      renderKey={0}
-      lazy={false}
-      renderMessage={msg => msg}
-    />
-  );
+  render(<ClientFixture fixture={Fixture} />);
   expect(screen.getByText('No props')).toBeInTheDocument();
 });
 
@@ -251,10 +260,10 @@ describe('useServerInputs', () => {
   });
 
   it('changes inputs', async () => {
-    const { setServerInputs } = await load(createFixture({ desc: true }));
+    const { requestServerInputs } = await load(createFixture({ desc: true }));
     fireEvent.click(getButton());
     expect(getButton()).toHaveTextContent('{"year":2026,"desc":true}');
-    expect(setServerInputs).toHaveBeenLastCalledWith({
+    expect(requestServerInputs).toHaveBeenLastCalledWith({
       ...createYear(2026),
       desc: expect.objectContaining({
         currentValue: { type: 'primitive', data: true },

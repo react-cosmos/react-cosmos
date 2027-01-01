@@ -61,7 +61,7 @@ export function useNextNavigation() {
     [router]
   );
 
-  return { renderKey, navigate, setServerInputs: setNextInputs };
+  return { renderKey, navigate, requestServerInputs: setNextInputs };
 }
 
 function trimHtmlExtension(href: string) {
