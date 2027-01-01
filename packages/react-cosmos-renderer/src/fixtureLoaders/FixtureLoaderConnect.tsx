@@ -11,13 +11,13 @@ type Props = {
   // the selected fixture is read from server-side URL params.
   selectedFixtureId: FixtureId | null;
   renderMessage: (msg: string) => ReactNode;
-  renderFixture: (fixtureId: FixtureId) => ReactNode;
+  renderFixtureModule: (fixtureId: FixtureId) => ReactNode;
 };
 export function FixtureLoaderConnect({
   moduleWrappers,
   selectedFixtureId,
   renderMessage,
-  renderFixture,
+  renderFixtureModule,
 }: Props) {
   const fixtures = useMemo(
     () => getFixtureListFromWrappers(moduleWrappers),
@@ -37,7 +37,7 @@ export function FixtureLoaderConnect({
       return renderMessage(`Fixture path not found: ${selectedFixtureId.path}`);
     }
 
-    return renderFixture(selectedFixtureId);
+    return renderFixtureModule(selectedFixtureId);
   }
 
   return <RendererSync fixtures={fixtures}>{renderInner()}</RendererSync>;

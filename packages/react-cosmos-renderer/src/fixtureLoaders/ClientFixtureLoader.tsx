@@ -32,7 +32,7 @@ export function ClientFixtureLoader({
       moduleWrappers={moduleWrappers}
       selectedFixtureId={selectedFixture && selectedFixture.fixtureId}
       renderMessage={renderMessage}
-      renderFixture={fixtureId => {
+      renderFixtureModule={fixtureId => {
         function renderModules(modules: FixtureModules) {
           return (
             <FixtureModule

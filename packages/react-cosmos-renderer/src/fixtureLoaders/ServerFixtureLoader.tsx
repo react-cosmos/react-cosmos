@@ -44,7 +44,7 @@ export function ServerFixtureLoader({
       moduleWrappers={moduleWrappers}
       selectedFixtureId={selectedFixtureId}
       renderMessage={renderMessage}
-      renderFixture={fixtureId => (
+      renderFixtureModule={fixtureId => (
         // The suspense boundary allows the rendererReady response to be sent
         // before loading the fixture modules.
         <Suspense>
