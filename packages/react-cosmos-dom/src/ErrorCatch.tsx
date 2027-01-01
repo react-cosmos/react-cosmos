@@ -19,6 +19,13 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
     error: null,
   };
 
+  // Without this method React skips the error boundary when it fails again while
+  // other updates are pending, and the error replaces the entire page
+  static getDerivedStateFromError(): State {
+    // Replaced with the details before the browser paints
+    return { error: 'Unknown error' };
+  }
+
   componentDidCatch(error: Error, info: { componentStack: string }) {
     this.setState({
       error: `${error.message}\n${info.componentStack}`,
