@@ -24,9 +24,7 @@ export function RendererProvider(props: Props) {
   const { selectedFixtureId, selectFixture: onSelectFixture } = props;
 
   const [renderKey, setRenderKey] = useState(0);
-  const [initialFixtureState, setInitialFixtureState] = useState<FixtureState>(
-    {}
-  );
+  const [initialFixtureState, setInitialState] = useState<FixtureState>({});
   const [lazyItems, setLazyItems] = useState<FixtureList>({});
 
   const selectedFixture = useMemo(
@@ -41,7 +39,7 @@ export function RendererProvider(props: Props) {
 
   const selectFixture = useCallback(
     (fixtureId: FixtureId, fixtureState: FixtureState) => {
-      setInitialFixtureState(fixtureState);
+      setInitialState(fixtureState);
       // Only the same fixture needs a new key. Changing it for another fixture
       // would reset the current one while the other one loads.
       if (areFixtureIdsEqual(fixtureId, selectedFixtureId)) {
