@@ -49,7 +49,7 @@ export function FixtureModule({
 
   const fixture = getFixtureFromExport(fixtureModule.default, fixtureId.name);
 
-  const { options = {} } = fixtureModule;
+  const { options = noOptions } = fixtureModule;
   const serializableOptions = React.useMemo(
     () => pickSerializableValues(options),
     [options]
@@ -78,3 +78,6 @@ export function FixtureModule({
     </FixtureProvider>
   );
 }
+
+// Keeps the same object between renders, which DecoratedFixture depends on
+const noOptions = {};
