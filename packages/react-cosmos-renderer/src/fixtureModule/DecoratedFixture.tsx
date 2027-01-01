@@ -20,7 +20,7 @@ export function DecoratedFixture({
   fixtureOptions,
   fixtureProps,
   userDecoratorModules,
-  globalDecorators = [],
+  globalDecorators = noDecorators,
 }: Props) {
   return useMemo(() => {
     const decorators = [
@@ -42,3 +42,5 @@ export function DecoratedFixture({
     userDecoratorModules,
   ]);
 }
+
+const noDecorators: ReactDecorator[] = [];
