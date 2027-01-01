@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useMemo } from 'react';
 import type { FixtureId, UserModuleWrappers } from 'react-cosmos-core';
 import { DelayRender, getFixtureListFromWrappers } from 'react-cosmos-core';
 import { RendererSync } from './RendererSync.js';
@@ -9,8 +10,8 @@ type Props = {
   // RendererContext enables using this component on the server, in which case
   // the selected fixture is read from server-side URL params.
   selectedFixtureId: FixtureId | null;
-  renderMessage: (msg: string) => React.ReactNode;
-  renderFixture: (fixtureId: FixtureId) => React.ReactNode;
+  renderMessage: (msg: string) => ReactNode;
+  renderFixture: (fixtureId: FixtureId) => ReactNode;
 };
 export function FixtureLoaderConnect({
   moduleWrappers,
@@ -18,7 +19,7 @@ export function FixtureLoaderConnect({
   renderMessage,
   renderFixture,
 }: Props) {
-  const fixtures = React.useMemo(
+  const fixtures = useMemo(
     () => getFixtureListFromWrappers(moduleWrappers),
     [moduleWrappers]
   );

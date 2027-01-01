@@ -1,5 +1,6 @@
 'use client';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useContext } from 'react';
 import type {
   FixtureModules,
   ReactDecorator,
@@ -15,14 +16,14 @@ import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
 type Props = {
   moduleWrappers: UserModuleWrappers;
   globalDecorators?: ReactDecorator[];
-  renderMessage?: (msg: string) => React.ReactNode;
+  renderMessage?: (msg: string) => ReactNode;
 };
 export function ClientFixtureLoader({
   moduleWrappers,
   globalDecorators,
   renderMessage = defaultRenderMessage,
 }: Props) {
-  const { selectedFixture } = React.useContext(RendererContext);
+  const { selectedFixture } = useContext(RendererContext);
   return (
     <FixtureLoaderConnect
       moduleWrappers={moduleWrappers}

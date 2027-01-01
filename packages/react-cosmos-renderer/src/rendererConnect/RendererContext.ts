@@ -1,4 +1,4 @@
-import React from 'react';
+import { createContext } from 'react';
 import type {
   FixtureId,
   FixtureList,
@@ -24,7 +24,7 @@ export type RendererContextValue = {
   setLazyItems(nextItems: FixtureList): void;
 };
 
-export const RendererContext = React.createContext<RendererContextValue>({
+export const RendererContext = createContext<RendererContextValue>({
   rendererId: 'default-renderer-id',
   rendererConnect: {
     postMessage: () => {},

@@ -1,4 +1,5 @@
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useMemo } from 'react';
 import type {
   FixtureId,
   ReactDecorator,
@@ -20,7 +21,7 @@ type Props = {
   fixtureId: FixtureId;
   fixtureProps?: Record<string, unknown>;
   lazy: boolean;
-  renderMessage: (msg: string) => React.ReactNode;
+  renderMessage: (msg: string) => ReactNode;
 };
 export function FixtureModule({
   fixtureModule,
@@ -31,7 +32,7 @@ export function FixtureModule({
   lazy,
   renderMessage,
 }: Props) {
-  const fixtureItem = React.useMemo(
+  const fixtureItem = useMemo(
     () => getFixtureItemFromExport(fixtureModule.default),
     [fixtureModule.default]
   );
@@ -39,7 +40,7 @@ export function FixtureModule({
   const fixture = getFixtureFromExport(fixtureModule.default, fixtureId.name);
 
   const { options = noOptions } = fixtureModule;
-  const serializableOptions = React.useMemo(
+  const serializableOptions = useMemo(
     () => pickSerializableValues(options),
     [options]
   );

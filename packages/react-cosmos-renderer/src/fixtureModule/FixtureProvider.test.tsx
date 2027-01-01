@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
+import type { ContextType } from 'react';
+import React, { useContext, useState } from 'react';
 import { useFixtureState } from '../fixture/useFixtureState.js';
 import { createNoopRendererConnect } from '../rendererConnect/createNoopRendererConnect.js';
 import { RendererContext } from '../rendererConnect/RendererContext.js';
@@ -9,11 +10,11 @@ import { FixtureProvider } from './FixtureProvider.js';
 const fixtureId = { path: 'one.js' };
 const rendererConnect = createNoopRendererConnect();
 
-let selectFixture: React.ContextType<typeof RendererContext>['selectFixture'];
+let selectFixture: ContextType<typeof RendererContext>['selectFixture'];
 
 function Counter() {
-  ({ selectFixture } = React.useContext(RendererContext));
-  const [count, setCount] = React.useState(0);
+  ({ selectFixture } = useContext(RendererContext));
+  const [count, setCount] = useState(0);
   const [theme = 'light'] = useFixtureState<string>('theme');
   return (
     <button onClick={() => setCount(count + 1)}>{`${theme} ${count}`}</button>

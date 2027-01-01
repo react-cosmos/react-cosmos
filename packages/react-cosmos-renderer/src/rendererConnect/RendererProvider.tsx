@@ -1,5 +1,6 @@
 'use client';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import type {
   FixtureId,
   FixtureList,
@@ -10,7 +11,7 @@ import { areFixtureIdsEqual } from 'react-cosmos-core';
 import { RendererContext } from './RendererContext.js';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   rendererId: string;
   rendererConnect: RendererConnect;
   locked: boolean;
@@ -22,12 +23,13 @@ type Props = {
 export function RendererProvider(props: Props) {
   const { selectedFixtureId, selectFixture: onSelectFixture } = props;
 
-  const [renderKey, setRenderKey] = React.useState(0);
-  const [initialFixtureState, setInitialFixtureState] =
-    React.useState<FixtureState>({});
-  const [lazyItems, setLazyItems] = React.useState<FixtureList>({});
+  const [renderKey, setRenderKey] = useState(0);
+  const [initialFixtureState, setInitialFixtureState] = useState<FixtureState>(
+    {}
+  );
+  const [lazyItems, setLazyItems] = useState<FixtureList>({});
 
-  const selectedFixture = React.useMemo(
+  const selectedFixture = useMemo(
     () =>
       selectedFixtureId && {
         fixtureId: selectedFixtureId,
@@ -37,7 +39,7 @@ export function RendererProvider(props: Props) {
     [initialFixtureState, renderKey, selectedFixtureId]
   );
 
-  const selectFixture = React.useCallback(
+  const selectFixture = useCallback(
     (fixtureId: FixtureId, fixtureState: FixtureState) => {
       setInitialFixtureState(fixtureState);
       // Only the same fixture needs a new key. Changing it for another fixture
@@ -50,7 +52,7 @@ export function RendererProvider(props: Props) {
     [onSelectFixture, selectedFixtureId]
   );
 
-  const value = React.useMemo(() => {
+  const value = useMemo(() => {
     return {
       rendererId: props.rendererId,
       rendererConnect: props.rendererConnect,

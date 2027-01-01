@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import React, { Suspense, useMemo } from 'react';
 import type {
   DecoratorProps,
@@ -59,7 +60,7 @@ function getFixtureIdFromPageParams(
     : null;
 }
 
-const containerStyle: React.CSSProperties = {
+const containerStyle: CSSProperties = {
   position: 'absolute',
   top: 0,
   bottom: 0,

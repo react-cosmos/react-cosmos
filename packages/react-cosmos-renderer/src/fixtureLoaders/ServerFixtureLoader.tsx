@@ -1,6 +1,7 @@
 // https://github.com/DefinitelyTyped/DefinitelyTyped/pull/65220
 /// <reference types="react/experimental" />
 
+import type { ReactNode } from 'react';
 import React, { Suspense } from 'react';
 import type {
   FixtureId,
@@ -25,7 +26,7 @@ import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
 type Props = {
   moduleWrappers: UserModuleWrappers;
   globalDecorators?: ReactDecorator[];
-  renderMessage?: (msg: string) => React.ReactNode;
+  renderMessage?: (msg: string) => ReactNode;
   selectedFixtureId: FixtureId | null;
   fixtureProps?: Record<string, unknown>;
 };

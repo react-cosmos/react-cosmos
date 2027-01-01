@@ -153,10 +153,10 @@ sequenceDiagram
 
 | Cause                                                                                                           | Code                                                                              | Scenarios          |
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
-| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:98`                                                          | S2, S3             |
+| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:105`                                                         | S2, S3             |
 | The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:53`                                             | S1, S5             |
-| In Next.js a selection opens another page, and the state sent with it is lost                                   | `NextRendererProvider.tsx:32`                                                     | S1, S3             |
-| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:53`, `FixtureProvider.tsx:106`                  | S4                 |
+| In Next.js a selection opens another page, and the state sent with it is lost                                   | `NextRendererProvider.tsx:33`                                                     | S1, S3             |
+| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:53`, `FixtureProvider.tsx:113`                  | S4                 |
 | Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S5                 |
 | After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S6                 |
 | The UI resets its copy to global state whenever the primary renderer announces itself, even if it didn't reload | `receiveResponse/rendererReady.ts:31`                                             | S6 (second UI tab) |

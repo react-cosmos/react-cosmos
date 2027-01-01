@@ -1,6 +1,7 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useCallback } from 'react';
 import type { FixtureId, RendererConfig } from 'react-cosmos-core';
 import { createWebRendererUrl } from 'react-cosmos-core';
 import {
@@ -11,7 +12,7 @@ import {
 import { RendererProvider } from 'react-cosmos-renderer/client';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   rendererConfig: RendererConfig;
   selectedFixtureId: FixtureId | null;
 };
@@ -28,7 +29,7 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  const selectFixture = React.useCallback(
+  const selectFixture = useCallback(
     (fixtureId: FixtureId) => {
       if (rendererUrl) {
         router.replace(
@@ -41,7 +42,7 @@ export function NextRendererProvider({
     [detached, rendererUrl, router]
   );
 
-  const unselectFixture = React.useCallback(() => {
+  const unselectFixture = useCallback(() => {
     if (rendererUrl) {
       router.replace(
         trimHtmlExtension(createWebRendererUrl(rendererUrl, { detached }))
@@ -49,7 +50,7 @@ export function NextRendererProvider({
     }
   }, [detached, rendererUrl, router]);
 
-  const reloadRenderer = React.useCallback(() => {
+  const reloadRenderer = useCallback(() => {
     if (rendererUrl) {
       window.location.href = createWebRendererUrl(rendererUrl, { detached });
     }

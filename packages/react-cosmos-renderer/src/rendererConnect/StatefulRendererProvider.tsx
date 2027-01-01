@@ -1,10 +1,11 @@
 'use client';
-import React from 'react';
+import type { ReactNode } from 'react';
+import React, { useCallback, useState } from 'react';
 import type { FixtureId, RendererConnect } from 'react-cosmos-core';
 import { RendererProvider } from './RendererProvider.js';
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   rendererId: string;
   rendererConnect: RendererConnect;
   locked: boolean;
@@ -16,9 +17,9 @@ export function StatefulRendererProvider({
   selectedFixtureId: initialFixtureId,
   ...otherProps
 }: Props) {
-  const [fixtureId, setFixtureId] = React.useState(initialFixtureId);
+  const [fixtureId, setFixtureId] = useState(initialFixtureId);
 
-  const unselectFixture = React.useCallback(() => {
+  const unselectFixture = useCallback(() => {
     setFixtureId(null);
   }, []);
 
