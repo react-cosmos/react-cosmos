@@ -1,21 +1,14 @@
 'use client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React from 'react';
-import type {
-  FixtureId,
-  FixtureState,
-  RendererConfig,
-} from 'react-cosmos-core';
-import { areFixtureIdsEqual, createWebRendererUrl } from 'react-cosmos-core';
+import type { FixtureId, RendererConfig } from 'react-cosmos-core';
+import { createWebRendererUrl } from 'react-cosmos-core';
 import {
   GlobalErrorHandler,
   useDomRendererConnect,
   useDomRendererId,
 } from 'react-cosmos-dom';
-import {
-  RendererProvider,
-  useSelectedFixture,
-} from 'react-cosmos-renderer/client';
+import { RendererProvider } from 'react-cosmos-renderer/client';
 
 type Props = {
   children: React.ReactNode;
@@ -35,15 +28,8 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  const { selectedFixture, selectFixture: resetFixture } =
-    useSelectedFixture(selectedFixtureId);
-
   const selectFixture = React.useCallback(
-    (fixtureId: FixtureId, initialFixtureState: FixtureState) => {
-      // Another fixture is another page, which selects it when it opens
-      if (areFixtureIdsEqual(fixtureId, selectedFixtureId)) {
-        resetFixture(fixtureId, initialFixtureState);
-      }
+    (fixtureId: FixtureId) => {
       if (rendererUrl) {
         router.replace(
           trimHtmlExtension(
@@ -52,7 +38,7 @@ export function NextRendererProvider({
         );
       }
     },
-    [detached, rendererUrl, resetFixture, router, selectedFixtureId]
+    [detached, rendererUrl, router]
   );
 
   const unselectFixture = React.useCallback(() => {
@@ -74,7 +60,7 @@ export function NextRendererProvider({
       rendererId={rendererId}
       rendererConnect={rendererConnect}
       locked={locked}
-      selectedFixture={selectedFixture}
+      selectedFixtureId={selectedFixtureId}
       selectFixture={selectFixture}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}

@@ -32,26 +32,23 @@ type State = {
 // doesn't know when the same fixture is selected again.
 export function FixtureProvider(props: Props) {
   const { selectedFixture } = React.useContext(RendererContext);
-  const { renderKey = 0, initialFixtureState = {} } = selectedFixture ?? {};
+  const { renderKey = 0 } = selectedFixture ?? {};
   return (
     <FixtureStateProvider
       key={`${stringifyFixtureId(props.fixtureId)}-${renderKey}`}
       {...props}
-      initialFixtureState={initialFixtureState}
     />
   );
 }
 
-function FixtureStateProvider(
-  props: Props & { initialFixtureState: FixtureState }
-) {
+function FixtureStateProvider(props: Props) {
+  const { rendererId, rendererConnect, selectedFixture, setLazyItems } =
+    React.useContext(RendererContext);
+
   const [state, setState] = React.useState<State>({
-    fixtureState: props.initialFixtureState,
+    fixtureState: selectedFixture?.initialFixtureState ?? {},
     syncedFixtureState: {},
   });
-
-  const { rendererId, rendererConnect, setLazyItems } =
-    React.useContext(RendererContext);
 
   React.useEffect(() => {
     // Only multi fixtures have extra info that isn't already available in the

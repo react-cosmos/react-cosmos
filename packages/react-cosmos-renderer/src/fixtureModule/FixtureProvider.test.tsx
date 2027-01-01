@@ -1,15 +1,18 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
-import type { FixtureState } from 'react-cosmos-core';
 import { useFixtureState } from '../fixture/useFixtureState.js';
 import { createNoopRendererConnect } from '../rendererConnect/createNoopRendererConnect.js';
+import { RendererContext } from '../rendererConnect/RendererContext.js';
 import { RendererProvider } from '../rendererConnect/RendererProvider.js';
 import { FixtureProvider } from './FixtureProvider.js';
 
 const fixtureId = { path: 'one.js' };
 const rendererConnect = createNoopRendererConnect();
 
+let selectFixture: React.ContextType<typeof RendererContext>['selectFixture'];
+
 function Counter() {
+  ({ selectFixture } = React.useContext(RendererContext));
   const [count, setCount] = React.useState(0);
   const [theme = 'light'] = useFixtureState<string>('theme');
   return (
@@ -17,41 +20,39 @@ function Counter() {
   );
 }
 
-// The elements stay the same when the fixture is selected again, like when they
-// come from a server component
-const children = (
-  <FixtureProvider
-    fixtureId={fixtureId}
-    fixtureItem={{ type: 'single' }}
-    fixtureOptions={{}}
-    lazy={false}
-  >
-    <Counter />
-  </FixtureProvider>
-);
-
-function getElement(renderKey: number, initialFixtureState: FixtureState) {
-  return (
+// The selected fixture stays the same here, like when it comes from the URL and
+// another page has to load first
+beforeEach(() => {
+  render(
     <RendererProvider
       rendererId="renderer"
       rendererConnect={rendererConnect}
       locked={false}
-      selectedFixture={{ fixtureId, initialFixtureState, renderKey }}
+      selectedFixtureId={fixtureId}
       selectFixture={() => {}}
       unselectFixture={() => {}}
       reloadRenderer={() => {}}
     >
-      {children}
+      <FixtureProvider
+        fixtureId={fixtureId}
+        fixtureItem={{ type: 'single' }}
+        fixtureOptions={{}}
+        lazy={false}
+      >
+        <Counter />
+      </FixtureProvider>
     </RendererProvider>
   );
-}
+  fireEvent.click(screen.getByRole('button'));
+  expect(screen.getByRole('button')).toHaveTextContent('light 1');
+});
 
-it('resets the fixture when the render key changes', () => {
-  const { rerender } = render(getElement(0, {}));
-  const getButton = () => screen.getByRole('button');
-  fireEvent.click(getButton());
-  expect(getButton()).toHaveTextContent('light 1');
+it('resets the fixture when selecting it again', () => {
+  act(() => selectFixture({ ...fixtureId }, { theme: 'dark' }));
+  expect(screen.getByRole('button')).toHaveTextContent('dark 0');
+});
 
-  rerender(getElement(1, { theme: 'dark' }));
-  expect(getButton()).toHaveTextContent('dark 0');
+it('keeps the fixture as it is when selecting another one', () => {
+  act(() => selectFixture({ path: 'two.js' }, { theme: 'dark' }));
+  expect(screen.getByRole('button')).toHaveTextContent('light 1');
 });

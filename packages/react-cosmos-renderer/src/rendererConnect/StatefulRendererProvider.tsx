@@ -2,7 +2,6 @@
 import React from 'react';
 import type { FixtureId, RendererConnect } from 'react-cosmos-core';
 import { RendererProvider } from './RendererProvider.js';
-import { useSelectedFixture } from './useSelectedFixture.js';
 
 type Props = {
   children: React.ReactNode;
@@ -14,13 +13,21 @@ type Props = {
 };
 export function StatefulRendererProvider({
   children,
-  selectedFixtureId,
+  selectedFixtureId: initialFixtureId,
   ...otherProps
 }: Props) {
+  const [fixtureId, setFixtureId] = React.useState(initialFixtureId);
+
+  const unselectFixture = React.useCallback(() => {
+    setFixtureId(null);
+  }, []);
+
   return (
     <RendererProvider
       {...otherProps}
-      {...useSelectedFixture(selectedFixtureId)}
+      selectedFixtureId={fixtureId}
+      selectFixture={setFixtureId}
+      unselectFixture={unselectFixture}
     >
       {children}
     </RendererProvider>

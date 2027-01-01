@@ -105,15 +105,15 @@ flowchart TB
   provider --> sync --> loader --> fixture --> decorators --> capture --> user
 ```
 
-| Layer              | Responsible for                                                                            | Owns                                   |
-| ------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------- |
-| Renderer connect   | Moving messages: `postMessage`, WebSocket or functions on `window`                         | The connection                         |
-| `RendererProvider` | Making the selection and connection available                                              | Names found in lazy fixtures           |
-| `RendererSync`     | Connecting, the fixture list, receiving a selection (ignored in full screen windows)       | Nothing, but passes selections up      |
-| Module loader      | Turning a fixture path into modules: static, lazy or on the server                         | Imported modules                       |
-| `FixtureModule`    | Picking the export                                                                         | Nothing                                |
-| `FixtureProvider`  | Fixture state: holding, receiving, reporting it, and the React `key` that resets a fixture | **Fixture state**                      |
-| `FixtureCapture`   | Copying props and class state to fixture state and back                                    | Previous elements, initial class state |
+| Layer              | Responsible for                                                                             | Owns                                         |
+| ------------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Renderer connect   | Moving messages: `postMessage`, WebSocket or functions on `window`                          | The connection                               |
+| `RendererProvider` | Making the selection and connection available, resetting a fixture when it's selected again | Names found in lazy fixtures, the render key |
+| `RendererSync`     | Connecting, the fixture list, receiving a selection (ignored in full screen windows)        | Nothing, but passes selections up            |
+| Module loader      | Turning a fixture path into modules: static, lazy or on the server                          | Imported modules                             |
+| `FixtureModule`    | Picking the export                                                                          | Nothing                                      |
+| `FixtureProvider`  | Fixture state: holding, receiving, reporting it, and the React `key` that resets a fixture  | **Fixture state**                            |
+| `FixtureCapture`   | Copying props and class state to fixture state and back                                     | Previous elements, initial class state       |
 
 The selected fixture is React state in `StatefulRendererProvider`. In Next.js it comes from the page URL instead, so selecting a fixture navigates to another page and the whole renderer mounts again. Selecting the open fixture again only resets the fixture.
 
@@ -153,10 +153,10 @@ sequenceDiagram
 
 | Cause                                                                                                           | Code                                                                              | Scenarios          |
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
-| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:103`                                                         | S2, S3             |
+| Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:100`                                                         | S2, S3             |
 | The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:53`                                             | S1, S6             |
-| Next.js drops the state sent with a selection                                                                   | `NextRendererProvider.tsx:42`                                                     | S1, S3             |
-| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:53`, `FixtureProvider.tsx:111`                  | S4                 |
+| Next.js drops the state sent with a selection                                                                   | `NextRendererProvider.tsx:32`                                                     | S1, S3             |
+| The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:53`, `FixtureProvider.tsx:108`                  | S4                 |
 | Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S6                 |
 | After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S7                 |
 | The UI resets its copy to global state whenever the primary renderer announces itself, even if it didn't reload | `receiveResponse/rendererReady.ts:31`                                             | S7 (second UI tab) |

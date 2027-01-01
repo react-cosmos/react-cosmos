@@ -29,8 +29,6 @@ export function NextFixtureLoader({
   return (
     <Suspense>
       <NextRendererProvider
-        // Each fixture has its own page, so it also gets its own renderer
-        key={params.fixture}
         rendererConfig={rendererConfig}
         selectedFixtureId={fixtureId}
       >
