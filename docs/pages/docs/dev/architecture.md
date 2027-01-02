@@ -50,6 +50,25 @@ The Cosmos Renderer is a versatile React wrapper that can run in the browser (if
 - Synchronizing fixture state with the Cosmos UI (a two-way data flow).
 - Providing the React Context needed for [Fixture Plugins](/docs/plugins/fixture-plugins.md).
 
+### Primary Renderer
+
+Several renderers can connect to the Cosmos UI, but only one of them is the primary renderer. This is the one inside the Cosmos UI or, when there is none, the first [Remote Renderer](/docs/user-interface.md#remote-renderer) that connects.
+
+The Cosmos UI gets the fixture list and the fixture state from the primary renderer. It sends the fixture state to the other renderers, which mirror it if they have the same fixture open. Changes to fixture state that start in another renderer are ignored by the Cosmos UI.
+
+### Independence From the Cosmos UI
+
+A renderer never waits for the Cosmos UI. Any renderer URL can be opened on its own, for example to take [visual snapshots](/docs/node-api.md#fixtures).
+
+In the browser, fixtures and their decorators are rendered inside an error boundary, below the components that talk to the Cosmos UI. This way the renderer stays connected when a fixture throws an error while rendering, and users can select another one.
+
+### Fixture State
+
+[Fixture state](/docs/plugins/fixture-plugins.md) is what the renderer and the Cosmos UI know about the open fixture, like the values of its inputs and props.
+
+- **It's always sent as a whole.** Every message replaces the entire fixture state on the other side, so the sender has to know all of it.
+- **It's temporary.** Selecting a fixture resets it, even if it's already open. Only state that a UI plugin sets for all fixtures is kept, like a dark mode setting. Reloading the Cosmos UI also resets the fixture, because it reloads the renderer inside it.
+
 ### Renderer Messages
 
 Messages to and from the Renderer are split into Requests and Responses. The complete list of supported messages can be found [here](https://github.com/react-cosmos/react-cosmos/blob/main/packages/react-cosmos-core/src/renderer/rendererConnect.ts).

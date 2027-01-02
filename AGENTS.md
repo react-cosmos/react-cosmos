@@ -12,7 +12,7 @@ See [docs/pages/docs/dev/architecture.md](docs/pages/docs/dev/architecture.md) f
 
 ## Playbook
 
-[PLAYBOOK.md](PLAYBOOK.md) describes how the maintainer judges designs and changes. Read it before you design a feature, split it into PRs, review a change or orchestrate other agents. Skip it if you have a narrow task, like building one slice.
+[PLAYBOOK.md](PLAYBOOK.md) describes how the maintainer judges designs and changes. Read it before you design a feature, split it into PRs, review a change or orchestrate other agents. Skip it if you only build one slice of a design that's already settled.
 
 ## Plans
 
