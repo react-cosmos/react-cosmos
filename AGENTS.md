@@ -2,13 +2,17 @@
 
 Guidance for agents when working in this monorepo.
 
-Never commit without an explicit prompt — the user reviews changes before they land.
+Never commit without an explicit prompt — the user reviews changes before they land. The exception is when the user hands over a whole initiative to an orchestrator. It and the agents it starts can then commit and push to branches they created, and open draft PRs. Merging, marking a PR as ready, and pushing to any other branch still need an explicit prompt.
 
 Never add a `Co-Authored-By` line or any other tool attribution to commit messages.
 
 ## Architecture
 
 See [docs/pages/docs/dev/architecture.md](docs/pages/docs/dev/architecture.md) for the three-part breakdown of React Cosmos (Server, UI, Renderer) and how they communicate. Keep it in mind when making changes — the boundaries between these parts are load-bearing.
+
+## Playbook
+
+[PLAYBOOK.md](PLAYBOOK.md) describes how the maintainer judges designs and changes. Read it before you design a feature, split it into PRs, review a change or orchestrate other agents. Skip it if you only build one slice of a design that's already settled.
 
 ## Plans
 
