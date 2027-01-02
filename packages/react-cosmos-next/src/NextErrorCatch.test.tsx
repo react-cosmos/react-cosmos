@@ -8,6 +8,20 @@ function Throw({ error }: { error: Error }): React.ReactNode {
   throw error;
 }
 
+function withState(children: React.ReactNode, fixtureState: FixtureState) {
+  return (
+    <FixtureContext.Provider
+      value={{
+        fixtureState,
+        setFixtureState: () => {},
+        changeFixture: () => {},
+      }}
+    >
+      <NextErrorCatch options={{}}>{children}</NextErrorCatch>
+    </FixtureContext.Provider>
+  );
+}
+
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -50,22 +64,26 @@ it('recovers when the fixture state changes', () => {
   // Changes in fixture state don't create new children
   const children = <Fixture />;
 
-  const withState = (fixtureState: FixtureState) => (
-    <FixtureContext.Provider
-      value={{
-        fixtureState,
-        setFixtureState: () => {},
-        changeFixture: () => {},
-      }}
-    >
-      <NextErrorCatch options={{}}>{children}</NextErrorCatch>
-    </FixtureContext.Provider>
-  );
-
-  const { rerender } = render(withState({ broken: true }));
+  const { rerender } = render(withState(children, { broken: true }));
   expect(screen.getByText(/^broken/)).toBeInTheDocument();
 
-  rerender(withState({}));
+  rerender(withState(children, {}));
+  expect(screen.getByText('works')).toBeInTheDocument();
+});
+
+it('waits for the server when server inputs change', () => {
+  const Fixture = vi.fn(() => {
+    throw new Error('broken');
+  });
+  const children = <Fixture />;
+
+  const { rerender } = render(withState(children, {}));
+  Fixture.mockClear();
+
+  rerender(withState(children, { serverInputs: {} }));
+  expect(Fixture).not.toHaveBeenCalled();
+
+  rerender(withState(<p>works</p>, { serverInputs: {} }));
   expect(screen.getByText('works')).toBeInTheDocument();
 });
 

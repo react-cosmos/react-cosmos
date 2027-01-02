@@ -61,8 +61,8 @@ This is your Cosmos Renderer.
 
 <Callout type="info">
   By default, `nextCosmosPage` does not access `searchParams` to keep routes
-  eligible for static rendering. If your fixtures need search params or [server
-  inputs](#server-inputs), opt in with `readSearchParams`:
+  eligible for static rendering. To use [server inputs](#server-inputs), opt in
+  with `readSearchParams`:
 
 ```jsx
 export default nextCosmosPage({ ...cosmosImports, readSearchParams: true });

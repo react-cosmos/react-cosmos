@@ -1,3 +1,4 @@
+import { isEqual } from '../utils/isEqual.js';
 import type { InputFixtureState, InputsFixtureState } from './inputsTypes.js';
 import type { FixtureStatePrimitiveValue } from './types.js';
 
@@ -12,7 +13,8 @@ export function getServerInputValues(
   const values: ServerInputValues = {};
   for (const [name, input] of Object.entries(inputs)) {
     const value = getServerInputValue(input);
-    if (value !== getServerInputValue(resetInput(input))) values[name] = value;
+    if (!isEqual(value, getServerInputValue(resetInput(input))))
+      values[name] = value;
   }
   return values;
 }
