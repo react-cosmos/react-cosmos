@@ -4,6 +4,8 @@ How to design, split and review changes in React Cosmos the way its maintainer w
 
 It was distilled from building [server inputs](https://github.com/react-cosmos/react-cosmos/pull/1814), where the maintainer had to step in often. It's a best effort, based on one feature. Use it next to a normal review, which is better at finding bugs, and trust the code over this file when they disagree.
 
+**It's for deciding and judging, not for building.** Use it to question a design before work starts, and to review the result as often as it takes. An agent with a narrow task, like building a slice, doesn't need it. Give that agent the goal, the facts and the limits, and leave room for ideas that nobody thought of. Then hold the result against this file.
+
 ## Three ideas behind everything else
 
 1. **Settle first what could make the rest pointless.** Is it the right thing? Then who owns what, how to slice it, the code, and last the names and rare cases. The biggest waste is perfecting something that gets replaced.
@@ -60,7 +62,9 @@ For example, fixtures in Next.js used to receive the raw `searchParams`. Server 
 
 ## Slicing into PRs
 
-Treat a big working branch as a reference that doesn't get merged. Build each slice from `main`, and ask again what can be simpler.
+A big working branch is for learning, and doesn't get merged. Put what it taught you in a plan, and merge that plan as the first PR, so that it isn't stuck on a branch that goes stale. Then build each slice from `main`, or on top of the PR it needs, and ask again what can be simpler.
+
+**Every slice also updates the plan.** Finished slices are settled, and only a big discovery should reopen them. The slices ahead stay open, because each one finds something out. After each slice, check if the rest still makes sense.
 
 | What you found                                                        | What to do                                                      |
 | --------------------------------------------------------------------- | --------------------------------------------------------------- |
