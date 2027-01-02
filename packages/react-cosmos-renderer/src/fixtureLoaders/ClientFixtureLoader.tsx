@@ -7,7 +7,8 @@ import type {
   ReactFixture,
   UserModuleWrappers,
 } from 'react-cosmos-core';
-import { ClientFixture } from '../fixtureModule/ClientFixture.js';
+import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
+import { createFixtureNode } from '../fixtureModule/createFixtureNode.js';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { LazyModuleLoader } from '../moduleLoaders/LazyModuleLoader.js';
 import { StaticModuleLoader } from '../moduleLoaders/StaticModuleLoader.js';
@@ -31,7 +32,7 @@ export function ClientFixtureLoader({
       moduleWrappers={moduleWrappers}
       selectedFixtureId={selectedFixture && selectedFixture.fixtureId}
       renderMessage={renderMessage}
-      renderFixture={fixtureId => {
+      renderFixtureModule={fixtureId => {
         function renderModules(modules: FixtureModules) {
           return (
             <FixtureModule
@@ -39,7 +40,7 @@ export function ClientFixtureLoader({
               fixtureId={fixtureId}
               globalDecorators={globalDecorators}
               lazy={moduleWrappers.lazy}
-              renderFixture={renderFixture}
+              renderFixtureNode={renderFixtureNode}
               renderMessage={renderMessage}
             />
           );
@@ -65,8 +66,12 @@ export function ClientFixtureLoader({
   );
 }
 
-// Defined once, because a new function would render the fixture again every time
-// the loader renders
-function renderFixture(fixture: ReactFixture) {
-  return <ClientFixture fixture={fixture} />;
+// Defined once, because a new function would render the fixture again every
+// time the loader renders
+function renderFixtureNode(fixture: ReactFixture) {
+  return (
+    <FixtureCapture decoratorId="root">
+      {createFixtureNode(fixture)}
+    </FixtureCapture>
+  );
 }

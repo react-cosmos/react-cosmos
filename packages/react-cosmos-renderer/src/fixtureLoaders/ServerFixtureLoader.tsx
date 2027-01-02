@@ -32,7 +32,7 @@ type Props = {
   renderMessage?: (msg: string) => ReactNode;
   selectedFixtureId: FixtureId | null;
   fixtureProps?: Record<string, unknown>;
-  inputValues: ServerInputValues;
+  inputValues?: ServerInputValues;
 };
 export function ServerFixtureLoader({
   moduleWrappers,
@@ -40,14 +40,14 @@ export function ServerFixtureLoader({
   renderMessage = defaultRenderMessage,
   selectedFixtureId,
   fixtureProps,
-  inputValues,
+  inputValues = {},
 }: Props) {
   return (
     <FixtureLoaderConnect
       moduleWrappers={moduleWrappers}
       selectedFixtureId={selectedFixtureId}
       renderMessage={renderMessage}
-      renderFixture={fixtureId => (
+      renderFixtureModule={fixtureId => (
         // The suspense boundary allows the rendererReady response to be sent
         // before loading the fixture modules.
         <Suspense>
@@ -59,14 +59,14 @@ export function ServerFixtureLoader({
                 {...modules}
                 fixtureId={fixtureId}
                 globalDecorators={[ServerInputsDecorator, ...globalDecorators]}
-                renderFixture={fixture => (
+                lazy={moduleWrappers.lazy}
+                renderFixtureNode={fixture => (
                   <ServerFixture
                     fixture={fixture}
                     fixtureProps={fixtureProps}
                     inputValues={inputValues}
                   />
                 )}
-                lazy={moduleWrappers.lazy}
                 renderMessage={renderMessage}
               />
             )}

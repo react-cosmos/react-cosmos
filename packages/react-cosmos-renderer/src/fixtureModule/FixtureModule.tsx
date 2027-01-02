@@ -21,7 +21,7 @@ type Props = {
   globalDecorators?: ReactDecorator[];
   fixtureId: FixtureId;
   lazy: boolean;
-  renderFixture: (fixture: ReactFixture) => ReactNode;
+  renderFixtureNode: (fixture: ReactFixture) => ReactNode;
   renderMessage: (msg: string) => ReactNode;
 };
 export function FixtureModule({
@@ -30,7 +30,7 @@ export function FixtureModule({
   globalDecorators,
   fixtureId,
   lazy,
-  renderFixture,
+  renderFixtureNode,
   renderMessage,
 }: Props) {
   const fixtureItem = useMemo(
@@ -60,7 +60,7 @@ export function FixtureModule({
       <DecoratedFixture
         fixture={fixture}
         fixtureOptions={options}
-        renderFixture={renderFixture}
+        renderFixtureNode={renderFixtureNode}
         userDecoratorModules={decoratorModules}
         globalDecorators={globalDecorators}
       />

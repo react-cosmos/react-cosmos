@@ -14,7 +14,6 @@ import { RendererProvider } from '../rendererConnect/RendererProvider.js';
 import type { FixtureInputs } from '../serverInputs/createFixtureInputs.js';
 import { useServerInputs } from '../serverInputs/useServerInputs.js';
 import { createTestRendererConnect } from '../testHelpers/createTestRendererConnect.js';
-import { ClientFixture } from './ClientFixture.js';
 
 // Async components only work on the server
 vi.mock('../moduleLoaders/AsyncModuleLoader.js', async () => {
@@ -210,12 +209,6 @@ it('does not pass inputs to client fixtures', async () => {
     Object.keys(props).join() || 'No props';
   const $$typeof = Symbol.for('react.client.reference');
   await load(Object.assign(UseClientFixture, { $$typeof }));
-  expect(screen.getByText('No props')).toBeInTheDocument();
-});
-
-it('does not pass inputs to fixtures rendered on the client', async () => {
-  const Fixture = (props: {}) => Object.keys(props).join() || 'No props';
-  render(<ClientFixture fixture={Fixture} />);
   expect(screen.getByText('No props')).toBeInTheDocument();
 });
 

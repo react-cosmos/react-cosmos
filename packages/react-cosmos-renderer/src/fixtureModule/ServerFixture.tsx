@@ -15,7 +15,7 @@ type Props = {
   inputValues: ServerInputValues;
 };
 // Renders fixtures loaded on the server, including those with the 'use client'
-// directive. The counterpart of ClientFixture.
+// directive
 export function ServerFixture({ fixture, fixtureProps, inputValues }: Props) {
   // Inputs are only known after the fixture runs, so the client receives them as
   // a promise. It's created inside the decorators because a decorator can hide

@@ -19,7 +19,7 @@ Fixture inputs (`useFixtureInput`, `useFixtureSelect`) are client state. A serve
 | Client | `useServerInputs()` | Read the latest values and request new ones |
 
 ```tsx
-export default async ({ inputs }: { inputs: FixtureInputs }) => {
+export default async ({ inputs }: ServerFixtureProps) => {
   const year = inputs.number('year', { defaultValue: 2026 });
   const desc = inputs.boolean('desc', { defaultValue: false });
   return <Table rows={await query(year, desc)} />;
@@ -54,7 +54,6 @@ Only values that differ from their default are kept in the URL. An input that's 
 ## Limits
 
 - Inputs have to be declared by the fixture function. Declaring them in a nested component of an async fixture throws an error that explains what to do.
-- Inputs declared after `React.use` get their value, but don't show up in the panel. React has no official way to tell a suspended fixture from a failed one.
 - `'use client'` fixtures don't receive `inputs`, because functions can't be passed to the client. They can use client inputs. `useServerInputs` returns no inputs in them, or in decorators.
 - Without `readSearchParams`, which includes static exports, inputs always have their default value and aren't in the panel. A warning explains this in development.
 - Changes made in a full screen window don't reach the Cosmos UI, and full screen links don't include client inputs. See [Fixture state sync](0004-fixture-state-sync.md).
@@ -72,13 +71,14 @@ Only values that differ from their default are kept in the URL. An input that's 
 
 #1814 has everything and stays open as the reference. Each slice is a separate PR that is good to merge on its own.
 
-| #   | Slice                      | What it does                                                                                                                                                                           | Status                                                                                                                                                                    |
-| --- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Quick fixes                | Lazy fixtures don't render twice, and select options can be `readonly`                                                                                                                 | Merged: [#1830](https://github.com/react-cosmos/react-cosmos/pull/1830), [#1831](https://github.com/react-cosmos/react-cosmos/pull/1831)                                  |
-| 2   | Error handling             | Fixture errors are caught while other updates are pending                                                                                                                              | Merged: [#1832](https://github.com/react-cosmos/react-cosmos/pull/1832)                                                                                                   |
-| 3   | Reset when selecting again | The same reset for all renderers                                                                                                                                                       | Merged: [#1834](https://github.com/react-cosmos/react-cosmos/pull/1834), [#1835](https://github.com/react-cosmos/react-cosmos/pull/1835) ([plan](0002-reset-fixtures.md)) |
-| 4   | **Core**                   | The client and server split as the first commit, then the `inputs` prop, shown in the panel and rendered again on the server. About 460 lines for the inputs, plus the split and tests | **Next**                                                                                                                                                                  |
-| 5   | Follow-ups                 | One small PR each                                                                                                                                                                      |                                                                                                                                                                           |
+| #   | Slice                      | What it does                                                           | Status                                                                                                                                                                    |
+| --- | -------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Quick fixes                | Lazy fixtures don't render twice, and select options can be `readonly` | Merged: [#1830](https://github.com/react-cosmos/react-cosmos/pull/1830), [#1831](https://github.com/react-cosmos/react-cosmos/pull/1831)                                  |
+| 2   | Error handling             | Fixture errors are caught while other updates are pending              | Merged: [#1832](https://github.com/react-cosmos/react-cosmos/pull/1832)                                                                                                   |
+| 3   | Reset when selecting again | The same reset for all renderers                                       | Merged: [#1834](https://github.com/react-cosmos/react-cosmos/pull/1834), [#1835](https://github.com/react-cosmos/react-cosmos/pull/1835) ([plan](0002-reset-fixtures.md)) |
+| 4   | Client and server split    | The loaders decide how a fixture is rendered                           | Merged: [#1836](https://github.com/react-cosmos/react-cosmos/pull/1836)                                                                                                   |
+| 5   | Core                       | The `inputs` prop, shown in the panel and rendered again on the server | Merged: [#1837](https://github.com/react-cosmos/react-cosmos/pull/1837)                                                                                                   |
+| 6   | **Follow-ups**             | One small PR each                                                      | **Next**                                                                                                                                                                  |
 
 **For each slice:**
 
@@ -87,50 +87,35 @@ Only values that differ from their default are kept in the URL. An input that's 
 3. Open a PR that's useful on its own, without the slices after it.
 4. Once it's merged, merge `main` into `server-fixture-params`. Where they differ, `main` wins. Then update this plan.
 
-### Slice 4: Core
+### Slice 4: Client and server split
 
-Agree on the design of both parts before coding. They're one PR, because the split does little without the inputs, but the split is its own commit, so it can be reviewed separately.
+The loaders pass `renderFixtureNode` to `FixtureModule`, and the shared components only pick the export and decorate it. `FixtureCapture` moved from `DecoratedFixture` to that function, so that server inputs can go between it and the decorators.
 
-#### First commit: the client and server split
+### Slice 5: Core
 
-**Goal.** Fixtures loaded on the client and on the server go through the same components, `FixtureModule` and `DecoratedFixture`. Some of what these do is only for one of the two, and server inputs would add much more of it. After this commit, the loaders decide how a fixture is rendered, and the shared components don't know that there is a server.
+A server fixture can declare inputs with the `inputs` prop. They're in the panel, and changing one renders the fixture again on the server. Text, boolean, select and number inputs, all with existing controls.
 
-On `main`, the only such leftover is `fixtureProps`. `ServerFixtureLoader` passes it through both shared components to `createFixtureNode`, and the client never uses it.
+```mermaid
+flowchart TD
+  P["NextRendererProvider<br/>knows if a navigation is pending"]:::client --> F[FixtureProvider]:::client
+  F --> R["ServerInputsUrlSync<br/>fixture state differs from URL? navigate"]:::new
+  F --> E[NextErrorCatch]:::client --> U[User decorators]
+  U --> W["FixtureWithInputs<br/>runs the fixture, then renders both"]:::new
+  W --> S["ServerInputsStateSync<br/>adds declared inputs to fixture state"]:::new
+  W --> C["FixtureCapture<br/>around the fixture's output,<br/>but not in async fixtures"]:::client
+  classDef client fill:#dbeafe,stroke:#2563eb,color:#111
+  classDef new fill:#ffedd5,stroke:#f97316,stroke-width:3px,color:#111
+```
 
-**Reference.** In `packages/react-cosmos-renderer/src`:
+**Simpler than #1814:**
 
-| File                                                      | What to look at                                                                                         |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `fixtureLoaders/ClientFixtureLoader.tsx`                  | Passes `renderFixture`, which returns `ClientFixture`                                                   |
-| `fixtureLoaders/ServerFixtureLoader.tsx`                  | Passes `renderFixture`, which returns `ServerFixture`. Ignore `inputValues` and `ServerInputsDecorator` |
-| `fixtureModule/FixtureModule.tsx`, `DecoratedFixture.tsx` | Pass `renderFixture` along instead of `fixtureProps`                                                    |
-| `fixtureModule/ClientFixture.tsx`                         | `FixtureCapture` around the fixture                                                                     |
-| `fixtureModule/ServerFixture.tsx`                         | The same, with `fixtureProps`. Ignore everything about inputs                                           |
+- **Declared inputs are a plain prop, not a promise.** `FixtureWithInputs` renders everything else after the fixture is done, when the inputs are known. Inputs declared after `React.use` are also in the panel.
+- **There's no queue.** When no navigation is pending, `ServerInputsUrlSync` compares fixture state with the URL.
+- **Requests are only in `react-cosmos-next`.** `RendererContext` and `RendererProvider` don't change.
+- **`ErrorCatch` only ignores server inputs.** Trying a failed fixture again before the server responds can't help, and crashes the page in Next.js 15.
+- **Numbers use the standard input type,** so there's no new UI plugin.
 
-**In:** the split, and `fixtureProps` out of the shared components. **Out:** anything about inputs, such as `serverInputs/`, `inputValues` and the decorator.
-
-**What can't change:**
-
-- What users see, and the public API. `createFixtureNode` and `decorateFixture` are exported.
-- `FixtureCapture` stays directly around the fixture, inside all decorators, with the `root` ID. Saved props and class state depend on it.
-- Client fixtures don't render again when the loader does. `DecoratedFixture` keeps its elements between renders, so what it receives has to stay the same. That's why `renderFixture` is defined outside of `ClientFixtureLoader`.
-- `'use client'` fixtures, elements exported directly, named fixtures and `searchParams` keep working in Next.js.
-
-**To decide before coding:**
-
-- Is a `renderFixture` prop the clearest way? `FixtureModule` picks the export, so the loaders can't render the fixture before it. `FixtureLoaderConnect` already has a prop with this name, which gets a fixture ID, so another name may be clearer. [Alternatives](#the-split) are in part 2.
-- Should each fixture component add its own `FixtureCapture`, or should it stay in `DecoratedFixture`? For server inputs, something has to go between the decorators and `FixtureCapture`.
-- Are `ClientFixture` and `ServerFixture` the right names? They mean where the fixture is loaded. A `'use client'` fixture in Next.js is a `ServerFixture`.
-
-**The split is done when:**
-
-- `FixtureModule` and `DecoratedFixture` have nothing that's only for one loader. `createFixtureNode` keeps its `fixtureProps` argument, because it's public.
-- The existing tests pass without changes, and the E2E tests pass with the Vite example, with and without lazy loading. `.github/workflows/test.yml` shows how to run them.
-- A Next.js app works the same in production and dev. **No test on `main` covers the server loader,** so this is the main check of that side. Use the [Next.js test app](0004-fixture-state-sync.md#nextjs-test-app), and add a named fixture, an exported element and a fixture that reads `searchParams`. Consider one small test that `ServerFixtureLoader` passes `fixtureProps` to the fixture.
-
-#### Then: the inputs
-
-**Goal.** A server fixture can declare inputs with the `inputs` prop. They're in the panel, and changing one renders the fixture again on the server. Text, boolean, select and number inputs, all with existing controls. These parts look optional but aren't:
+These parts look optional but aren't:
 
 | Without                                                | What happens                                                                        |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------- |
@@ -140,32 +125,31 @@ On `main`, the only such leftover is `fixtureProps`. `ServerFixtureLoader` passe
 | Requesting values from outside the other decorators    | A failed fixture can't recover                                                      |
 | Adding the inputs again when fixture state is replaced | Inputs are sometimes missing from the panel with the dark mode plugin               |
 
-**Changes outside of server inputs:**
+The last one is also needed when only some inputs are missing. A change from the UI can arrive right after the server declared a new input, and replace the state without it. #1814 only adds them when all are missing.
 
-- `inputValues` should be optional in `ServerFixtureLoader`, which is public. It's required on the reference branch.
-- `ErrorCatch` ignores server inputs when it decides if a failed fixture should render again. Check if that's still needed since slice 2.
-- **Breaking:** a server fixture that passes all its props to a client component fails, because `inputs` has functions. The migration guide has to say so.
+**Props of async fixtures still aren't in the panel.** `FixtureWithInputs` could capture them, because it has their elements, but these fixtures often pass entire query results as props. With 67,000 rows, that sent 21 MB of fixture state to the UI.
 
-**The core is done when** the [behavior](#behavior) above works in a Next.js app in production and dev, except for what's in the follow-ups, and each case in the table has been tried there. The Next.js guide and the migration guide cover what's in the PR, and nothing that isn't yet.
+**Breaking:** a server fixture that passes all its props to a client component fails, because `inputs` has functions. Fixtures also no longer receive a `searchParams` prop, because inputs replace it. The migration guide covers both.
 
 **Limits until the follow-ups:** a full screen window opens with the default values, until the next change. If a fixture fails when it loads, its inputs aren't in the panel. If it fails after a change, the value can be changed back.
 
-### Slice 5: Follow-ups
+### Slice 6: Follow-ups
 
 In this order, all independent unless noted:
 
 1. Values in the URL of full screen windows. Check if `FixtureProvider` has to keep the same state object, which was added against endless rendering in these windows, but couldn't be reproduced.
-2. Inputs of fixtures that fail when they load
+2. Inputs of fixtures that fail when they load. `FixtureWithInputs` already knows them when the fixture throws
 3. Number ranges, including typing numbers below the minimum
 4. `useServerInputs`. Check if calling `updateInputs` on mount, right after a reset, brings back old values of the other inputs. This comes from reading the code and isn't confirmed.
 5. The warning without `readSearchParams`
 6. Dates, which need number ranges first
 7. At most one request every 300 ms, if one at a time turns out not to be enough
 8. Shared values, after fixture state sync, because both change the same code in the UI. `RendererProvider` has to pass the state sent with a selection to the `selectFixture` prop of the platform, as a second argument, because Next.js puts shared values in the URL. The Next.js guide also has to say that selecting the fixture again keeps them.
+9. Any time: recognize wrapped elements in `FixtureCapture`. In Next.js 16 dev mode, sync fixtures sometimes lose client state when an input changes, and their props go missing from the panel. React can send an element in a lazy wrapper, which `FixtureCapture` doesn't look inside. The missing props already happen without inputs.
 
 # Part 2: Implementation reference
 
-This describes the `server-fixture-params` branch. Slices may do it differently.
+This describes the `server-fixture-params` branch. The [core](#slice-5-core) does several parts differently, and `main` wins where they differ.
 
 ## How it works
 
@@ -208,8 +192,7 @@ flowchart TB
   provider --> decorators["Decorators"]:::shared
   provider -.-> requester["ServerInputsRequester<br/>requests changed values"]:::server
 
-  decorators --> clientRender["ClientFixture"]:::client
-  clientRender --> clientCapture["FixtureCapture<br/>props and class state"]:::shared
+  decorators --> clientCapture["FixtureCapture<br/>props and class state"]:::shared
   decorators --> serverRender["ServerFixture"]:::server
   serverRender --> sync["ServerInputsSync<br/>adds declared inputs to fixture state"]:::server
   sync --> serverCapture["FixtureCapture<br/>props, but not in async fixtures"]:::shared
@@ -222,7 +205,7 @@ flowchart TB
   classDef server fill:#dcfce7,stroke:#16a34a,color:#111
   classDef shared fill:#f3f4f6,stroke:#6b7280,color:#111
   classDef new stroke:#ea580c,stroke-width:4px
-  class requester,clientRender,serverRender,sync,run new
+  class requester,serverRender,sync,run new
 ```
 
 - **`ServerInputsRequester` is outside all other decorators.** When a fixture fails, an error decorator removes everything inside it, and changing the value back still has to work. `ServerInputsDecorator`, the first global decorator, puts it there.
@@ -233,7 +216,7 @@ flowchart TB
 
 ### The split
 
-`ClientFixtureLoader` and `ServerFixtureLoader` pass their own `renderFixture` to `FixtureModule`, like they do with `renderMessage`. **`FixtureModule` and `DecoratedFixture` don't know that there is a server.** Only `ServerFixtureLoader` and `ServerFixture` import from `serverInputs/`, apart from the public exports. This also keeps that code out of Vite and React Native renderers.
+`ClientFixtureLoader` and `ServerFixtureLoader` pass their own `renderFixtureNode` to `FixtureModule`, like they do with `renderMessage`. **`FixtureModule` and `DecoratedFixture` don't know that there is a server.** Only `ServerFixtureLoader` and `ServerFixture` import from `serverInputs/`, apart from the public exports. This also keeps that code out of Vite and React Native renderers.
 
 | Alternative                                     | Why not                                                        |
 | ----------------------------------------------- | -------------------------------------------------------------- |

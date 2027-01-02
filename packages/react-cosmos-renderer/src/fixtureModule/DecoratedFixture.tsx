@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import type { ReactNode } from 'react';
+import { useMemo } from 'react';
 import type {
   ReactDecorator,
   ReactDecoratorModule,
@@ -9,14 +10,14 @@ import { decorateFixture } from './decorateFixture.js';
 type Props = {
   fixture: ReactFixture;
   fixtureOptions: {};
-  renderFixture: (fixture: ReactFixture) => React.ReactNode;
+  renderFixtureNode: (fixture: ReactFixture) => ReactNode;
   userDecoratorModules: ReactDecoratorModule[];
   globalDecorators?: ReactDecorator[];
 };
 export function DecoratedFixture({
   fixture,
   fixtureOptions,
-  renderFixture,
+  renderFixtureNode,
   userDecoratorModules,
   globalDecorators = noDecorators,
 }: Props) {
@@ -25,12 +26,16 @@ export function DecoratedFixture({
       ...globalDecorators,
       ...userDecoratorModules.map(m => m.default).flat(),
     ];
-    return decorateFixture(renderFixture(fixture), fixtureOptions, decorators);
+    return decorateFixture(
+      renderFixtureNode(fixture),
+      fixtureOptions,
+      decorators
+    );
   }, [
     fixture,
     fixtureOptions,
-    renderFixture,
     globalDecorators,
+    renderFixtureNode,
     userDecoratorModules,
   ]);
 }
