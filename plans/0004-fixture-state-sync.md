@@ -1,6 +1,6 @@
 # Fixture state sync
 
-What's wrong with how the Cosmos UI and its renderers share fixture state, and how to reproduce it. Solutions are planned separately, in [slices](#slices).
+What's wrong with how the Cosmos UI and its renderers share fixture state, and how to reproduce it. Solutions are planned separately, in [slices](#slices). This is one of the follow-ups of [Server inputs](0003-server-inputs.md#follow-ups).
 
 ## Summary
 
@@ -10,7 +10,7 @@ What's wrong with how the Cosmos UI and its renderers share fixture state, and h
 
 The **primary renderer** leads and the others follow. It's normally the iframe in the UI, or the first renderer to connect if there's no iframe. The others are **remote renderers**: full screen windows, which stay on one fixture, and pages opened with "Copy remote renderer URL", which start blank and follow the selection.
 
-Changing fixture state in the primary renderer or in the UI should show up in every renderer that has the fixture open. That's inputs, props and class state, but not `useState`. Below, "the next change" means the next one of these.
+Changing fixture state in the primary renderer or in the UI should show up in every renderer that has the fixture open. That's inputs, props and class state, but not `useState`. [Server inputs](0003-server-inputs.md) are also part of fixture state. Below, "the next change" means the next one of these.
 
 ## Scenarios
 
@@ -35,7 +35,7 @@ S1, S2, S5 and S6 use the Vite example: run `npm start` in `examples/vite`. The 
 
 Expected 2, shows 0 until the next change. The same happens in any remote renderer whose URL already has the selected fixture, also when reloading it.
 
-A remote that starts blank works in Vite, but not in Next.js. Class state behaves like inputs.
+A remote that starts blank works in Vite, but not in Next.js. Class state behaves like inputs. Server inputs too, until [their own follow-up](0003-server-inputs.md#input-values-in-new-windows) puts them in the URL.
 
 **S2. Change lost while a fixture loads**
 
@@ -155,7 +155,7 @@ sequenceDiagram
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------ |
 | Fixture state is only received after the fixture loads                                                          | `FixtureProvider.tsx:105`                                                         | S2, S3             |
 | The UI only sends global state to a renderer that has the right fixture                                         | `receiveResponse/rendererReady.ts:53`                                             | S1, S5             |
-| In Next.js a selection opens another page, and the state sent with it is lost                                   | `NextRendererProvider.tsx:33`                                                     | S1, S3             |
+| In Next.js a selection opens another page, and the state sent with it is lost                                   | `NextRendererProvider.tsx:47`                                                     | S1, S3             |
 | The global state sent to a new renderer replaces its whole fixture state                                        | `receiveResponse/rendererReady.ts:53`, `FixtureProvider.tsx:113`                  | S4                 |
 | Props from the source code win when a fixture mounts                                                            | `FixtureCapture/props/index.ts:80`                                                | S5                 |
 | After a reload, the UI asks renderers to announce themselves, but `RendererSync` answers without fixture state  | `RendererSync.tsx:51`                                                             | S6                 |
@@ -182,13 +182,13 @@ It follows a React principle: the fixture ID is a prop, its state lives below it
 - **A renderer never waits for the UI.** Any renderer URL can be opened without the UI, e.g. for visual tests.
 - **Fixture state can't belong to another fixture.**
 - **Existing APIs keep working,** including `react-cosmos-dark-mode`.
-- **There's room for server inputs** ([#1814](https://github.com/react-cosmos/react-cosmos/pull/1814), not merged). They're part of fixture state. Changing one renders the fixture again on the server, and that must not make the UI send its state again.
+- **[Server inputs](0003-server-inputs.md) keep working.** Changing one renders the fixture again on the server, and that must not make the UI send its state again. Otherwise it would undo changes made inside a full screen window, like sorting a table.
 
 ## Known limits
 
 - A change made in any other renderer than the primary one stays there, and is lost at the next change.
 - If the UI and a component change state at the same moment, they can differ until the next change.
-- Reloading the primary renderer resets inputs.
+- Reloading the primary renderer resets client inputs. Server inputs stay if the page itself reloads, because its URL has them.
 - Switching the primary renderer by hand isn't a finished feature.
 - In a static export, only the iframe is connected to the UI. Full screen windows never sync.
 - Two UI tabs control the same remote renderers and override each other.
@@ -198,20 +198,30 @@ It follows a React principle: the fixture ID is a prop, its state lives below it
 
 ## Slices
 
-Unlike everything above, this list is only a proposal and is subject to change. Each slice gets its own short plan and PR, and shouldn't break any other scenario.
+Unlike everything above, this list is only a proposal and is subject to change. Each slice is a separate PR that updates this plan, and shouldn't break any other scenario. They're part of the [follow-ups of server inputs](0003-server-inputs.md#follow-ups), in this order.
 
 The first slice also has to make the UI keep global state in its copy when a fixture is selected (`RendererCore/onRouterFixtureSelect.ts:10` clears it). Otherwise, toggling the responsive preview while a fixture loads would remove dark mode. Today that message is lost, which hides the problem.
 
-| Slice                                          | Scenarios                    | When                        |
-| ---------------------------------------------- | ---------------------------- | --------------------------- |
-| Receive fixture state before the fixture loads | S2, S3                       | First                       |
-| Send inputs to renderers that open later       | S1                           | Second, builds on the first |
-| Inputs together with global state              | S4, S6 when a plugin sets it | To discuss                  |
-| Panel after reloading the UI                   | S6                           | Any time                    |
-| Props in renderers that open later             | S5                           | Later, builds on the second |
-| Global state on other fixtures                 | S7                           | Later                       |
+| Slice                                          | Scenarios                    | Depends on                            |
+| ---------------------------------------------- | ---------------------------- | ------------------------------------- |
+| Receive fixture state before the fixture loads | S2, S3                       |                                       |
+| Inputs together with global state              | S4, S6 when a plugin sets it |                                       |
+| Send inputs to renderers that open later       | S1                           | The first, for lazy and slow fixtures |
+| Panel after reloading the UI                   | S6                           |                                       |
+| Global state on other fixtures                 | S7                           | What we decide for S4                 |
+| Props in renderers that open later             | S5                           | Sending inputs (S1)                   |
 
-[#1826](https://github.com/react-cosmos/react-cosmos/pull/1826) is a closed first attempt at S1. Its tests for renderers that connect late are a good start for the second slice.
+S4 comes before S1 because both change the same reply in `rendererReady.ts`, and because S4 hides inputs in the test app, which always has the dark mode plugin.
+
+**To decide:**
+
+- **Before the first slice:** who combines global state with the renderer's own state? It decides how S4 is solved, but also where the first slice keeps state. Recommended: the renderer.
+- **Before S1:** which values win in a full screen window, the ones in its URL or the ones in the UI? Sending the UI's inputs to a window that opens later would replace bookmarked values of server inputs right away. Today that happens at the next change.
+- **Before S5:** how to tell the first mount of a fixture from a hot reload?
+
+**`fixtureLoaded` isn't a safe signal for sending state.** In Next.js, every change of a server input sends it again, because each server render creates new objects. Sending state each time would undo changes made inside the renderer.
+
+[#1826](https://github.com/react-cosmos/react-cosmos/pull/1826) is a closed first attempt at S1. Its tests for renderers that connect late are a good start for that slice. It sends state after `fixtureLoaded`, and has to skip repeated ones for the reason above.
 
 ## Next.js test app
 
