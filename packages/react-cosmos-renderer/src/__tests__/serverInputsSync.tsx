@@ -5,6 +5,10 @@ import { ServerInputsSync } from '../serverInputs/ServerInputsSync.js';
 import { testRenderer } from '../testHelpers/testRenderer.js';
 import { wrapDefaultExport } from '../testHelpers/wrapDefaultExport.js';
 
+// These tests run in the browser, where fixtures aren't rendered by a server.
+// The fixtures render ServerInputsSync directly, and updating them stands in for
+// a server response.
+
 const rendererId = uuid();
 const fixtureId = { path: 'first' };
 
@@ -16,9 +20,9 @@ function createInput(defaultValue: number, currentValue = defaultValue) {
   };
 }
 
-function createFixtures(declaredInputs: InputsFixtureState) {
+function createFixtures(declaredInputState: InputsFixtureState) {
   return wrapDefaultExport({
-    first: () => <ServerInputsSync declaredInputs={declaredInputs} />,
+    first: () => <ServerInputsSync declaredInputState={declaredInputState} />,
   });
 }
 

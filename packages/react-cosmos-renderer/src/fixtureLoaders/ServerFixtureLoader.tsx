@@ -14,6 +14,7 @@ import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
 import { createFixtureNode } from '../fixtureModule/createFixtureNode.js';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { AsyncModuleLoader } from '../moduleLoaders/AsyncModuleLoader.js';
+import type { ServerFixtureProps } from '../serverInputs/createFixtureInputsApi.js';
 import { FixtureWithInputs } from '../serverInputs/FixtureWithInputs.js';
 import { defaultRenderMessage } from './defaultRenderMessage.js';
 import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
@@ -33,9 +34,6 @@ type Props = {
   globalDecorators?: ReactDecorator[];
   renderMessage?: (msg: string) => ReactNode;
   selectedFixtureId: FixtureId | null;
-  fixtureProps?: Record<string, unknown>;
-  // Without this, inputs declared by fixtures always have their default value
-  // and aren't in the Cosmos UI
   inputValues?: ServerInputValues;
 };
 export function ServerFixtureLoader({
@@ -43,7 +41,6 @@ export function ServerFixtureLoader({
   globalDecorators,
   renderMessage = defaultRenderMessage,
   selectedFixtureId,
-  fixtureProps,
   inputValues,
 }: Props) {
   return (
@@ -68,12 +65,11 @@ export function ServerFixtureLoader({
                   isServerFunction(fixture) ? (
                     <FixtureWithInputs
                       fixture={fixture}
-                      fixtureProps={fixtureProps}
                       inputValues={inputValues}
                     />
                   ) : (
                     <FixtureCapture decoratorId="root">
-                      {createFixtureNode(fixture, fixtureProps)}
+                      {createFixtureNode(fixture)}
                     </FixtureCapture>
                   )
                 }
@@ -91,6 +87,6 @@ export function ServerFixtureLoader({
 // called on the server
 function isServerFunction(
   fixture: ReactFixture
-): fixture is (props: {}) => ReactNode {
+): fixture is (props: ServerFixtureProps) => ReactNode {
   return typeof fixture === 'function' && !('$$typeof' in fixture);
 }

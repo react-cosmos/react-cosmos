@@ -31,11 +31,11 @@ export function setServerInputValue(
 // Keeps values changed since the server started rendering. Inputs that have
 // their default value follow the fixture when the default changes.
 export function mergeServerInputs(
-  declaredInputs: InputsFixtureState,
+  declaredInputState: InputsFixtureState,
   prevInputs: InputsFixtureState
 ): InputsFixtureState {
   const prevValues = getServerInputValues(prevInputs);
-  return mapValues(declaredInputs, (input, name) =>
+  return mapValues(declaredInputState, (input, name) =>
     name in prevInputs ? setServerInputValue(input, prevValues[name]) : input
   );
 }

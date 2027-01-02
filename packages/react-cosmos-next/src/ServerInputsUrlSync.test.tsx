@@ -4,9 +4,9 @@ import type { FixtureState } from 'react-cosmos-core';
 import { createValue } from 'react-cosmos-core';
 import { FixtureContext } from 'react-cosmos-renderer/client';
 import { NavigationContext } from './NavigationContext.js';
-import { ServerInputsRequester } from './ServerInputsRequester.js';
+import { ServerInputsUrlSync } from './ServerInputsUrlSync.js';
 
-const navigate = vi.fn();
+const replaceUrl = vi.fn();
 
 function getElement(year: number, navigating = false) {
   const fixtureState: FixtureState = {
@@ -19,7 +19,7 @@ function getElement(year: number, navigating = false) {
     },
   };
   return (
-    <NavigationContext.Provider value={{ navigating, navigate }}>
+    <NavigationContext.Provider value={{ navigating, replaceUrl }}>
       <FixtureContext.Provider
         value={{
           fixtureState,
@@ -27,27 +27,27 @@ function getElement(year: number, navigating = false) {
           changeFixture: () => {},
         }}
       >
-        <ServerInputsRequester />
+        <ServerInputsUrlSync />
       </FixtureContext.Provider>
     </NavigationContext.Provider>
   );
 }
 
 function getRequestedQueries() {
-  return navigate.mock.calls.map(([href]) =>
+  return replaceUrl.mock.calls.map(([href]) =>
     Object.fromEntries(new URL(href).searchParams)
   );
 }
 
 afterEach(() => {
-  navigate.mockReset();
+  replaceUrl.mockReset();
   window.history.replaceState({}, '', '/');
 });
 
 it('requests the last values once the server responds', () => {
   window.history.replaceState({}, '', '?locked=true');
   const { rerender } = render(getElement(2026));
-  expect(navigate).not.toHaveBeenCalled();
+  expect(replaceUrl).not.toHaveBeenCalled();
 
   rerender(getElement(2025));
   rerender(getElement(2025, true));
@@ -56,7 +56,7 @@ it('requests the last values once the server responds', () => {
   const first = { locked: 'true', inputs: '{"year":2025}' };
   expect(getRequestedQueries()).toEqual([first]);
 
-  window.history.replaceState({}, '', navigate.mock.lastCall![0]);
+  window.history.replaceState({}, '', replaceUrl.mock.lastCall![0]);
   rerender(getElement(2023));
   const last = { locked: 'true', inputs: '{"year":2023}' };
   expect(getRequestedQueries()).toEqual([first, last]);

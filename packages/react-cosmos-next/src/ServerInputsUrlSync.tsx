@@ -6,11 +6,11 @@ import { useFixtureState } from 'react-cosmos-renderer/client';
 import { parseInputsParam } from './inputsParam.js';
 import { NavigationContext } from './NavigationContext.js';
 
-// Renders the fixture again on the server when the values in fixture state are
-// different from the ones in the URL. Values that change during a request are
+// Updates the URL when the values in fixture state are different, which renders
+// the fixture again on the server. Values that change during a request are
 // requested after it, so the last ones are always rendered.
-export function ServerInputsRequester() {
-  const { navigating, navigate } = useContext(NavigationContext);
+export function ServerInputsUrlSync() {
+  const { navigating, replaceUrl } = useContext(NavigationContext);
   const [inputs] = useFixtureState<InputsFixtureState>('serverInputs');
 
   useEffect(() => {
@@ -24,8 +24,8 @@ export function ServerInputsRequester() {
     if (Object.keys(values).length > 0)
       url.searchParams.set('inputs', JSON.stringify(values));
     else url.searchParams.delete('inputs');
-    navigate(url.href, { scroll: false });
-  }, [inputs, navigate, navigating]);
+    replaceUrl(url.href);
+  }, [inputs, navigating, replaceUrl]);
 
   return null;
 }

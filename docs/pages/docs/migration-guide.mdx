@@ -18,6 +18,7 @@ Vite plugin changes:
 
 Next.js changes:
 
+- Server fixtures no longer receive a `searchParams` prop when `readSearchParams` is enabled. Use [server inputs](/docs/getting-started/next.md#server-inputs) instead.
 - Server fixtures receive an `inputs` prop, which has functions. A fixture that passes all its props to a Client component (eg. `<Component {...props} />`) now fails, so leave out `inputs` or only pass the props you need.
 
 Server plugin changes:

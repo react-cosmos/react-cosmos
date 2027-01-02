@@ -10,7 +10,6 @@ import {
   useDomRendererId,
 } from 'react-cosmos-dom';
 import { RendererProvider } from 'react-cosmos-renderer/client';
-import type { NavigateOptions } from './NavigationContext.js';
 import { NavigationContext } from './NavigationContext.js';
 
 type Props = {
@@ -33,13 +32,16 @@ export function NextRendererProvider({
 
   const [navigating, startNavigation] = useTransition();
   const navigate = useCallback(
-    (href: string, options?: NavigateOptions) =>
-      startNavigation(() => router.replace(href, options)),
+    (href: string) => startNavigation(() => router.replace(href)),
     [router]
   );
   const navigation = useMemo(
-    () => ({ navigating, navigate }),
-    [navigate, navigating]
+    () => ({
+      navigating,
+      replaceUrl: (href: string) =>
+        startNavigation(() => router.replace(href, { scroll: false })),
+    }),
+    [navigating, router]
   );
 
   const selectFixture = useCallback(

@@ -2,10 +2,7 @@ import type { ComponentType, ReactNode } from 'react';
 import React, { isValidElement } from 'react';
 import type { ReactFixture } from 'react-cosmos-core';
 
-export function createFixtureNode(
-  fixture: ReactFixture,
-  fixtureProps?: Record<string, unknown>
-): React.ReactNode {
+export function createFixtureNode(fixture: ReactFixture): React.ReactNode {
   // Warning: In a React Server Components setup this function is called on the
   // server. When a fixture module uses the 'use client' directive, the fixture
   // export will be a Promise wrapper (imbued with magical properties methinks).
@@ -15,7 +12,7 @@ export function createFixtureNode(
   return isNodeFixture(fixture) ? (
     fixture
   ) : (
-    <FixtureElement Component={fixture} fixtureProps={fixtureProps} />
+    <FixtureElement Component={fixture} />
   );
 }
 
@@ -35,13 +32,7 @@ function isNodeFixture(fixture: ReactFixture): fixture is ReactNode {
   );
 }
 
-function FixtureElement({
-  Component,
-  fixtureProps,
-}: {
-  Component: ComponentType;
-  fixtureProps?: Record<string, unknown>;
-}) {
-  return <Component {...fixtureProps} />;
+function FixtureElement({ Component }: { Component: ComponentType }) {
+  return <Component />;
 }
 FixtureElement.cosmosCapture = false;

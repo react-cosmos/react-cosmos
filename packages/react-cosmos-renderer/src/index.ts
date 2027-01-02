@@ -5,4 +5,4 @@ export * from './rendererConnect/createNoopRendererConnect.js';
 export * from './rendererConnect/createPostMessageConnect.js';
 export * from './rendererConnect/createWebSocketsConnect.js';
 export * from './rendererConnect/createWindowRendererConnect.js';
-export type { FixtureInputs } from './serverInputs/createFixtureInputs.js';
+export type { ServerFixtureProps } from './serverInputs/createFixtureInputsApi.js';

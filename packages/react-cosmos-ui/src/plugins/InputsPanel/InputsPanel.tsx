@@ -50,12 +50,12 @@ export function InputsPanel({
       />
     ));
 
-  const onReset = () => {
+  function handleReset() {
     if (!areInputsUnchanged(serverInputs))
       onInputsChange('serverInputs', mapValues(serverInputs, resetInput));
     if (!areInputsUnchanged(inputs))
       onInputsChange('inputs', mapValues(inputs, resetInput));
-  };
+  }
 
   return (
     <SidePanelContainer>
@@ -68,7 +68,7 @@ export function InputsPanel({
             disabled={
               areInputsUnchanged(serverInputs) && areInputsUnchanged(inputs)
             }
-            onClick={onReset}
+            onClick={handleReset}
           />
           <InputsActionSlot
             slotProps={{ inputs: allInputs }}

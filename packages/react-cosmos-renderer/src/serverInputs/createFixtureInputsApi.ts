@@ -11,7 +11,7 @@ import { setServerInputValue } from './serverInputsState.js';
 
 type StandardArgs<T> = { defaultValue: T };
 
-export type FixtureInputs = {
+type FixtureInputsApi = {
   string(name: string, args: StandardArgs<string>): string;
   number(name: string, args: StandardArgs<number>): number;
   boolean(name: string, args: StandardArgs<boolean>): boolean;
@@ -21,8 +21,10 @@ export type FixtureInputs = {
   ): Option;
 };
 
-export function createFixtureInputs(values: ServerInputValues) {
-  const declaredInputs: InputsFixtureState = {};
+export type ServerFixtureProps = { inputs: FixtureInputsApi };
+
+export function createFixtureInputsApi(values: ServerInputValues) {
+  const declaredInputState: InputsFixtureState = {};
   let finished = false;
 
   function declareInput(name: string, input: InputFixtureState) {
@@ -30,8 +32,8 @@ export function createFixtureInputs(values: ServerInputValues) {
       throw new Error(
         `Fixture input "${name}" was declared too late. Declare inputs in the fixture function and pass their values down as props.`
       );
-    declaredInputs[name] = setServerInputValue(input, values[name]);
-    return getServerInputValue(declaredInputs[name]);
+    declaredInputState[name] = setServerInputValue(input, values[name]);
+    return getServerInputValue(declaredInputState[name]);
   }
 
   function declareStandard<T extends ServerInputValue>(
@@ -46,7 +48,7 @@ export function createFixtureInputs(values: ServerInputValues) {
     }) as T;
   }
 
-  const inputs: FixtureInputs = {
+  const inputs: FixtureInputsApi = {
     string: declareStandard,
     number: declareStandard,
     boolean: declareStandard,
@@ -68,7 +70,7 @@ export function createFixtureInputs(values: ServerInputValues) {
 
   function finish() {
     finished = true;
-    return declaredInputs;
+    return declaredInputState;
   }
 
   return { inputs, finish };

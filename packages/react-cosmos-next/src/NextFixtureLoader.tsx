@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense } from 'react';
 import type {
   DecoratorProps,
   FixtureId,
@@ -12,7 +12,7 @@ import { parseInputsParam } from './inputsParam.js';
 import { NextErrorCatch } from './NextErrorCatch.js';
 import { NextRendererProvider } from './NextRendererProvider.js';
 import type { NextCosmosParams } from './nextTypes.js';
-import { ServerInputsRequester } from './ServerInputsRequester.js';
+import { ServerInputsUrlSync } from './ServerInputsUrlSync.js';
 
 type Props = {
   rendererConfig: RendererConfig;
@@ -28,10 +28,6 @@ export function NextFixtureLoader({
   searchParams,
 }: Props) {
   const fixtureId = getFixtureIdFromPageParams(params);
-  const fixtureProps = useMemo(
-    () => ({ searchParams: searchParams ?? {} }),
-    [searchParams]
-  );
 
   return (
     <Suspense>
@@ -44,7 +40,6 @@ export function NextFixtureLoader({
           globalDecorators={globalDecorators}
           renderMessage={renderMessage}
           selectedFixtureId={fixtureId}
-          fixtureProps={fixtureProps}
           inputValues={searchParams && parseInputsParam(searchParams.inputs)}
         />
       </NextRendererProvider>
@@ -52,13 +47,13 @@ export function NextFixtureLoader({
   );
 }
 
-// Inputs are requested from outside the error boundary, so that changing one can
-// fix a fixture that failed.
+// Inputs are synced outside the error boundary, so that changing one can fix a
+// fixture that failed.
 // Fixture options aren't passed down because they might not be serializable.
 function NextDecorator({ children }: DecoratorProps) {
   return (
     <>
-      <ServerInputsRequester />
+      <ServerInputsUrlSync />
       <NextErrorCatch options={{}}>{children}</NextErrorCatch>
     </>
   );
