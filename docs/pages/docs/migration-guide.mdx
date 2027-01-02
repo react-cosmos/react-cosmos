@@ -18,7 +18,7 @@ Vite plugin changes:
 
 Next.js changes:
 
-- Fixtures no longer receive a `searchParams` prop. Use [server inputs](/docs/getting-started/next.md#server-inputs) in Server fixtures, or `useSearchParams` from `next/navigation` in Client fixtures.
+- Removed the `searchParams` fixture prop in favor of [server inputs](/docs/getting-started/next.md#server-inputs), which you can change from the Cosmos UI.
 - Server fixtures receive an `inputs` prop, which has functions. A fixture that passes all its props to a Client component (eg. `<Component {...props} />`) now fails, so leave out `inputs` or only pass the props you need.
 
 Server plugin changes:
