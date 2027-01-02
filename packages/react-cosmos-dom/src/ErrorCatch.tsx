@@ -74,6 +74,11 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
   }
 }
 
+// Server inputs can't solve a problem until the server renders the fixture again,
+// which also changes the children
 function fixtureStateChanged(fS1: object, fS2?: object) {
-  return !isEqual(fS1, fS2);
+  return !isEqual(
+    { ...fS1, serverInputs: null },
+    { ...fS2, serverInputs: null }
+  );
 }

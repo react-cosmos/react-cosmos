@@ -6,12 +6,16 @@ import React, { Suspense } from 'react';
 import type {
   FixtureId,
   ReactDecorator,
+  ReactFixture,
+  ServerInputValues,
   UserModuleWrappers,
 } from 'react-cosmos-core';
 import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
 import { createFixtureNode } from '../fixtureModule/createFixtureNode.js';
 import { FixtureModule } from '../fixtureModule/FixtureModule.js';
 import { AsyncModuleLoader } from '../moduleLoaders/AsyncModuleLoader.js';
+import type { ServerFixtureProps } from '../serverInputs/createFixtureInputsApi.js';
+import { FixtureWithInputs } from '../serverInputs/FixtureWithInputs.js';
 import { defaultRenderMessage } from './defaultRenderMessage.js';
 import { FixtureLoaderConnect } from './FixtureLoaderConnect.js';
 
@@ -30,14 +34,14 @@ type Props = {
   globalDecorators?: ReactDecorator[];
   renderMessage?: (msg: string) => ReactNode;
   selectedFixtureId: FixtureId | null;
-  fixtureProps?: Record<string, unknown>;
+  inputValues?: ServerInputValues;
 };
 export function ServerFixtureLoader({
   moduleWrappers,
   globalDecorators,
   renderMessage = defaultRenderMessage,
   selectedFixtureId,
-  fixtureProps,
+  inputValues,
 }: Props) {
   return (
     <FixtureLoaderConnect
@@ -57,11 +61,18 @@ export function ServerFixtureLoader({
                 fixtureId={fixtureId}
                 globalDecorators={globalDecorators}
                 lazy={moduleWrappers.lazy}
-                renderFixtureNode={fixture => (
-                  <FixtureCapture decoratorId="root">
-                    {createFixtureNode(fixture, fixtureProps)}
-                  </FixtureCapture>
-                )}
+                renderFixtureNode={fixture =>
+                  isServerFunction(fixture) ? (
+                    <FixtureWithInputs
+                      fixture={fixture}
+                      inputValues={inputValues}
+                    />
+                  ) : (
+                    <FixtureCapture decoratorId="root">
+                      {createFixtureNode(fixture)}
+                    </FixtureCapture>
+                  )
+                }
                 renderMessage={renderMessage}
               />
             )}
@@ -70,4 +81,12 @@ export function ServerFixtureLoader({
       )}
     />
   );
+}
+
+// Fixtures with the 'use client' directive are functions too, but they can't be
+// called on the server
+function isServerFunction(
+  fixture: ReactFixture
+): fixture is (props: ServerFixtureProps) => ReactNode {
+  return typeof fixture === 'function' && !('$$typeof' in fixture);
 }

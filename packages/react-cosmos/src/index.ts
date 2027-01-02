@@ -2,6 +2,7 @@ export type {
   CosmosFixtureJson,
   CosmosFixturesJson,
 } from './corePlugins/fixturesJsonPlugin.js';
+export type { ServerFixtureProps } from 'react-cosmos-renderer';
 export * from './cosmosConfig/createCosmosConfig.js';
 export * from './cosmosConfig/detectCosmosConfig.js';
 export * from './cosmosConfig/getCosmosConfigAtPath.js';
