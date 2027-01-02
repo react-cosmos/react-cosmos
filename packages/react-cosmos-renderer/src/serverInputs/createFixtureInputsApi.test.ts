@@ -9,7 +9,7 @@ it('returns default values', () => {
   expect(inputs.select('currency', { options: ['EUR', 'USD'] })).toBe('EUR');
 });
 
-it('returns current values and declared input state', () => {
+it('returns current values and input state', () => {
   const { inputs, finish } = createFixtureInputsApi({
     year: 2025,
     currency: 'USD',

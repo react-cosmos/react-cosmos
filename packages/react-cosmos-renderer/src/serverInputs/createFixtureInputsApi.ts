@@ -24,7 +24,7 @@ type FixtureInputsApi = {
 export type ServerFixtureProps = { inputs: FixtureInputsApi };
 
 export function createFixtureInputsApi(values: ServerInputValues) {
-  const declaredInputState: InputsFixtureState = {};
+  const inputState: InputsFixtureState = {};
   let finished = false;
 
   function declareInput(name: string, input: InputFixtureState) {
@@ -32,8 +32,8 @@ export function createFixtureInputsApi(values: ServerInputValues) {
       throw new Error(
         `Fixture input "${name}" was declared too late. Declare inputs in the fixture function and pass their values down as props.`
       );
-    declaredInputState[name] = setServerInputValue(input, values[name]);
-    return getServerInputValue(declaredInputState[name]);
+    inputState[name] = setServerInputValue(input, values[name]);
+    return getServerInputValue(inputState[name]);
   }
 
   function declareStandard<T extends ServerInputValue>(
@@ -70,7 +70,7 @@ export function createFixtureInputsApi(values: ServerInputValues) {
 
   function finish() {
     finished = true;
-    return declaredInputState;
+    return inputState;
   }
 
   return { inputs, finish };

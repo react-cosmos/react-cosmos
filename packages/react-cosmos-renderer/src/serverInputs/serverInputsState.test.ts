@@ -46,10 +46,10 @@ it('accepts grouped select options', () => {
   });
 });
 
-it('keeps changed values when merging declared inputs', () => {
-  const declared = { year: createYear(2026, 2025), currency };
+it('keeps changed values when merging inputs', () => {
+  const incoming = { year: createYear(2026, 2025), currency };
   const prev = { year: createYear(2026, 2024), removed: createYear(1) };
-  expect(mergeServerInputs(declared, prev)).toEqual({
+  expect(mergeServerInputs(incoming, prev)).toEqual({
     year: createYear(2026, 2024),
     currency,
   });

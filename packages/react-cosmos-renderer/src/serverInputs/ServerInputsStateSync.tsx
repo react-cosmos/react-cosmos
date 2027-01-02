@@ -24,21 +24,22 @@ export function ServerInputsStateSync({ renderedInputs }: Props) {
     'serverInputs'
   );
 
-  // The inputs are outdated while the fixture is being reselected, until the
-  // server renders it again. Reselecting mounts this component again.
+  // Reselecting the fixture clears its state and mounts this component again. The
+  // inputs still have the old values until the server renders the fixture again.
   const [initialInputs] = useState(renderedInputs);
   const reselected = Boolean(selectedFixture?.renderKey);
-  const outdated = reselected && renderedInputs === initialInputs;
+  const outdatedByReselect = reselected && renderedInputs === initialInputs;
 
   useEffect(() => {
-    const newInputs = outdated
+    const incomingInputs = outdatedByReselect
       ? mapValues(renderedInputs, resetInput)
       : renderedInputs;
     setInputs((prevInputs = {}) => {
-      const nextInputs = mergeServerInputs(newInputs, prevInputs);
-      return isEqual(nextInputs, prevInputs) ? prevInputs : nextInputs;
+      const mergedInputs = mergeServerInputs(incomingInputs, prevInputs);
+      // Returning the same object keeps this effect from running again
+      return isEqual(mergedInputs, prevInputs) ? prevInputs : mergedInputs;
     });
-  }, [renderedInputs, inputs, outdated, setInputs]);
+  }, [renderedInputs, inputs, outdatedByReselect, setInputs]);
 
   return null;
 }
