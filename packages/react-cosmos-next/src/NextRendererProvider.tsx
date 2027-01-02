@@ -1,7 +1,7 @@
 'use client';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo, useTransition } from 'react';
 import type {
   FixtureId,
   FixtureState,
@@ -15,20 +15,19 @@ import {
   useDomRendererId,
 } from 'react-cosmos-dom';
 import { RendererProvider } from 'react-cosmos-renderer/client';
-import { useNextNavigation } from './useNextNavigation.js';
+import { NavigationContext } from './NavigationContext.js';
 
 type Props = {
   children: ReactNode;
   rendererConfig: RendererConfig;
   selectedFixtureId: FixtureId | null;
-  readSearchParams?: boolean;
 };
 export function NextRendererProvider({
   children,
   rendererConfig: { rendererUrl, webSocketUrl },
   selectedFixtureId,
-  readSearchParams,
 }: Props) {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const locked = searchParams.get('locked') === 'true';
   const detached = searchParams.get('detached') === 'true';
@@ -36,19 +35,34 @@ export function NextRendererProvider({
   const rendererId = useDomRendererId();
   const rendererConnect = useDomRendererConnect({ webSocketUrl, detached });
 
-  const { navigate, requestServerInputs } = useNextNavigation();
+  const [navigating, startNavigation] = useTransition();
+  const navigate = useCallback(
+    (href: string) => startNavigation(() => router.replace(href)),
+    [router]
+  );
+  const navigation = useMemo(
+    () => ({
+      navigating,
+      replaceUrl: (href: string) =>
+        startNavigation(() => router.replace(href, { scroll: false })),
+    }),
+    [navigating, router]
+  );
 
   const selectFixture = useCallback(
-    (fixtureId: FixtureId, { serverInputs }: FixtureState) => {
+    (fixtureId: FixtureId, { serverInputs = {} }: FixtureState) => {
       if (rendererUrl) {
         navigate(
-          createWebRendererUrl(rendererUrl, {
-            fixtureId,
-            inputValues: getServerInputValues(
-              serverInputs as ServerInputsFixtureState
-            ),
-            detached,
-          })
+          trimHtmlExtension(
+            createWebRendererUrl(rendererUrl, {
+              fixtureId,
+              // Only shared inputs are sent with a selection
+              inputValues: getServerInputValues(
+                serverInputs as ServerInputsFixtureState
+              ),
+              detached,
+            })
+          )
         );
       }
     },
@@ -57,7 +71,9 @@ export function NextRendererProvider({
 
   const unselectFixture = useCallback(() => {
     if (rendererUrl) {
-      navigate(createWebRendererUrl(rendererUrl, { detached }));
+      navigate(
+        trimHtmlExtension(createWebRendererUrl(rendererUrl, { detached }))
+      );
     }
   }, [detached, navigate, rendererUrl]);
 
@@ -74,12 +90,17 @@ export function NextRendererProvider({
       locked={locked}
       selectedFixtureId={selectedFixtureId}
       selectFixture={selectFixture}
-      requestServerInputs={readSearchParams ? requestServerInputs : undefined}
       unselectFixture={unselectFixture}
       reloadRenderer={reloadRenderer}
     >
-      {children}
+      <NavigationContext.Provider value={navigation}>
+        {children}
+      </NavigationContext.Provider>
       {typeof window !== 'undefined' && <GlobalErrorHandler />}
     </RendererProvider>
   );
+}
+
+function trimHtmlExtension(href: string) {
+  return href.replace(/\.html(?=\?|$)/, '');
 }

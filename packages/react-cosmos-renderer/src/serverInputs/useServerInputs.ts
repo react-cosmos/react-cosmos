@@ -1,67 +1,60 @@
-import { use, useCallback, useContext, useMemo } from 'react';
-import type {
-  ServerInputsFixtureState,
-  ServerInputValues,
-} from 'react-cosmos-core';
-import {
-  getServerInputValue,
-  mapValues,
-  mergeServerInputs,
-  resolveServerInput,
-  setServerInputValue,
-} from 'react-cosmos-core';
+'use client';
+import { useCallback, useContext, useMemo } from 'react';
+import type { InputsFixtureState, ServerInputValues } from 'react-cosmos-core';
+import { getServerInputValue, isEqual, mapValues } from 'react-cosmos-core';
 import { useFixtureState } from '../fixture/useFixtureState.js';
-import { RendererContext } from '../rendererConnect/RendererContext.js';
-import { DeclaredInputsContext } from './DeclaredInputsContext.js';
+import { ServerInputsContext } from './ServerInputsContext.js';
+import { mergeServerInputs, setServerInputValue } from './serverInputsState.js';
 
 // Allows client components to read and change the inputs declared by a server
 // fixture
 export function useServerInputs<
   T extends ServerInputValues = ServerInputValues,
 >(): [inputs: T, updateInputs: (changes: Partial<T>) => void] {
-  const editable =
-    useContext(RendererContext).requestServerInputs !== undefined;
-  const [state, setState] = useFixtureState<
-    ServerInputsFixtureState | undefined
+  const { incomingInputs, editable } = useContext(ServerInputsContext);
+  const [inputState, setInputState] = useFixtureState<
+    InputsFixtureState | undefined
   >('serverInputs');
-  // The declared inputs are ready once the fixture function returns, so this
-  // doesn't delay the components rendered by the fixture
-  const promise = useContext(DeclaredInputsContext);
-  const declaredInputs = promise && use(promise);
 
-  // Fixture state only has the latest declared inputs after an effect
+  // Fixture state only has the incoming inputs after an effect
   const inputs = useMemo(
     () =>
       mapValues(
-        mergeServerInputs(declaredInputs ?? {}, state),
+        mergeServerInputs(incomingInputs, inputState ?? {}),
         getServerInputValue
       ) as T,
-    [declaredInputs, state]
+    [incomingInputs, inputState]
   );
 
   const updateInputs = useCallback(
     (changes: Partial<T>) => {
       const values = Object.fromEntries(
         Object.entries(changes).filter(([name, value]) => {
-          const input = declaredInputs?.[name];
-          if (input && resolveServerInput(input, value) === value) return true;
+          const input = incomingInputs[name];
+          if (
+            input &&
+            isEqual(
+              getServerInputValue(setServerInputValue(input, value)),
+              value
+            )
+          )
+            return true;
           console.warn(
             `[Cosmos] Server input "${name}" isn't declared or doesn't accept the value ${JSON.stringify(value)}.`
           );
           return false;
         })
       );
-      // The server can't render other values
       if (!editable) return;
-      setState(prev =>
+      setInputState((prevInputs = {}) =>
         mapValues(
-          mergeServerInputs(declaredInputs ?? {}, prev),
+          mergeServerInputs(incomingInputs, prevInputs),
           (input, name) =>
             name in values ? setServerInputValue(input, values[name]) : input
         )
       );
     },
-    [declaredInputs, editable, setState]
+    [editable, incomingInputs, setInputState]
   );
 
   return [inputs, updateInputs];

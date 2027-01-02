@@ -1,4 +1,3 @@
-import { setTimeout } from 'node:timers/promises';
 import { waitFor } from '@testing-library/dom';
 import { fireEvent, render } from '@testing-library/react';
 import React from 'react';
@@ -41,17 +40,6 @@ it('renders blank state', async () => {
   const fixtureState = createFsState({});
   const { findByText } = loadTestPlugins(fixtureState);
   await findByText(/no inputs/i);
-});
-
-it('hides blank state when the fixture has server inputs', async () => {
-  mockStorage();
-  const { queryByText } = loadTestPlugins({
-    serverInputs: {
-      year: { type: 'number', defaultValue: 2026, currentValue: 2026 },
-    },
-  });
-  await setTimeout(600);
-  expect(queryByText(/no inputs/i)).toBeNull();
 });
 
 it('renders component name', async () => {

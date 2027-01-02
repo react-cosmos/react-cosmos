@@ -1,37 +1,55 @@
-import type { ComponentType, ReactNode } from 'react';
-import type {
-  ServerInputsFixtureState,
-  ServerInputValues,
-} from 'react-cosmos-core';
-import { createFixtureInputs } from './createFixtureInputs.js';
+import type { ReactNode } from 'react';
+import React from 'react';
+import type { ServerInputValues } from 'react-cosmos-core';
+import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
+import { AfterMount } from './AfterMount.js';
+import type { ServerFixtureProps } from './createFixtureInputsApi.js';
+import { createFixtureInputsApi } from './createFixtureInputsApi.js';
+import { ServerInputsStateSync } from './ServerInputsStateSync.js';
 
 type Props = {
-  Component: ComponentType;
-  fixtureProps?: Record<string, unknown>;
-  inputValues: ServerInputValues;
-  declareInputs: (inputs: ServerInputsFixtureState) => void;
+  fixture: (props: ServerFixtureProps) => ReactNode;
+  // Missing when input values can't be changed
+  inputValues?: ServerInputValues;
 };
 
-// The fixture function is called directly, instead of being rendered as an
-// element, to know when it's done declaring inputs.
-export function FixtureWithInputs({
-  Component,
-  fixtureProps,
-  inputValues,
-  declareInputs,
-}: Props) {
-  const fixture = Component as (props: {}) => ReactNode;
-  // React calls the fixture again after it suspends, which declares inputs again
-  const { inputs, finish } = createFixtureInputs(inputValues);
-  const onFinish = () => declareInputs(finish());
-  try {
-    const node = fixture({ ...fixtureProps, inputs });
-    // Inputs are also declared when the fixture fails. The failure can be caused
-    // by an input value, which the user has to be able to change.
-    Promise.resolve(node).then(onFinish, onFinish);
-    return node;
-  } catch (err) {
-    onFinish();
-    throw err;
-  }
+// Calls the fixture instead of rendering it as an element, because its inputs
+// are only known once it's done.
+export function FixtureWithInputs({ fixture, inputValues }: Props) {
+  const { inputs, finish } = createFixtureInputsApi(inputValues ?? {});
+  const withInputs = (children: ReactNode) => (
+    <ServerInputsStateSync
+      renderedInputs={finish()}
+      editable={inputValues !== undefined}
+    >
+      {children}
+    </ServerInputsStateSync>
+  );
+  // This isn't an async component because fixtures can call React.use, which
+  // also throws. That's why only the errors of async fixtures are handled.
+  const output = fixture({ inputs });
+  return Promise.resolve(output).then(
+    node =>
+      withInputs(
+        // Async fixtures often pass entire query results as props, which are too
+        // large to copy to fixture state
+        output instanceof Promise ? (
+          node
+        ) : (
+          <FixtureCapture decoratorId="root">{node}</FixtureCapture>
+        )
+      ),
+    // The failure can be caused by an input value, which has to be in the panel
+    // to be able to change it
+    error =>
+      withInputs(
+        <AfterMount>
+          <FixtureError error={error} />
+        </AfterMount>
+      )
+  );
+}
+
+function FixtureError({ error }: { error: unknown }): ReactNode {
+  throw error;
 }

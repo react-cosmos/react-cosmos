@@ -5,7 +5,6 @@ import React, {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import type {
@@ -145,22 +144,13 @@ function FixtureStateProvider(props: Props) {
     [rendererConnect, rendererId]
   );
 
-  // While hydrating, React can compute the same state again on every render. Keep
-  // the same object when nothing changed, otherwise effects that depend on it and
-  // cause another render would never stop.
-  const fixtureStateRef = useRef(state.fixtureState);
-  if (!isEqual(fixtureStateRef.current, state.fixtureState)) {
-    fixtureStateRef.current = state.fixtureState;
-  }
-  const fixtureState = fixtureStateRef.current;
-
   const contextValue = useMemo(
     () => ({
-      fixtureState,
+      fixtureState: state.fixtureState,
       setFixtureState,
       changeFixture,
     }),
-    [changeFixture, fixtureState, setFixtureState]
+    [changeFixture, setFixtureState, state.fixtureState]
   );
 
   return (

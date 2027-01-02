@@ -2,7 +2,6 @@ import { createContext } from 'react';
 import type {
   FixtureId,
   FixtureList,
-  ServerInputsFixtureState,
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
@@ -19,8 +18,6 @@ export type RendererContextValue = {
   locked: boolean;
   selectedFixture: SelectedFixture | null;
   selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
-  // Missing when the renderer can't render fixtures with other inputs
-  requestServerInputs?(inputs: ServerInputsFixtureState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
   lazyItems: FixtureList;

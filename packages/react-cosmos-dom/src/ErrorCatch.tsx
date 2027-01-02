@@ -1,5 +1,5 @@
 import React from 'react';
-import type { DecoratorProps, FixtureState } from 'react-cosmos-core';
+import type { DecoratorProps } from 'react-cosmos-core';
 import { isEqual } from 'react-cosmos-core';
 import type { FixtureContextValue } from 'react-cosmos-renderer/client';
 import { FixtureContext } from 'react-cosmos-renderer/client';
@@ -74,11 +74,9 @@ export class ErrorCatch extends React.Component<DecoratorProps, State> {
   }
 }
 
-// Changing a server input can only fix an error once the server sends new children,
-// which are checked separately. Until then the children are still the failed ones,
-// and rendering them again would fail in a loop, because each failure also adds the
-// declared inputs to the fixture state.
-function fixtureStateChanged(fS1: FixtureState, fS2: FixtureState = {}) {
+// Server inputs can't solve a problem until the server renders the fixture again,
+// which also changes the children
+function fixtureStateChanged(fS1: object, fS2?: object) {
   return !isEqual(
     { ...fS1, serverInputs: null },
     { ...fS2, serverInputs: null }

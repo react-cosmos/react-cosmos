@@ -4,7 +4,6 @@ import React, { useCallback, useMemo, useState } from 'react';
 import type {
   FixtureId,
   FixtureList,
-  ServerInputsFixtureState,
   FixtureState,
   RendererConnect,
 } from 'react-cosmos-core';
@@ -18,7 +17,6 @@ type Props = {
   locked: boolean;
   selectedFixtureId: FixtureId | null;
   selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
-  requestServerInputs?(inputs: ServerInputsFixtureState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
 };
@@ -59,7 +57,6 @@ export function RendererProvider(props: Props) {
       locked: props.locked,
       selectedFixture,
       selectFixture,
-      requestServerInputs: props.requestServerInputs,
       unselectFixture: props.unselectFixture,
       reloadRenderer: props.reloadRenderer,
       lazyItems,
@@ -71,7 +68,6 @@ export function RendererProvider(props: Props) {
     props.reloadRenderer,
     props.rendererConnect,
     props.rendererId,
-    props.requestServerInputs,
     props.unselectFixture,
     selectFixture,
     selectedFixture,

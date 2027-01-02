@@ -1,4 +1,3 @@
-import { parseServerInputs } from '../fixtureState/serverInputs.js';
 import { buildQueryString, parseQueryString } from '../utils/queryString.js';
 import type { RendererParams } from './rendererParams.js';
 
@@ -46,10 +45,6 @@ function decodeRendererSearchParams(stringParams: RendererSearchParams) {
 
   if (stringParams.fixtureId) {
     params.fixtureId = JSON.parse(stringParams.fixtureId);
-  }
-
-  if (stringParams.inputs) {
-    params.inputValues = parseServerInputs(stringParams.inputs);
   }
 
   if (stringParams.locked) {

@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 function testFiles(pkg) {
@@ -13,7 +12,7 @@ const jsdomTests = [
   ...testFiles('react-cosmos-ui'),
   'packages/react-cosmos/src/getFixtures/getFixtures.test.ts',
   'packages/react-cosmos-next/src/NextErrorCatch.test.tsx',
-  'packages/react-cosmos-next/src/NextRendererProvider.test.tsx',
+  'packages/react-cosmos-next/src/ServerInputsUrlSync.test.tsx',
 ];
 const serverTests = testFiles('react-cosmos');
 const pluginTests = testFiles('react-cosmos-plugin-*');
@@ -22,16 +21,6 @@ export default defineConfig({
   oxc: {
     jsx: {
       runtime: 'automatic',
-    },
-  },
-  resolve: {
-    alias: {
-      'next/navigation': fileURLToPath(
-        new URL(
-          './packages/react-cosmos-next/src/testMocks/nextNavigation.ts',
-          import.meta.url
-        )
-      ),
     },
   },
   test: {

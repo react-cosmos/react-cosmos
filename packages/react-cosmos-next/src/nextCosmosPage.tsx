@@ -15,7 +15,9 @@ export function nextCosmosPage(args: {
     // Accessing searchParams opts the route into dynamic rendering in Next.js.
     // Only read them when explicitly opted in.
     // https://github.com/react-cosmos/react-cosmos/issues/1750
-    const searchParams = args.readSearchParams ? await props.searchParams : {};
+    const searchParams = args.readSearchParams
+      ? await props.searchParams
+      : undefined;
 
     return (
       <NextFixtureLoader
@@ -23,7 +25,6 @@ export function nextCosmosPage(args: {
         moduleWrappers={args.moduleWrappers}
         params={await props.params}
         searchParams={searchParams}
-        readSearchParams={args.readSearchParams}
       />
     );
   };

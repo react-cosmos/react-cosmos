@@ -1,60 +1,65 @@
 import type { CSSProperties } from 'react';
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense } from 'react';
 import type {
   DecoratorProps,
   FixtureId,
   RendererConfig,
   UserModuleWrappers,
 } from 'react-cosmos-core';
-import { decodeRendererUrlFixture, parseServerInputs } from 'react-cosmos-core';
+import { decodeRendererUrlFixture } from 'react-cosmos-core';
 import { ServerFixtureLoader } from 'react-cosmos-renderer';
+import { parseInputsParam } from './inputsParam.js';
 import { NextErrorCatch } from './NextErrorCatch.js';
 import { NextRendererProvider } from './NextRendererProvider.js';
 import type { NextCosmosParams } from './nextTypes.js';
+import { ServerInputsUrlSync } from './ServerInputsUrlSync.js';
 
 type Props = {
   rendererConfig: RendererConfig;
   moduleWrappers: UserModuleWrappers;
   params: NextCosmosParams;
-  searchParams: { [key: string]: string | string[] | undefined };
-  readSearchParams?: boolean;
+  // Missing when the page doesn't read them
+  searchParams?: { [key: string]: string | string[] | undefined };
 };
 export function NextFixtureLoader({
   rendererConfig,
   moduleWrappers,
   params,
   searchParams,
-  readSearchParams,
 }: Props) {
   const fixtureId = getFixtureIdFromPageParams(params);
-  const fixtureProps = useMemo(() => ({ searchParams }), [searchParams]);
 
   return (
     <Suspense>
       <NextRendererProvider
         rendererConfig={rendererConfig}
         selectedFixtureId={fixtureId}
-        readSearchParams={readSearchParams}
       >
         <ServerFixtureLoader
           moduleWrappers={moduleWrappers}
           globalDecorators={globalDecorators}
           renderMessage={renderMessage}
           selectedFixtureId={fixtureId}
-          fixtureProps={fixtureProps}
-          inputValues={parseServerInputs(searchParams['inputs'])}
+          inputValues={searchParams && parseInputsParam(searchParams.inputs)}
         />
       </NextRendererProvider>
     </Suspense>
   );
 }
 
-// Fixture options aren't passed down because they might not be serializable
-function ErrorDecorator({ children }: DecoratorProps) {
-  return <NextErrorCatch options={{}}>{children}</NextErrorCatch>;
+// Inputs are synced outside the error boundary, so that changing one can fix a
+// fixture that failed.
+// Fixture options aren't passed down because they might not be serializable.
+function NextDecorator({ children }: DecoratorProps) {
+  return (
+    <>
+      <ServerInputsUrlSync />
+      <NextErrorCatch options={{}}>{children}</NextErrorCatch>
+    </>
+  );
 }
 
-const globalDecorators = [ErrorDecorator];
+const globalDecorators = [NextDecorator];
 
 function getFixtureIdFromPageParams(
   params: NextCosmosParams

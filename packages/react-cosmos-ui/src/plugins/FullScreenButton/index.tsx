@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ServerInputsFixtureState } from 'react-cosmos-core';
 import { createWebRendererUrl, getServerInputValues } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { RendererActionSlotProps } from '../../slots/RendererActionSlot.js';
@@ -26,7 +27,9 @@ namedPlug<RendererActionSlotProps>(
         const fixtureUrl = createWebRendererUrl(rendererUrl, {
           fixtureId,
           inputValues: getServerInputValues(
-            rendererCore.getFixtureState('serverInputs')
+            rendererCore.getFixtureState<ServerInputsFixtureState>(
+              'serverInputs'
+            ) ?? {}
           ),
           locked: true,
         });

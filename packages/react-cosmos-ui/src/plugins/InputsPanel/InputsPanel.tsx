@@ -1,6 +1,6 @@
 import React from 'react';
 import type { InputFixtureState, InputsFixtureState } from 'react-cosmos-core';
-import { isEqual, mapValues } from 'react-cosmos-core';
+import { isEqual, mapValues, resetInput } from 'react-cosmos-core';
 import { IconButton32 } from '../../components/buttons/index.js';
 import { RotateCcwIcon } from '../../components/icons/index.js';
 import {
@@ -50,12 +50,12 @@ export function InputsPanel({
       />
     ));
 
-  const onReset = () => {
+  function handleReset() {
     if (!areInputsUnchanged(serverInputs))
       onInputsChange('serverInputs', mapValues(serverInputs, resetInput));
     if (!areInputsUnchanged(inputs))
       onInputsChange('inputs', mapValues(inputs, resetInput));
-  };
+  }
 
   return (
     <SidePanelContainer>
@@ -68,7 +68,7 @@ export function InputsPanel({
             disabled={
               areInputsUnchanged(serverInputs) && areInputsUnchanged(inputs)
             }
-            onClick={onReset}
+            onClick={handleReset}
           />
           <InputsActionSlot
             slotProps={{ inputs: allInputs }}
@@ -110,8 +110,4 @@ function areInputsUnchanged(inputs: InputsFixtureState) {
   return Object.keys(inputs).every(inputName =>
     isEqual(inputs[inputName].currentValue, inputs[inputName].defaultValue)
   );
-}
-
-function resetInput<TInput extends InputFixtureState>(input: TInput) {
-  return { ...input, currentValue: input.defaultValue };
 }
