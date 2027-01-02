@@ -1,12 +1,12 @@
 import React from 'react';
 import type { InputsFixtureState } from 'react-cosmos-core';
 import { createValue, uuid } from 'react-cosmos-core';
-import { ServerInputsSync } from '../serverInputs/ServerInputsSync.js';
+import { ServerInputsStateSync } from '../serverInputs/ServerInputsStateSync.js';
 import { testRenderer } from '../testHelpers/testRenderer.js';
 import { wrapDefaultExport } from '../testHelpers/wrapDefaultExport.js';
 
 // These tests run in the browser, where fixtures aren't rendered by a server.
-// The fixtures render ServerInputsSync directly, and updating them stands in for
+// The fixtures render ServerInputsStateSync directly, and updating them stands in for
 // a server response.
 
 const rendererId = uuid();
@@ -20,9 +20,9 @@ function createInput(defaultValue: number, currentValue = defaultValue) {
   };
 }
 
-function createFixtures(declaredInputState: InputsFixtureState) {
+function createFixtures(renderedInputs: InputsFixtureState) {
   return wrapDefaultExport({
-    first: () => <ServerInputsSync declaredInputState={declaredInputState} />,
+    first: () => <ServerInputsStateSync renderedInputs={renderedInputs} />,
   });
 }
 

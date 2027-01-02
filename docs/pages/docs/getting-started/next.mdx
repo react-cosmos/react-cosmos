@@ -113,7 +113,7 @@ export default nextCosmosPage({ ...cosmosImports, readSearchParams: true });
 Then use the `inputs` prop in a fixture:
 
 ```tsx filename="src/Orders.fixture.tsx"
-import type { ServerFixtureProps } from 'react-cosmos-next';
+import type { ServerFixtureProps } from 'react-cosmos';
 
 export default async ({ inputs }: ServerFixtureProps) => {
   const currency = inputs.select('currency', { options: ['EUR', 'USD'] });

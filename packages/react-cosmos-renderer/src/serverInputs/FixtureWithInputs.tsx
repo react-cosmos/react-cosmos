@@ -4,7 +4,7 @@ import type { ServerInputValues } from 'react-cosmos-core';
 import { FixtureCapture } from '../fixture/FixtureCapture/FixtureCapture.js';
 import type { ServerFixtureProps } from './createFixtureInputsApi.js';
 import { createFixtureInputsApi } from './createFixtureInputsApi.js';
-import { ServerInputsSync } from './ServerInputsSync.js';
+import { ServerInputsStateSync } from './ServerInputsStateSync.js';
 
 type Props = {
   fixture: (props: ServerFixtureProps) => ReactNode;
@@ -23,7 +23,7 @@ export function FixtureWithInputs({ fixture, inputValues }: Props) {
     return (
       <>
         {inputValues && (
-          <ServerInputsSync declaredInputState={declaredInputState} />
+          <ServerInputsStateSync renderedInputs={declaredInputState} />
         )}
         {/* Async fixtures often pass entire query results as props, which are
             too large to copy to fixture state */}
