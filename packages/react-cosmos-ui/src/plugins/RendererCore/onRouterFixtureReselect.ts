@@ -1,18 +1,24 @@
 import type { FixtureId } from 'react-cosmos-core';
 import type { RendererCoreContext } from './shared/index.js';
 import { postSelectFixtureRequest } from './shared/postRequest.js';
+import {
+  getInitialFixtureState,
+  saveSharedInputs,
+} from './shared/sharedInputs.js';
 
 export function onRouterFixtureReselect(
   context: RendererCoreContext,
   fixtureId: FixtureId
 ) {
-  const { connectedRendererIds, globalFixtureState } = context.getState();
-  connectedRendererIds.forEach(rendererId => {
-    postSelectFixtureRequest(
-      context,
-      rendererId,
-      fixtureId,
-      globalFixtureState
-    );
+  context.setState(saveSharedInputs, () => {
+    const state = context.getState();
+    state.connectedRendererIds.forEach(rendererId => {
+      postSelectFixtureRequest(
+        context,
+        rendererId,
+        fixtureId,
+        getInitialFixtureState(state)
+      );
+    });
   });
 }

@@ -117,7 +117,7 @@ import type { ServerFixtureProps } from 'react-cosmos';
 
 export default async ({ inputs }: ServerFixtureProps) => {
   const currency = inputs.select('currency', { options: ['EUR', 'USD'] });
-  const year = inputs.number('year', { defaultValue: 2026 });
+  const year = inputs.number('year', { defaultValue: 2026, min: 2020 });
 
   const orders = await getOrders({ currency, year });
   return <Orders orders={orders} />;
@@ -126,21 +126,51 @@ export default async ({ inputs }: ServerFixtureProps) => {
 
 The controls show up in the _Inputs_ panel, together with inputs from Client components. These are the available types:
 
-| Method    | Options                    | Value              |
-| --------- | -------------------------- | ------------------ |
-| `string`  | `defaultValue`             | String             |
-| `number`  | `defaultValue`             | Number             |
-| `boolean` | `defaultValue`             | Boolean            |
-| `select`  | `options`, `defaultValue?` | One of the options |
+| Method    | Options                        | Value                      |
+| --------- | ------------------------------ | -------------------------- |
+| `string`  | `defaultValue`                 | String                     |
+| `number`  | `defaultValue`, `min?`, `max?` | Number                     |
+| `boolean` | `defaultValue`                 | Boolean                    |
+| `select`  | `options`, `defaultValue?`     | One of the options         |
+| `date`    | `defaultValue`, `min?`, `max?` | ISO date like `2026-01-31` |
 
-Like all fixture inputs, they're reset when you reload the Cosmos UI or select a fixture, including the one that's already open.
+Like all fixture inputs, they're reset when you reload the Cosmos UI or select a fixture, including the one that's already open. To keep a set of values, open the fixture in full screen and bookmark that page. Its URL includes the values of server inputs, but not of inputs from Client components.
+
+### Shared inputs
+
+Set `shared: true` to carry a value over to other fixtures that declare an input with the same name. Shared values are also kept when you select the same fixture again:
+
+```tsx
+inputs.select('currency', { options: ['EUR', 'USD'], shared: true });
+```
+
+Set `shared: true` in every fixture that uses the input. Without it, a fixture can still receive a shared value, but it doesn't carry over its own changes.
+
+### Using server inputs in Client components
+
+Client components can read and change server inputs with the `useServerInputs` hook. For example, to sort a table on the server by clicking on its header:
+
+```tsx filename="src/PriceHeader.tsx"
+'use client';
+import { useServerInputs } from 'react-cosmos/client';
+
+export function PriceHeader() {
+  const [inputs, updateInputs] = useServerInputs<{ desc: boolean }>();
+  return (
+    <button onClick={() => updateInputs({ desc: !inputs.desc })}>
+      Price {inputs.desc ? '↓' : '↑'}
+    </button>
+  );
+}
+```
+
+The hook works in components rendered by a Server fixture, but not in decorators. The fixture has to declare the inputs, `desc` in this case. The values change right away, before the server renders the fixture again.
 
 ### Limitations
 
 - Inputs have to be declared by the fixture function. Pass their values down as props to other components.
 - Fixtures with the `'use client'` directive don't receive `inputs`. Use the hooks for [fixture inputs](/docs/fixtures/fixture-inputs.md) instead.
-- If a fixture fails when it loads, its inputs don't show up in the _Inputs_ panel. If it fails after changing an input, you can change the value back.
-- A full screen window opens with the default values, until you change an input in the Cosmos UI.
+- If a fixture that isn't `async` fails when it loads, its inputs don't show up in the _Inputs_ panel. If it fails after changing an input, you can change the value back.
 - Without `readSearchParams`, inputs always have their default value and don't show up in the _Inputs_ panel. Next.js can't export pages with `readSearchParams` enabled. If you need both, enable it conditionally: `readSearchParams: process.env.NODE_ENV === 'development'`.
 
 ## Static Export

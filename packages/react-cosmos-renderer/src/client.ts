@@ -9,6 +9,7 @@ export * from './fixture/useFixtureSelect/useSelect.js';
 export * from './fixture/useFixtureState.js';
 export * from './fixture/Viewport.js';
 export * from './fixtureLoaders/ClientFixtureLoader.js';
+export * from './serverInputs/useServerInputs.js';
 export * from './rendererConnect/RendererContext.js';
 export * from './rendererConnect/RendererProvider.js';
 export * from './rendererConnect/StatefulRendererProvider.js';

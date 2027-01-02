@@ -3,6 +3,7 @@ import type { RendererParams } from './rendererParams.js';
 
 export type RendererSearchParams = {
   fixtureId?: string;
+  inputs?: string;
   locked?: string;
   detached?: string;
 };
@@ -22,6 +23,10 @@ function encodeRendererSearchParams(params: RendererParams) {
 
   if (params.fixtureId) {
     stringParams.fixtureId = JSON.stringify(params.fixtureId);
+  }
+
+  if (params.inputValues && Object.keys(params.inputValues).length > 0) {
+    stringParams.inputs = JSON.stringify(params.inputValues);
   }
 
   if (params.locked) {

@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import React from 'react';
 import type { FixtureState } from 'react-cosmos-core';
 import { createValue } from 'react-cosmos-core';
@@ -39,7 +39,10 @@ function getRequestedQueries() {
   );
 }
 
+beforeEach(() => void vi.useFakeTimers());
+
 afterEach(() => {
+  vi.useRealTimers();
   replaceUrl.mockReset();
   window.history.replaceState({}, '', '/');
 });
@@ -58,6 +61,9 @@ it('requests the last values once the server responds', () => {
 
   window.history.replaceState({}, '', replaceUrl.mock.lastCall![0]);
   rerender(getElement(2023));
+  // Requests are also throttled
+  expect(getRequestedQueries()).toEqual([first]);
+  act(() => void vi.advanceTimersByTime(300));
   const last = { locked: 'true', inputs: '{"year":2023}' };
   expect(getRequestedQueries()).toEqual([first, last]);
 });
@@ -67,4 +73,16 @@ it('removes default values from the URL', () => {
   window.history.replaceState({}, '', `?inputs=${inputs}`);
   render(getElement(2026));
   expect(getRequestedQueries()).toEqual([{}]);
+});
+
+it("keeps shared values that the fixture doesn't declare", () => {
+  const inputs = encodeURIComponent('{"currency":"USD"}');
+  window.history.replaceState({}, '', `?inputs=${inputs}`);
+  const { rerender } = render(getElement(2026));
+  expect(replaceUrl).not.toHaveBeenCalled();
+
+  rerender(getElement(2025));
+  expect(getRequestedQueries()).toEqual([
+    { inputs: '{"currency":"USD","year":2025}' },
+  ]);
 });

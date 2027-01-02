@@ -1,6 +1,7 @@
 import React from 'react';
 import type { InputsFixtureState } from 'react-cosmos-core';
 import { createValue, uuid } from 'react-cosmos-core';
+import { AfterMount } from '../serverInputs/AfterMount.js';
 import { ServerInputsStateSync } from '../serverInputs/ServerInputsStateSync.js';
 import { testRenderer } from '../testHelpers/testRenderer.js';
 import { wrapDefaultExport } from '../testHelpers/wrapDefaultExport.js';
@@ -22,7 +23,9 @@ function createInput(defaultValue: number, currentValue = defaultValue) {
 
 function createFixtures(renderedInputs: InputsFixtureState) {
   return wrapDefaultExport({
-    first: () => <ServerInputsStateSync renderedInputs={renderedInputs} />,
+    first: () => (
+      <ServerInputsStateSync editable renderedInputs={renderedInputs} />
+    ),
   });
 }
 
@@ -33,6 +36,10 @@ function stateChange(serverInputs: InputsFixtureState) {
     fixtureState: expect.objectContaining({ serverInputs }),
   };
 }
+
+// React logs the errors it catches
+const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+afterAll(() => consoleError.mockRestore());
 
 const fixtures = createFixtures({ year: createInput(2026, 2025) });
 
@@ -80,3 +87,45 @@ testRenderer(
     await fixtureStateChange(stateChange({ year: createInput(2026) }));
   }
 );
+
+class ErrorDecorator extends React.Component<{ children: React.ReactNode }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? 'Failed' : this.props.children;
+  }
+}
+
+testRenderer(
+  'adds server inputs when the fixture fails',
+  {
+    rendererId,
+    fixtures: wrapDefaultExport({
+      first: () => (
+        <ErrorDecorator>
+          <ServerInputsStateSync
+            editable
+            renderedInputs={{ year: createInput(2026, 2025) }}
+          >
+            <AfterMount>
+              <Failure />
+            </AfterMount>
+          </ServerInputsStateSync>
+        </ErrorDecorator>
+      ),
+    }),
+    selectedFixtureId: fixtureId,
+  },
+  async ({ fixtureStateChange, rootText }) => {
+    await fixtureStateChange(stateChange({ year: createInput(2026, 2025) }));
+    expect(rootText()).toBe('Failed');
+  }
+);
+
+function Failure(): React.ReactNode {
+  throw new Error('failed');
+}

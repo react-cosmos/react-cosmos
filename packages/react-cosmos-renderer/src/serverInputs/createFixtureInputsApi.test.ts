@@ -1,4 +1,3 @@
-import { createValue } from 'react-cosmos-core';
 import { createFixtureInputsApi } from './createFixtureInputsApi.js';
 
 it('returns default values', () => {
@@ -6,6 +5,9 @@ it('returns default values', () => {
   expect(inputs.string('name', { defaultValue: 'Maggie' })).toBe('Maggie');
   expect(inputs.number('year', { defaultValue: 2026 })).toBe(2026);
   expect(inputs.boolean('desc', { defaultValue: false })).toBe(false);
+  expect(inputs.date('date', { defaultValue: '2026-01-31' })).toBe(
+    '2026-01-31'
+  );
   expect(inputs.select('currency', { options: ['EUR', 'USD'] })).toBe('EUR');
 });
 
@@ -14,19 +16,23 @@ it('returns current values and input state', () => {
     year: 2025,
     currency: 'USD',
   });
-  expect(inputs.number('year', { defaultValue: 2026 })).toBe(2025);
-  expect(inputs.select('currency', { options: ['EUR', 'USD'] })).toBe('USD');
+  expect(inputs.number('year', { defaultValue: 2026, min: 2020 })).toBe(2025);
+  expect(
+    inputs.select('currency', { options: ['EUR', 'USD'], shared: true })
+  ).toBe('USD');
   expect(finish()).toEqual({
     year: {
-      type: 'standard',
-      defaultValue: createValue(2026),
-      currentValue: createValue(2025),
+      type: 'number',
+      min: 2020,
+      defaultValue: 2026,
+      currentValue: 2025,
     },
     currency: {
       type: 'select',
       options: ['EUR', 'USD'],
       defaultValue: 'EUR',
       currentValue: 'USD',
+      shared: true,
     },
   });
 });

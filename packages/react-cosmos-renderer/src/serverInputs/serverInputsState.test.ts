@@ -34,6 +34,31 @@ it("uses the default value when the new one doesn't fit", () => {
   expect(setServerInputValue(usd, 'GBP')).toEqual(currency);
 });
 
+const number = {
+  type: 'number' as const,
+  min: 1,
+  max: 5,
+  defaultValue: 3,
+  currentValue: 3,
+};
+const date = {
+  type: 'date' as const,
+  max: '2025-12-31',
+  defaultValue: '2025-01-01',
+  currentValue: '2025-01-01',
+};
+
+it.each([
+  [number, 5, 5],
+  [number, 6, 3],
+  [number, Infinity, 3],
+  [date, '2024-02-29', '2024-02-29'],
+  [date, '2025-02-30', '2025-01-01'],
+  [date, '2026-01-01', '2025-01-01'],
+])('sets %o to %o', (input, value, expected) => {
+  expect(setServerInputValue(input, value).currentValue).toBe(expected);
+});
+
 it('accepts grouped select options', () => {
   const options = [
     { group: 'Europe', options: ['EUR'] },

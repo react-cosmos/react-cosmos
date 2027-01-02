@@ -5,12 +5,14 @@ import { applyFixtureStateChange, fixtureStateByName } from 'react-cosmos-core';
 import { loadPlugins, resetPlugins } from 'react-plugin';
 import { ControlPanelRowSlot } from '../../slots/ControlPanelRowSlot.js';
 import { mockStorage } from '../../testHelpers/pluginMocks.js';
+import { register as registerNumberInput } from '../NumberInput/index.js';
 import { register as registerSelectInput } from '../SelectInput/index.js';
 import { register as registerStandardInput } from '../StandardInput/index.js';
 import { register } from './index.js';
 
 beforeEach(() => {
   register();
+  registerNumberInput();
   registerSelectInput();
   registerStandardInput();
   mockStorage();
@@ -93,4 +95,27 @@ it('changes and resets server inputs separately from client inputs', () => {
   const { getByTitle: getNextByTitle } = loadTestPlugins(fixtureState);
   fireEvent.click(getNextByTitle('Reset to default values'));
   expect(fixtureState).toEqual(createState('foo', 'foo'));
+});
+
+it('only changes number inputs when the typed value is in range', () => {
+  const createState = (year: number): FixtureState => ({
+    serverInputs: {
+      year: {
+        type: 'number',
+        min: 2020,
+        defaultValue: 2026,
+        currentValue: year,
+      },
+    },
+  });
+  const fixtureState = createState(2026);
+  const { getByLabelText } = loadTestPlugins(fixtureState);
+  const year = getByLabelText('year');
+
+  fireEvent.change(year, { target: { value: '202' } });
+  expect(year).toHaveValue('202');
+  expect(fixtureState).toEqual(createState(2026));
+
+  fireEvent.change(year, { target: { value: '2025' } });
+  expect(fixtureState).toEqual(createState(2025));
 });

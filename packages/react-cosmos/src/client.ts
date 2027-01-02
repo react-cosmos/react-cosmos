@@ -8,5 +8,6 @@ export {
   useFixtureSelect,
   useFixtureState,
   useSelect,
+  useServerInputs,
   useValue,
 } from 'react-cosmos-renderer/client';

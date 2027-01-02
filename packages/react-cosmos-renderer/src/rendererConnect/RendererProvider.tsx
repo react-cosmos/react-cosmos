@@ -16,7 +16,7 @@ type Props = {
   rendererConnect: RendererConnect;
   locked: boolean;
   selectedFixtureId: FixtureId | null;
-  selectFixture(fixtureId: FixtureId): void;
+  selectFixture(fixtureId: FixtureId, initialFixtureState: FixtureState): void;
   unselectFixture(): void;
   reloadRenderer(): void;
 };
@@ -45,7 +45,7 @@ export function RendererProvider(props: Props) {
       if (areFixtureIdsEqual(fixtureId, selectedFixtureId)) {
         setRenderKey(prevKey => prevKey + 1);
       }
-      onSelectFixture(fixtureId);
+      onSelectFixture(fixtureId, fixtureState);
     },
     [onSelectFixture, selectedFixtureId]
   );

@@ -1,5 +1,6 @@
 import React from 'react';
-import { createWebRendererUrl } from 'react-cosmos-core';
+import type { ServerInputsFixtureState } from 'react-cosmos-core';
+import { createWebRendererUrl, getServerInputValues } from 'react-cosmos-core';
 import { createPlugin } from 'react-plugin';
 import type { RendererActionSlotProps } from '../../slots/RendererActionSlot.js';
 import type { CoreSpec } from '../Core/spec.js';
@@ -25,6 +26,11 @@ namedPlug<RendererActionSlotProps>(
       if (rendererUrl) {
         const fixtureUrl = createWebRendererUrl(rendererUrl, {
           fixtureId,
+          inputValues: getServerInputValues(
+            rendererCore.getFixtureState<ServerInputsFixtureState>(
+              'serverInputs'
+            ) ?? {}
+          ),
           locked: true,
         });
         // noopener is required to prevent reuse of sessionStorage from the
@@ -33,7 +39,7 @@ namedPlug<RendererActionSlotProps>(
         // https://stackoverflow.com/a/73821739
         window.open(fixtureUrl, '_blank', 'noopener=true');
       }
-    }, [fixtureId, rendererUrl]);
+    }, [fixtureId, rendererCore, rendererUrl]);
 
     React.useEffect(() => {
       return core.registerCommands({ goFullScreen: onSelect });

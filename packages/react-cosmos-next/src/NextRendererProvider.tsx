@@ -2,8 +2,13 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import React, { useCallback, useMemo, useTransition } from 'react';
-import type { FixtureId, RendererConfig } from 'react-cosmos-core';
-import { createWebRendererUrl } from 'react-cosmos-core';
+import type {
+  FixtureId,
+  FixtureState,
+  RendererConfig,
+  ServerInputsFixtureState,
+} from 'react-cosmos-core';
+import { createWebRendererUrl, getServerInputValues } from 'react-cosmos-core';
 import {
   GlobalErrorHandler,
   useDomRendererConnect,
@@ -45,11 +50,18 @@ export function NextRendererProvider({
   );
 
   const selectFixture = useCallback(
-    (fixtureId: FixtureId) => {
+    (fixtureId: FixtureId, { serverInputs = {} }: FixtureState) => {
       if (rendererUrl) {
         navigate(
           trimHtmlExtension(
-            createWebRendererUrl(rendererUrl, { fixtureId, detached })
+            createWebRendererUrl(rendererUrl, {
+              fixtureId,
+              // Only shared inputs are sent with a selection
+              inputValues: getServerInputValues(
+                serverInputs as ServerInputsFixtureState
+              ),
+              detached,
+            })
           )
         );
       }

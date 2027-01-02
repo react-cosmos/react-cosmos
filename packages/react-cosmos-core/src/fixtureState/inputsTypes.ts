@@ -15,8 +15,27 @@ export type SelectInputFixtureState = {
   currentValue: string;
 };
 
+export type NumberInputFixtureState = {
+  type: 'number';
+  min?: number;
+  max?: number;
+  defaultValue: number;
+  currentValue: number;
+};
+
+// Dates use the ISO format (YYYY-MM-DD)
+export type DateInputFixtureState = {
+  type: 'date';
+  min?: string;
+  max?: string;
+  defaultValue: string;
+  currentValue: string;
+};
+
 export type InputFixtureState =
   | StandardInputFixtureState
-  | SelectInputFixtureState;
+  | SelectInputFixtureState
+  | NumberInputFixtureState
+  | DateInputFixtureState;
 
 export type InputsFixtureState = Record<string, InputFixtureState>;

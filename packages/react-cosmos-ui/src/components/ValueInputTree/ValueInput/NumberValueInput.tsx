@@ -7,10 +7,19 @@ type Props = {
   id: string;
   name: string;
   data: number;
+  minValue?: number;
+  maxValue?: number;
   onChange: (newValue: number) => unknown;
 };
 
-export function NumberValueInput({ id, name, data, onChange }: Props) {
+export function NumberValueInput({
+  id,
+  name,
+  data,
+  minValue,
+  maxValue,
+  onChange,
+}: Props) {
   return (
     <>
       <Label title={name} htmlFor={id}>
@@ -20,6 +29,8 @@ export function NumberValueInput({ id, name, data, onChange }: Props) {
         <NumberInput
           id={id}
           value={data}
+          minValue={minValue}
+          maxValue={maxValue}
           styles={{
             focusedColor: grey248,
             focusedBg: grey8,

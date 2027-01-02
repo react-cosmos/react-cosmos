@@ -7,6 +7,10 @@ import {
   postSelectFixtureRequest,
   postSetFixtureStateRequest,
 } from '../shared/postRequest.js';
+import {
+  getInitialFixtureState,
+  saveSharedInputs,
+} from '../shared/sharedInputs.js';
 
 export function receiveRendererReadyResponse(
   context: RendererCoreContext,
@@ -21,15 +25,19 @@ export function receiveRendererReadyResponse(
   function stateUpdater(prevState: State) {
     // The first announced renderer becomes the primary one
     const primaryRendererId = prevState.primaryRendererId || rendererId;
-    const { connectedRendererIds, fixtureState } = prevState;
+    const connectedRendererIds = addToSet(
+      prevState.connectedRendererIds,
+      rendererId
+    );
 
-    return {
-      ...prevState,
-      connectedRendererIds: addToSet(connectedRendererIds, rendererId),
-      primaryRendererId,
-      fixtureState:
-        rendererId === primaryRendererId ? globalFixtureState : fixtureState,
-    };
+    return rendererId === primaryRendererId
+      ? {
+          ...saveSharedInputs(prevState),
+          connectedRendererIds,
+          primaryRendererId,
+          fixtureState: globalFixtureState,
+        }
+      : { ...prevState, connectedRendererIds };
   }
 
   function afterStateChanged() {
@@ -42,12 +50,14 @@ export function receiveRendererReadyResponse(
       routerFixtureId &&
       !areFixtureIdsEqual(routerFixtureId, rendererFixtureId)
     ) {
-      const { fixtureState } = context.getState();
+      const state = context.getState();
       postSelectFixtureRequest(
         context,
         rendererId,
         routerFixtureId,
-        fixtureState
+        rendererId === state.primaryRendererId
+          ? getInitialFixtureState(state)
+          : state.fixtureState
       );
     } else if (rendererFixtureId) {
       if (Object.keys(globalFixtureState).length > 0) {
