@@ -21,12 +21,19 @@ export function FixtureWithInputs({
 }: Props) {
   const { inputs, finish } = createFixtureInputs(inputValues ?? {});
   // This isn't an async component because fixtures can call React.use
-  return Promise.resolve(fixture({ ...fixtureProps, inputs })).then(node => {
+  const output = fixture({ ...fixtureProps, inputs });
+  return Promise.resolve(output).then(node => {
     const declaredInputs = finish();
     return (
       <>
         {inputValues && <ServerInputsSync declaredInputs={declaredInputs} />}
-        <FixtureCapture decoratorId="root">{node}</FixtureCapture>
+        {/* Async fixtures often pass entire query results as props, which are
+            too large to copy to fixture state */}
+        {output instanceof Promise ? (
+          node
+        ) : (
+          <FixtureCapture decoratorId="root">{node}</FixtureCapture>
+        )}
       </>
     );
   });
